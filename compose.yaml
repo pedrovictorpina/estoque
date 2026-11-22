@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: estoque_demo
+      POSTGRES_USER: estoque_poc
+      POSTGRES_PASSWORD: estoque_local
+    ports:
+      - '127.0.0.1:55487:5432'
+    volumes:
+      - estoque-postgres:/var/lib/postgresql
+
+volumes:
+  estoque-postgres:

@@ -1,0 +1,107 @@
+.secao {
+  scroll-margin-top: 80px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 12px;
+  background-color: var(--theme-elevation-50);
+}
+
+.secao h2,
+.previa h3 {
+  margin: 0 0 8px;
+}
+
+.formulario,
+.arquivo,
+.previa {
+  display: grid;
+  gap: 12px;
+}
+
+.formulario { margin-top: 16px; }
+.formulario > label:not(.estoque), .arquivo label { font-weight: 600; }
+.arquivo {
+  min-width: 0;
+  padding: 16px;
+  border: 1px dashed var(--theme-elevation-400);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+}
+.arquivo small { color: var(--theme-elevation-700); }
+.previa { padding-top: 16px; border-top: 1px solid var(--theme-elevation-200); }
+
+.formulario select,
+.formulario input[type='file'],
+.acoes a,
+.acoes button {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 8px;
+  color: var(--theme-text);
+  background-color: var(--theme-input-bg);
+  font: inherit;
+}
+
+.formulario select,
+.formulario input[type='file'] {
+  width: 100%;
+  font-size: max(16px, 1em);
+}
+
+.formulario input[type='file']::file-selector-button {
+  min-height: 44px;
+  font: inherit;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.acoes a,
+.acoes button {
+  display: inline-flex;
+  align-items: center;
+  text-align: start;
+  text-decoration: none;
+}
+
+.secao :is(a, button, input):focus-visible { outline: 2px solid var(--theme-elevation-900); outline-offset: 2px; }
+
+.acoes button:disabled {
+  opacity: .55;
+}
+
+.acoes button:not(:disabled) {
+  cursor: pointer;
+  background-color: var(--theme-elevation-900);
+  color: var(--theme-elevation-50);
+}
+
+.estoque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.previa ul {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+  margin: 0 0 8px;
+}
+
+.secao p {
+  margin: 4px 0;
+}
+
+.erro {
+  color: var(--theme-error-700);
+}

@@ -1,0 +1,222 @@
+.painel {
+  display: grid;
+  gap: 28px;
+  min-width: 0;
+  padding-block: 20px 40px;
+  overflow-wrap: anywhere;
+}
+
+.painel :is(h1, h2, h3, p, dl, dd, ul, ol) {
+  margin: 0;
+}
+
+.painel :is(input, select, button, a) {
+  min-width: 0;
+}
+
+.intro,
+.secao,
+.editar {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.intro { gap: 6px; }
+.intro h1 { line-height: 1.15; }
+.secao {
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--theme-elevation-200);
+}
+.secao h2 { line-height: 1.25; }
+
+.intro p,
+.secundario,
+.linhaProduto p {
+  color: var(--theme-elevation-700);
+}
+
+.filtros,
+.movimentar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  align-items: end;
+  min-width: 0;
+}
+
+.filtros {
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 10px;
+  background: var(--theme-elevation-50);
+}
+
+.filtros label,
+.campoFiltro,
+.movimentar label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.painel :is(.filtros, .movimentar) :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 6px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  padding: 6px 9px;
+  font: inherit;
+  font-size: 16px;
+}
+
+.painel :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--theme-elevation-900);
+  outline-offset: 2px;
+}
+
+.botao,
+.primario,
+.acoes button {
+  display: inline-flex;
+  min-height: 44px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 6px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  padding: 6px 12px;
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primario,
+.acoes button[aria-pressed='true'] {
+  background: var(--theme-elevation-900);
+  color: var(--theme-elevation-0);
+}
+
+.painel button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.indicadores,
+.cartoes,
+.recentes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.indicadores {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr));
+}
+
+.indicador,
+.cartao {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 7px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  padding: 16px;
+}
+
+.indicador dt { color: var(--theme-elevation-700); line-height: 1.35; }
+.indicador dd { line-height: 1.15; }
+.cartao h3 { font-size: 1rem; line-height: 1.3; }
+.cartao p, .cartao > span { font-size: .875rem; line-height: 1.45; }
+.linhaProduto > div:first-child { min-width: 0; }
+
+.indicador dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.linhaProduto {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.grafico {
+  display: grid;
+  max-width: 640px;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.grafico li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+}
+
+.trilha {
+  display: block;
+  grid-column: 1 / -1;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--theme-elevation-150);
+}
+
+.trilha > span {
+  display: block;
+  height: 100%;
+}
+
+.entrada { background: #28795b; }
+.saida { background: #a4433b; }
+.ajuste { background: #5668b4; }
+
+.erro {
+  color: var(--theme-error-700);
+}
+.saldoProduto {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.saldoProduto small[data-alerta='true'] {
+  font-weight: 700;
+}
+
+.saldoProduto small {
+  width: fit-content;
+  padding: 2px 7px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 999px;
+}
+.saldoProduto small[data-alerta='true'] { border-color: var(--theme-warning-500, var(--theme-elevation-400)); }
+
+@media (max-width: 600px) {
+  .painel { gap: 24px; }
+  .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartoes, .recentes { grid-template-columns: minmax(0, 1fr); }
+  .acoes > :is(a, button) { flex: 1 1 auto; }
+}

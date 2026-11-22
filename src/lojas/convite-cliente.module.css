@@ -1,0 +1,140 @@
+.convite {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.listAction {
+  margin-block: 8px 16px;
+}
+
+.button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-elevation-500);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.convite :is(button, input, select):focus-visible {
+  outline: 2px solid var(--theme-elevation-900);
+  outline-offset: 2px;
+}
+
+.linkBox {
+  width: min(100%, 28rem);
+  padding: 12px;
+  margin-block: 8px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+}
+
+.linkBox label {
+  font-weight: 600;
+}
+
+.expiry {
+  margin: 4px 0 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--theme-elevation-500);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font-size: max(16px, 1em);
+}
+
+.convite [role='alert']:not(:empty) {
+  margin-top: 8px;
+  color: var(--theme-error-700);
+}
+
+.historico {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  background: var(--theme-elevation-50);
+  overflow-wrap: anywhere;
+}
+
+.historico h2 {
+  margin: 0 0 12px;
+}
+
+.historico > .actions {
+  align-items: end;
+}
+
+.filtro {
+  display: grid;
+  gap: 4px;
+  max-width: 100%;
+  font-weight: 600;
+}
+
+.filtro select {
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--theme-elevation-500);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font-size: max(16px, 1em);
+}
+
+.convites {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 8px;
+  background: var(--theme-elevation-0);
+}
+
+.historico :is(button, input, a):focus-visible { outline: 2px solid var(--theme-elevation-900); outline-offset: 2px; }
+
+.situacao {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--theme-elevation-150);
+}
+
+.confirmacao {
+  margin: 0 0 4px;
+}
+
+.historico nav {
+  align-items: center;
+}

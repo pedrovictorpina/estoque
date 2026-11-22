@@ -1,0 +1,105 @@
+@media (max-width: 640px) {
+  .app-header__step-nav-wrapper,
+  .app-header__step-nav-wrapper .step-nav {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-header__step-nav-wrapper .step-nav > * {
+    min-width: 0;
+  }
+
+  .app-header__actions-wrapper:has(.app-header__actions:empty) {
+    margin-inline-end: 0;
+  }
+
+  .doc-controls__meta,
+  .doc-controls__controls {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .doc-controls__meta::after,
+  .doc-controls__controls::after {
+    display: none;
+  }
+
+  .doc-controls__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-controls__controls-wrapper {
+    height: auto;
+    min-height: var(--doc-controls-height);
+  }
+
+  .collection-list .table {
+    width: 100%;
+    max-width: 100%;
+    left: auto;
+    padding-inline: 0;
+  }
+
+  .collection-list .table::after {
+    display: none;
+  }
+
+  :is(.collection-list, #field-produtos) .table table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  :is(.collection-list, #field-produtos) .table :is(th, td) {
+    min-width: 0;
+    padding-inline: 6px;
+    overflow-wrap: anywhere;
+  }
+
+  .collection-list .table :is(.cell-_select, #heading-_select) {
+    width: 32px;
+  }
+
+  .collection-list--users .table #heading-email {
+    width: 41%;
+  }
+
+  :is(.collection-list--products, #field-produtos) .table #heading-nome {
+    width: 34%;
+  }
+
+  :is(.collection-list, #field-produtos) .table .sort-column {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+
+  :is(.collection-list, #field-produtos) .table .sort-column__label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.collection-list, #field-produtos) .table td :is(a, button, time) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.collection-list, #field-produtos) .table td :is(a, button) {
+    min-height: 44px;
+  }
+
+  :is(.collection-list, #field-produtos) .table td a {
+    display: flex;
+    align-items: center;
+  }
+
+  :is(.collection-list, #field-produtos) .table td img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  #field-produtos :is(.relationship-table__header, .relationship-table__actions) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

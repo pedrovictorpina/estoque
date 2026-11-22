@@ -1,0 +1,60 @@
+import { LojasDoCliente as LojasDoCliente_eed986bf5a3db80c05a98c277069fef0 } from '../../../lojas/DetalhesPainel'
+import { default as default_927ea6a8f4ff1dedb2623232228cc682 } from '../../../acessos/ui/ControleDeAcesso'
+import { default as default_b7f6df39c6865bbcefcc133087a1e691 } from '../../../acessos/ui/CelulaAcesso'
+import { default as default_a778c73a7e3bd07521a3f0abfeef73c8 } from '../../../lojas/ConviteListaUsuarios'
+import { default as default_d6a8856a476f233e2ea034dc23404ce9 } from '../../../acessos/ui/FiltroDeAcesso'
+import { LinkDaVitrine as LinkDaVitrine_eed986bf5a3db80c05a98c277069fef0 } from '../../../lojas/DetalhesPainel'
+import { default as default_dc90cc30eabeb31bcf4a6c1881583f3e } from '../../../lojas/marca-admin/PreviaDaLoja'
+import { default as default_bc8a14a565e5d5fe58307ba887d5d3bd } from '../../../lojas/marca-admin/CampoLogo'
+import { default as default_a7118600e2c79399a1b8b1a163592d32 } from '../../../lojas/marca-admin/CamposPaleta'
+import { default as default_807123f801edcc16dedd43cd963e13a4 } from '../../../lojas/marca-admin/CampoCor'
+import { default as default_dcf4fe2754c220ed008768d06682c30d } from '../../../lojas/PlanilhasProdutos'
+import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { default as default_8f505ad747a489c756db1631fa8a4da1 } from '../../../lojas/CelulaPreco'
+import { default as default_c98f5c9e4b57c1dcabb0a723af83d247 } from '../../../lojas/CampoPreco'
+import { default as default_6fe5ea2c209c5158f75e1db4e5f0852a } from '../../../lojas/CelulaPublicado'
+import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { IconeDoPainel as IconeDoPainel_0e41654c7c694119b4988fcd602cabe1 } from '../../../ui/MarcaDoPainel'
+import { LogoDoPainel as LogoDoPainel_0e41654c7c694119b4988fcd602cabe1 } from '../../../ui/MarcaDoPainel'
+import { default as default_d850ead19c14ee3dd18f025a0af3c4e4 } from '../../../ui/PerfilNoCabecalho'
+import { default as default_67c3f1cf1987deb595151eade25bb448 } from '../../../lojas/PainelClientes'
+import { default as default_4be6298ac5c92e45c04e87be160325a5 } from '../../../lojas/MinhasLojas'
+import { CabecalhoDoLogin as CabecalhoDoLogin_0e41654c7c694119b4988fcd602cabe1 } from '../../../ui/MarcaDoPainel'
+import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
+import { default as default_23421468cdc264651f1fe03538c01752 } from '../../../estoque/LinkEstoque'
+import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
+import { default as default_a0ac7e9eb588802ec0ad7a5093b08f06 } from '../../../estoque/painel/PainelEstoque'
+import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+
+/** @type import('payload').ImportMap */
+export const importMap = {
+  "/lojas/DetalhesPainel#LojasDoCliente": LojasDoCliente_eed986bf5a3db80c05a98c277069fef0,
+  "/acessos/ui/ControleDeAcesso#default": default_927ea6a8f4ff1dedb2623232228cc682,
+  "/acessos/ui/CelulaAcesso#default": default_b7f6df39c6865bbcefcc133087a1e691,
+  "/lojas/ConviteListaUsuarios#default": default_a778c73a7e3bd07521a3f0abfeef73c8,
+  "/acessos/ui/FiltroDeAcesso#default": default_d6a8856a476f233e2ea034dc23404ce9,
+  "/lojas/DetalhesPainel#LinkDaVitrine": LinkDaVitrine_eed986bf5a3db80c05a98c277069fef0,
+  "/lojas/marca-admin/PreviaDaLoja#default": default_dc90cc30eabeb31bcf4a6c1881583f3e,
+  "/lojas/marca-admin/CampoLogo#default": default_bc8a14a565e5d5fe58307ba887d5d3bd,
+  "/lojas/marca-admin/CamposPaleta#default": default_a7118600e2c79399a1b8b1a163592d32,
+  "/lojas/marca-admin/CampoCor#default": default_807123f801edcc16dedd43cd963e13a4,
+  "/lojas/PlanilhasProdutos#default": default_dcf4fe2754c220ed008768d06682c30d,
+  "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
+  "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,
+  "/lojas/CelulaPreco#default": default_8f505ad747a489c756db1631fa8a4da1,
+  "/lojas/CampoPreco#default": default_c98f5c9e4b57c1dcabb0a723af83d247,
+  "/lojas/CelulaPublicado#default": default_6fe5ea2c209c5158f75e1db4e5f0852a,
+  "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
+  "/ui/MarcaDoPainel#IconeDoPainel": IconeDoPainel_0e41654c7c694119b4988fcd602cabe1,
+  "/ui/MarcaDoPainel#LogoDoPainel": LogoDoPainel_0e41654c7c694119b4988fcd602cabe1,
+  "/ui/PerfilNoCabecalho#default": default_d850ead19c14ee3dd18f025a0af3c4e4,
+  "/lojas/PainelClientes#default": default_67c3f1cf1987deb595151eade25bb448,
+  "/lojas/MinhasLojas#default": default_4be6298ac5c92e45c04e87be160325a5,
+  "/ui/MarcaDoPainel#CabecalhoDoLogin": CabecalhoDoLogin_0e41654c7c694119b4988fcd602cabe1,
+  "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
+  "/estoque/LinkEstoque#default": default_23421468cdc264651f1fe03538c01752,
+  "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,
+  "/estoque/painel/PainelEstoque#default": default_a0ac7e9eb588802ec0ad7a5093b08f06,
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+}

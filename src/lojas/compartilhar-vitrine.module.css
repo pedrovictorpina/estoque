@@ -1,0 +1,135 @@
+.painel {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 42rem);
+  margin-block: 8px 20px;
+  padding: 16px;
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 12px;
+  background: var(--theme-elevation-50);
+  overflow-wrap: anywhere;
+}
+
+.painel h2,
+.painel p {
+  margin: 0;
+}
+
+.painel label {
+  font-weight: 600;
+}
+
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.situacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #a52620;
+  background: #fff0ed;
+}
+
+.situacao[data-ativo='true'] {
+  color: #146342;
+  background: #e8f7ee;
+}
+
+.situacao::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.controle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.controle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.chave {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #a52620;
+  transition: background-color 180ms ease;
+}
+
+.chave span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 180ms ease;
+}
+
+.controle input:checked + .chave {
+  background: #146342;
+}
+
+.controle input:checked + .chave span {
+  transform: translateX(20px);
+}
+
+.controle input:focus-visible + .chave {
+  outline: 2px solid var(--theme-elevation-900);
+  outline-offset: 3px;
+}
+
+.controle:has(input:disabled) {
+  opacity: .6;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chave, .chave span { transition: none; }
+}
+
+.endereco {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-elevation-500);
+  border-radius: 8px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font-size: max(16px, 1em);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--theme-elevation-900);
+  outline-offset: 2px;
+}

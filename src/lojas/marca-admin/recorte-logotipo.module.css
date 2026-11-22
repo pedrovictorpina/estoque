@@ -1,0 +1,68 @@
+.editor {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: clamp(8px, 3vw, 16px);
+  border: 1px solid var(--theme-elevation-250);
+  border-radius: 12px;
+}
+
+.editor h4 {
+  margin: 0;
+  scroll-margin-block-start: calc(var(--doc-controls-height, 64px) + 16px);
+}
+
+.quadro {
+  position: relative;
+  width: 100%;
+  justify-self: center;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 4px;
+  background: var(--theme-elevation-100);
+}
+
+.quadro canvas,
+.selecao {
+  position: absolute;
+}
+
+.quadro canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.selecao {
+  touch-action: none;
+  cursor: grab;
+  outline: 2px solid white;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 1px #171717, 0 0 0 1600px rgb(0 0 0 / 54%);
+}
+
+.selecao:active {
+  cursor: grabbing;
+}
+
+.selecao[data-ocupado='true'] {
+  pointer-events: none;
+}
+
+.controles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 8px;
+}
+
+.controles label {
+  min-inline-size: 0;
+}
+
+.controles input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}

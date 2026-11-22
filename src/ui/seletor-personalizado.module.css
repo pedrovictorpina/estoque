@@ -1,0 +1,28 @@
+.seletor { position: relative; min-width: 0; width: 100%; }
+.seletor .gatilho {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: .5rem .75rem;
+  border: 1px solid var(--controle-borda, var(--theme-elevation-400, #999)); border-radius: .5rem;
+  background: var(--controle-fundo, var(--theme-input-bg, var(--theme-elevation-0, #fff)));
+  color: var(--texto, var(--theme-text, #222)); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.seletor .gatilho[aria-expanded='true'] { border-color: var(--texto, var(--theme-text, #222)); }
+.gatilho:focus-visible { outline: 2px solid var(--texto, var(--theme-text, #222)); outline-offset: 3px; }
+.gatilho:disabled { opacity: .6; cursor: not-allowed; }
+.seta { flex: none; width: .45rem; height: .45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+.lista {
+  position: absolute; z-index: 30; top: calc(100% + .35rem); left: 0; right: 0;
+  max-height: min(18rem, 50vh); overflow-y: auto; overscroll-behavior: contain;
+  box-sizing: border-box; padding: .3rem; border: 1px solid var(--controle-borda, var(--theme-elevation-400, #999));
+  border-radius: .6rem; background: var(--superficie, var(--theme-elevation-0, #fff));
+  color: var(--texto, var(--theme-text, #222)); box-shadow: 0 .6rem 1.5rem #0003;
+}
+.opcao { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; padding: .55rem .7rem; border-radius: .35rem; cursor: pointer; overflow-wrap: anywhere; }
+.opcao[data-ativo='true'] { background: var(--controle-acao, var(--theme-elevation-150, #e9e9e9)); outline: 1px solid var(--controle-borda, var(--theme-elevation-400, #999)); outline-offset: -1px; }
+.opcao[data-selecionado='true'] { font-weight: 700; }
+.opcao[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .seletor .gatilho:hover:not(:disabled) { border-color: var(--texto, var(--theme-text, #222)); }
+}
+@media (prefers-reduced-motion: reduce) { .seletor .gatilho { transition: none; } }
