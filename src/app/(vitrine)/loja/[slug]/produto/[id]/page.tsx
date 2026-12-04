@@ -35,7 +35,7 @@ export default async function DetalhesDoProduto({ params, searchParams }: Props)
 
   return (
     <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
-      <main className="vitrine__largura vitrine__conteudo">
+      <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
         <Link href={linkLoja} className="vitrine__link">← Voltar para {loja.nome}</Link>
         <article className={estilos.detalhes}>
           <section className={estilos.galeria} aria-label={`Fotos de ${produto.nome}`}>

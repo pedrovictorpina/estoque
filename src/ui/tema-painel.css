@@ -1,0 +1,61 @@
+/* As coleções, os campos e os menus nativos do Payload usam a mesma escala
+   de superfícies dos componentes próprios. */
+html[data-theme='dark'] {
+  --theme-elevation-0: var(--ios-fundo);
+  --theme-elevation-50: var(--ios-superficie);
+  --theme-elevation-100: #242426;
+  --theme-elevation-150: var(--ios-elevada);
+  --theme-elevation-200: #3a3a3c;
+  --theme-elevation-250: var(--ios-borda);
+  --theme-elevation-300: #555559;
+  --theme-elevation-350: #636366;
+  --theme-elevation-400: #727276;
+  --theme-elevation-450: #828287;
+  --theme-elevation-500: #8e8e93;
+  --theme-elevation-550: #9e9ea3;
+  --theme-elevation-600: var(--ios-secundario);
+  --theme-elevation-650: #bcbcc0;
+  --theme-elevation-700: #c7c7cc;
+  --theme-elevation-750: #d1d1d6;
+  --theme-elevation-800: #dedee2;
+  --theme-elevation-850: #e5e5ea;
+  --theme-elevation-900: #ededef;
+  --theme-elevation-950: var(--ios-texto);
+  --theme-elevation-1000: #fff;
+  --theme-text: var(--ios-texto);
+  --theme-border-color: var(--ios-borda);
+}
+
+html[data-theme='light'] {
+  --theme-elevation-0: var(--ios-claro-superficie);
+  --theme-elevation-50: var(--ios-claro-fundo);
+  --theme-text: var(--ios-claro-texto);
+  --theme-border-color: var(--ios-claro-borda);
+  --painel-elevada: var(--ios-claro-superficie);
+  --painel-acao: var(--ios-acao-clara);
+  --painel-texto-na-acao: white;
+}
+
+html[data-theme='dark'] {
+  --painel-elevada: var(--ios-elevada);
+  --painel-acao: var(--ios-acao-escura);
+  --painel-texto-na-acao: var(--ios-fundo);
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  html[data-theme] {
+    --theme-border-color: var(--theme-text);
+    --theme-elevation-400: var(--theme-text);
+  }
+}
+html[data-theme] {
+  --font-body: var(--ui-familia);
+  --style-radius-s: var(--ui-raio-controle);
+  --style-radius-m: var(--ui-raio-controle);
+  --style-radius-l: var(--ui-raio-painel);
+}
+
+.template-default {
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}

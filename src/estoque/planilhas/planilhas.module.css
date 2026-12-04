@@ -4,7 +4,7 @@
   overflow-wrap: anywhere;
   padding: clamp(12px, 3vw, 20px);
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 12px;
+  border-radius: var(--ui-raio-painel);
   background-color: var(--theme-elevation-50);
 }
 
@@ -26,7 +26,7 @@
   min-width: 0;
   padding: 16px;
   border: 1px dashed var(--theme-elevation-400);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-elevation-0);
 }
 .arquivo small { color: var(--theme-elevation-700); }
@@ -41,7 +41,7 @@
   max-width: 100%;
   padding: 8px 12px;
   border: 1px solid var(--theme-elevation-250);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   color: var(--theme-text);
   background-color: var(--theme-input-bg);
   font: inherit;
@@ -61,7 +61,7 @@
 .acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--ui-espaco) / 2);
 }
 
 .acoes a,
@@ -87,7 +87,7 @@
 .estoque {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(var(--ui-espaco) / 2);
   min-height: 44px;
 }
 

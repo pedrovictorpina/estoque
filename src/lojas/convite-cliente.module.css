@@ -11,7 +11,7 @@
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--theme-elevation-500);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-elevation-0);
   color: var(--theme-text);
   cursor: pointer;
@@ -33,7 +33,7 @@
   padding: 12px;
   margin-block: 8px;
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-elevation-50);
 }
 
@@ -48,7 +48,7 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: calc(var(--ui-espaco) / 2);
 }
 
 .actions input {
@@ -57,7 +57,7 @@
   min-height: 44px;
   padding-inline: 8px;
   border: 1px solid var(--theme-elevation-500);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-input-bg);
   color: var(--theme-text);
   font-size: max(16px, 1em);
@@ -72,7 +72,7 @@
   margin-block: 16px;
   padding: 16px;
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-elevation-50);
   overflow-wrap: anywhere;
 }
@@ -96,7 +96,7 @@
   min-height: 44px;
   padding-inline: 8px;
   border: 1px solid var(--theme-elevation-500);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-input-bg);
   color: var(--theme-text);
   font-size: max(16px, 1em);
@@ -104,7 +104,7 @@
 
 .convites {
   display: grid;
-  gap: 8px;
+  gap: calc(var(--ui-espaco) / 2);
   padding: 0;
   list-style: none;
 }
@@ -117,7 +117,7 @@
   gap: 8px 16px;
   padding: 12px;
   border: 1px solid var(--theme-elevation-200);
-  border-radius: 8px;
+  border-radius: var(--ui-raio-controle);
   background: var(--theme-elevation-0);
 }
 

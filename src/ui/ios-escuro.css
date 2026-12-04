@@ -1,0 +1,16 @@
+:root {
+  --ios-claro-fundo: #f2f2f7;
+  --ios-claro-superficie: #fff;
+  --ios-claro-texto: #1c1c1e;
+  --ios-claro-secundario: #48484a;
+  --ios-claro-borda: #c6c6c8;
+  --ios-acao-clara: #005cbd;
+  --ios-acao-escura: #9acbff;
+  --ios-fundo: #000;
+  --ios-superficie: #1c1c1e;
+  --ios-elevada: #2c2c2e;
+  --ios-texto: #f5f5f7;
+  --ios-secundario: #aeaeb2;
+  --ios-borda: #48484a;
+  --ios-disponivel: #66df89;
+}

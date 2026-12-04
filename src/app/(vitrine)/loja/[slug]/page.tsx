@@ -57,7 +57,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
 
   return (
     <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
-      <main className="vitrine__largura vitrine__conteudo">
+      <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
         <header className="vitrine__titulo vitrine__titulo--loja">
           <Marca logoDaLoja={loja.logoDaLoja} logoUrl={loja.logoUrl} nome={loja.nome} />
           <div>

@@ -1,0 +1,31 @@
+:root {
+  --ui-familia: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ui-fonte-corpo: 1rem;
+  --ui-titulo: clamp(1.75rem, 1.35rem + 2vw, 3rem);
+  --ui-espaco: 1rem;
+  --ui-raio-controle: .75rem;
+  --ui-raio-painel: 1.25rem;
+  --ui-duracao: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ui-duracao: 0ms; }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, white, black)) {
+  .vitrine .vitrine__topo,
+  html[data-theme] .app-header {
+    background: color-mix(in srgb, var(--superficie, var(--theme-elevation-50)) 90%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    backdrop-filter: blur(20px) saturate(140%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .vitrine .vitrine__topo,
+  html[data-theme] .app-header {
+    background: var(--superficie, var(--theme-elevation-50));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

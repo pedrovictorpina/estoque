@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import '@/ui/interface.css'
+import '@/ui/ios-escuro.css'
 import './vitrine.css'
 
 export const metadata: Metadata = {

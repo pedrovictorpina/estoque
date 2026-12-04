@@ -7,7 +7,7 @@
 :global(.vitrine__produto) > .moldura { margin-block-end: 1rem; }
 
 .carregando {
-  background: linear-gradient(100deg, #dcdde2 25%, #f2f2f5 45%, #dcdde2 65%);
+  background: linear-gradient(100deg, var(--borda) 25%, var(--superficie) 45%, var(--borda) 65%);
   background-size: 250% 100%;
   animation: brilho 1.5s ease-in-out infinite;
 }

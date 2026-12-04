@@ -1,6 +1,6 @@
 .conteudo {
-  --esqueleto-base: var(--theme-elevation-150, #e3e3df);
-  --esqueleto-claro: var(--theme-elevation-50, #f4f4f1);
+  --esqueleto-base: var(--borda, var(--theme-elevation-150, #e3e3df));
+  --esqueleto-claro: var(--superficie, var(--theme-elevation-50, #f4f4f1));
   width: 100%;
   min-width: 0;
   display: grid;

@@ -24,6 +24,7 @@ export default function RecorteLogotipo({ imagem, nome, enviando, onCancelar, on
   const [preparando, setPreparando] = useState(false)
   const [erro, setErro] = useState('')
   const ocupado = enviando || preparando
+  const dialogo = useRef<HTMLDialogElement>(null)
   const titulo = useId()
   const legenda = useRef<HTMLHeadingElement>(null)
   const quadro = useRef<HTMLDivElement>(null)
@@ -31,7 +32,12 @@ export default function RecorteLogotipo({ imagem, nome, enviando, onCancelar, on
   const arraste = useRef<{ id: number; x: number; y: number; inicial: Quadrado } | null>(null)
   const escala = Math.min(1, 640 / largura, 400 / altura)
 
-  useEffect(() => { legenda.current?.focus() }, [])
+  useEffect(() => {
+    const elemento = dialogo.current
+    elemento?.showModal()
+    legenda.current?.focus()
+    return () => elemento?.close()
+  }, [])
 
   useEffect(() => {
     const previa = canvas.current
@@ -75,7 +81,8 @@ export default function RecorteLogotipo({ imagem, nome, enviando, onCancelar, on
       const foto = await new Promise<Blob | null>((resolver) => resultado.toBlob(resolver, 'image/png'))
       if (!foto || foto.size > 5 * 1024 * 1024) throw new Error()
       const nomeBase = nome.replace(/\.[^.]+$/, '') || 'logotipo'
-      await onConfirmar(new File([foto], `${nomeBase}-recorte.png`, { type: 'image/png' }))
+      const enviado = await onConfirmar(new File([foto], `${nomeBase}-recorte.png`, { type: 'image/png' }))
+      if (!enviado) setErro('Não foi possível enviar a imagem. Tente novamente.')
     } catch {
       setErro('Não foi possível preparar o recorte. Tente novamente.')
     } finally {
@@ -84,7 +91,8 @@ export default function RecorteLogotipo({ imagem, nome, enviando, onCancelar, on
   }
 
   return (
-    <section className={styles.editor} aria-labelledby={titulo} aria-busy={ocupado}>
+    <dialog ref={dialogo} className={styles.editor} aria-labelledby={titulo} aria-busy={ocupado}
+      onCancel={(event) => { event.preventDefault(); if (!ocupado) onCancelar() }}>
       <h4 id={titulo} ref={legenda} tabIndex={-1}>Recortar logotipo</h4>
       <p>Arraste o quadrado sobre a imagem ou use os controles para escolher a área.</p>
       <div ref={quadro} className={styles.quadro} aria-hidden="true"
@@ -129,6 +137,6 @@ export default function RecorteLogotipo({ imagem, nome, enviando, onCancelar, on
         </button>
         <button type="button" className={marca.botao} disabled={ocupado} onClick={onCancelar}>Cancelar recorte</button>
       </div>
-    </section>
+    </dialog>
   )
 }

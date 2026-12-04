@@ -1,14 +1,24 @@
 import config from '@payload-config'
 import '@payloadcms/next/css'
+import '@/ui/interface.css'
+import '@/ui/ios-escuro.css'
+import '@/ui/tema-painel.css'
+import '@/ui/dialogos-painel.css'
 import '@/ui/tabelas-painel.css'
 import '@/ui/login-painel.css'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
+import type { Viewport } from 'next'
 import type { ServerFunctionClient } from 'payload'
 import type { ReactNode } from 'react'
 
 import SenhasDoPainel from '@/ui/SenhasDoPainel'
+import TemaDoPainel from '@/ui/TemaDoPainel'
 
 import { importMap } from './admin/importMap'
+
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+}
 
 const serverFunction: ServerFunctionClient = async (args) => {
   'use server'
@@ -20,6 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
       {children}
       <SenhasDoPainel />
+      <TemaDoPainel />
     </RootLayout>
   )
 }

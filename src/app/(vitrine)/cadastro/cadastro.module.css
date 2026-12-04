@@ -14,13 +14,13 @@
   overflow-wrap: anywhere;
   padding: clamp(1.125rem, 4vw, 2rem);
   border: 1px solid var(--borda);
-  border-radius: .75rem;
+  border-radius: var(--ui-raio-painel);
   background: var(--superficie);
 }
 
 .cartao h1 {
   margin: .5rem 0 0;
-  font-family: var(--fonte-titulo, Georgia, serif);
+  font-family: var(--ui-familia);
   font-size: clamp(2rem, 5vw, 2.875rem);
   line-height: 1.08;
 }
@@ -73,7 +73,7 @@
   min-block-size: 44px;
   padding: .625rem .75rem;
   border: 1px solid var(--texto-secundario);
-  border-radius: .5rem;
+  border-radius: var(--ui-raio-controle);
   background: var(--fundo);
   color: var(--texto);
   font: inherit;
@@ -81,7 +81,7 @@
 
 .campo input {
   inline-size: 100%;
-  font-size: max(1rem, 16px);
+  font-size: max(var(--ui-fonte-corpo), 16px);
 }
 
 .campoSenha input {

@@ -2,5 +2,5 @@
 .marca, .icone { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: .5rem; background: #305746; color: #fff; font: 700 1.25rem/1 Georgia, serif; }
 .icone { width: 2rem; height: 2rem; font-size: 1rem; }
 .introducao { margin: 0 0 1.5rem; }
-.introducao h1 { margin: 0 0 .375rem; color: var(--theme-text); font: 600 1.75rem/1.2 system-ui, sans-serif; }
+.introducao h1 { margin: 0 0 .375rem; color: var(--theme-text); font: 650 clamp(1.75rem, 5vw, 2.125rem)/1.12 system-ui, sans-serif; letter-spacing: -.035em; }
 .introducao p { margin: 0; color: var(--theme-elevation-700); font-size: .9375rem; line-height: 1.5; }
