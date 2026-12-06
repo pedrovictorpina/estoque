@@ -3,11 +3,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { formatarPreco } from '@/lojas/moeda'
+import CapaDaVitrine from '@/lojas/CapaDaVitrine'
+import CartaoDaVitrine from '@/lojas/CartaoDaVitrine'
+import { identidadeDaVitrine } from '@/lojas/modelos-vitrine'
+import { estiloDaVitrine } from '@/lojas/estilo-vitrine'
 import { buscarVitrine } from '@/lojas/vitrine'
-import ImagemComEsqueleto from '@/ui/ImagemComEsqueleto'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
-import estilosProduto from '@/lojas/produto-publico.module.css'
+import '../../colecao.css'
 
 import { corDaMarca, Marca } from '../../marca'
 import TemaDaVitrine from './tema-da-vitrine'
@@ -43,37 +45,58 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   if (!vitrine) notFound()
 
   const { loja, produtos, paginacao, categorias, filtros: aplicados } = vitrine
-  const retorno = new URLSearchParams({ pagina: String(paginacao.pagina), itens: String(paginacao.itensPorPagina) })
-  if (aplicados.busca) retorno.set('busca', aplicados.busca)
-  if (aplicados.categoria) retorno.set('categoria', aplicados.categoria)
-  if (aplicados.ordem !== 'nome') retorno.set('ordem', aplicados.ordem)
-  const href = (pagina: number) => {
-    const parametros = new URLSearchParams({ pagina: String(pagina), itens: String(paginacao.itensPorPagina) })
-    if (aplicados.busca) parametros.set('busca', aplicados.busca)
-    if (aplicados.categoria) parametros.set('categoria', aplicados.categoria)
-    if (aplicados.ordem !== 'nome') parametros.set('ordem', aplicados.ordem)
-    return `?${parametros}#catalogo`
+  const identidade = identidadeDaVitrine(loja.modeloVitrine, loja.usarMarcaNaVitrine, loja.cor, loja.corSecundaria, loja.fonteDaLoja)
+  const caminho = `/loja/${encodeURIComponent(loja.slug)}`
+  const parametros = (pagina: number, categoria = aplicados.categoria) => {
+    const valores = new URLSearchParams({ pagina: String(pagina), itens: String(paginacao.itensPorPagina) })
+    if (aplicados.busca) valores.set('busca', aplicados.busca)
+    if (categoria) valores.set('categoria', categoria)
+    if (aplicados.ordem !== 'nome') valores.set('ordem', aplicados.ordem)
+    return valores
   }
+  const retorno = parametros(paginacao.pagina)
+  const href = (pagina: number, categoria?: string) => `?${parametros(pagina, categoria)}#catalogo`
+  const temFiltro = Boolean(aplicados.busca || aplicados.categoria || aplicados.ordem !== 'nome')
 
   return (
-    <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
-      <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
-        <header className="vitrine__titulo vitrine__titulo--loja">
-          <Marca logoDaLoja={loja.logoDaLoja} logoUrl={loja.logoUrl} nome={loja.nome} />
-          <div>
-            <h1>{loja.nome}</h1>
-            {loja.descricao && <p>{loja.descricao}</p>}
-          </div>
-        </header>
+    <TemaDaVitrine tema={loja.tema} modelo={identidade.modelo} cores={corDaMarca(identidade.cor, identidade.secundaria, identidade.fonte)}>
+      <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo colecao"
+        data-estilo={estiloDaVitrine(loja.estiloVitrine)}>
+        <CapaDaVitrine nome={loja.nome} descricao={loja.descricao} chamada={loja.chamadaVitrine}
+          marca={<Marca logoDaLoja={loja.logoDaLoja} logoUrl={loja.logoUrl} nome={loja.nome} />} />
 
-        <section aria-labelledby="catalogo">
-          <h2 className="vitrine__secao" id="catalogo">Catálogo</h2>
-          <div className="vitrine__catalogo">
+        <section aria-labelledby="catalogo" className="colecao-catalogo">
+          <div className="colecao-catalogo__cabecalho">
+            <div>
+              <h2 id="catalogo">Catálogo</h2>
+              <p>{paginacao.totalProdutos === 1 ? '1 produto encontrado' : `${paginacao.totalProdutos} produtos encontrados`}</p>
+            </div>
+            <form method="get" action={`${caminho}#catalogo`} role="search" className="colecao-busca">
+              <input key={aplicados.busca} type="search" name="busca" aria-label="Pesquisar produtos"
+                defaultValue={aplicados.busca} placeholder="Buscar no catálogo" maxLength={120} />
+              <input type="hidden" name="categoria" value={aplicados.categoria} />
+              <input type="hidden" name="ordem" value={aplicados.ordem} />
+              <input type="hidden" name="itens" value={paginacao.itensPorPagina} />
+              <button type="submit" aria-label="Buscar">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" strokeLinecap="round" />
+                </svg>
+              </button>
+            </form>
+          </div>
+          {categorias.length > 0 && (
+            <nav className="colecao-categorias" aria-label="Categorias do catálogo">
+              <Link href={href(1, '')} aria-current={!aplicados.categoria ? 'page' : undefined}>Todas</Link>
+              {categorias.map(({ id, nome }) => (
+                <Link key={id} href={href(1, String(id))} aria-current={aplicados.categoria === String(id) ? 'page' : undefined}>{nome}</Link>
+              ))}
+            </nav>
+          )}
+          <div className="colecao-corpo">
             <FiltrosResponsivos>
-              <form method="get" action="#catalogo">
-                <h3>Encontre seu produto</h3>
-                <label htmlFor="busca-produtos">Pesquisar</label>
-                <input type="search" name="busca" id="busca-produtos" defaultValue={aplicados.busca} placeholder="Nome ou descrição" maxLength={120} />
+              <form key={retorno.toString()} method="get" action={`${caminho}#catalogo`}>
+                <h3>Filtros</h3>
+                <input type="hidden" name="busca" value={aplicados.busca} />
                 <label htmlFor="categoria-produtos">Categoria</label>
                 <SeletorPersonalizado name="categoria" id="categoria-produtos" rotulo="Categoria" valorInicial={aplicados.categoria}
                   opcoes={[{ valor: '', rotulo: 'Todas as categorias' }, ...categorias.map((categoria) => ({ valor: String(categoria.id), rotulo: categoria.nome }))]} />
@@ -84,50 +107,36 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
                 <SeletorPersonalizado name="itens" id="itens-por-pagina" rotulo="Produtos por página" valorInicial={String(paginacao.itensPorPagina)}
                   opcoes={[10, 25, 50, 100].map((quantidade) => ({ valor: String(quantidade), rotulo: String(quantidade) }))} />
                 <button type="submit">Aplicar filtros</button>
-                {(aplicados.busca || aplicados.categoria || aplicados.ordem !== 'nome') && <Link href={`/loja/${encodeURIComponent(loja.slug)}#catalogo`}>Limpar filtros</Link>}
+                {temFiltro && <Link href={`${caminho}#catalogo`}>Limpar filtros</Link>}
               </form>
             </FiltrosResponsivos>
-            <div className="vitrine__resultados">
-          <p className="vitrine__contagem">{paginacao.totalProdutos === 1 ? '1 produto encontrado' : `${paginacao.totalProdutos} produtos encontrados`}</p>
-          {produtos.length === 0 ? (
-            <p className="vitrine__vazio">{aplicados.busca || aplicados.categoria ? 'Nenhum produto encontrado. Experimente ajustar os filtros.' : 'Esta loja ainda não publicou produtos.'}</p>
-          ) : (
-            <ul className="vitrine__grade" role="list">
-              {produtos.map((produto) => {
-                const [principal] = produto.fotos
-                return (
-                  <li className="vitrine__produto" key={produto.id}>
-                    <Link href={`/loja/${encodeURIComponent(loja.slug)}/produto/${produto.id}?${retorno}`} className={estilosProduto.cardLink}>
-                    <div className={estilosProduto.fotoCard}>
-                      {principal ? <ImagemComEsqueleto src={principal.src} alt={principal.alt}
-                        width={principal.width} height={principal.height} /> :
-                        <div className={estilosProduto.fotoAusente}>Sem foto</div>}
-                    </div>
-                    <h3>{produto.nome}</h3>
-                    {produto.descricao && <p className={estilosProduto.resumo}>{produto.descricao}</p>}
-                    <div className="vitrine__oferta">
-                      <span className="vitrine__preco">{formatarPreco(produto.precoCentavos)}</span>
-                      <span className="vitrine__status" data-disponivel={produto.disponivel}>
-                        {produto.disponivel ? 'Disponível' : 'Esgotado'}
-                      </span>
-                    </div>
-                    <span className={estilosProduto.verDetalhes} aria-hidden="true">Ver detalhes <span>→</span></span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-          {paginacao.totalPaginas > 1 && (
-            <nav className="vitrine__paginacao" aria-label="Páginas do catálogo">
-              {paginacao.pagina > 1 && <Link href={href(paginacao.pagina - 1)}>Anterior</Link>}
-              <span>Página {paginacao.pagina} de {paginacao.totalPaginas} · {paginacao.totalProdutos} produtos</span>
-              {paginacao.pagina < paginacao.totalPaginas && <Link href={href(paginacao.pagina + 1)}>Próxima</Link>}
-            </nav>
-          )}
+            <div className="colecao-resultados">
+              {produtos.length === 0 ? (
+                <div className="colecao-vazio">
+                  <h3>{temFiltro ? 'Nenhum produto encontrado' : 'Catálogo em preparação'}</h3>
+                  <p>{temFiltro ? 'Tente outro termo ou veja todos os produtos da loja.' : 'Esta loja ainda não publicou produtos.'}</p>
+                  {temFiltro && <Link className="vitrine__link" href={`${caminho}#catalogo`}>Ver todos os produtos</Link>}
+                </div>
+              ) : (
+                <ul className="colecao-grade" role="list">
+                  {produtos.map((produto) => (
+                    <li key={produto.id}>
+                      <CartaoDaVitrine {...produto} foto={produto.fotos[0]} href={`${caminho}/produto/${produto.id}?${retorno}`} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {paginacao.totalPaginas > 1 && (
+                <nav className="vitrine__paginacao" aria-label="Páginas do catálogo">
+                  {paginacao.pagina > 1 && <Link href={href(paginacao.pagina - 1)}>Anterior</Link>}
+                  <span>Página {paginacao.pagina} de {paginacao.totalPaginas}</span>
+                  {paginacao.pagina < paginacao.totalPaginas && <Link href={href(paginacao.pagina + 1)}>Próxima</Link>}
+                </nav>
+              )}
             </div>
           </div>
         </section>
+        <footer className="colecao-rodape"><span>{loja.nome}</span><a href="#conteudo-loja">Voltar ao topo ↑</a></footer>
       </main>
     </TemaDaVitrine>
   )

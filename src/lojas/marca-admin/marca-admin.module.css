@@ -149,3 +149,14 @@
   margin: 0;
   font: 1.5rem/1.2 var(--fonte-titulo, Georgia, serif);
 }
+
+.previaVitrine[data-tela='celular'] {
+  box-sizing: border-box;
+  width: min(100%, 390px);
+  justify-self: center;
+}
+
+.temaPrevia button[aria-pressed='true'] {
+  background: var(--theme-text);
+  color: var(--theme-bg);
+}

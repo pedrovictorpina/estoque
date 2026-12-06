@@ -595,3 +595,36 @@ test('prévia do Excel vincula o SKU, confirma alterações e alimenta o relató
   ])
   assert.deepEqual(montarRelatorio(relatorio).SheetNames, ['Resumo', 'Movimentações'])
 })
+
+test('cada loja salva seu modelo de vitrine e só ela pode alterá-lo', async (t) => {
+  const { buscarVitrine } = await import('../src/lojas/vitrine')
+  const { identidadeDaVitrine, modelosDaVitrine } = await import('../src/lojas/modelos-vitrine')
+  const norte = await login(demoEmails.norte)
+  const sul = await login(demoEmails.sul)
+  const { docs: [loja] } = await payload.find({ collection: 'tenants', where: { slug: { equals: 'atelie-norte' } } })
+  assert.ok(loja)
+  assert.equal(modelosDaVitrine.length, 10)
+  assert.equal(identidadeDaVitrine(null, false, loja.cor).modelo, 'ios27')
+  t.after(async () => {
+    await payload.update({ collection: 'tenants', id: loja.id, data: {
+      modeloVitrine: loja.modeloVitrine, estiloVitrine: loja.estiloVitrine, chamadaVitrine: loja.chamadaVitrine,
+      usarMarcaNaVitrine: loja.usarMarcaNaVitrine, tema: loja.tema,
+    } })
+  })
+  await assert.rejects(payload.update({
+    collection: 'tenants', id: loja.id, data: { modeloVitrine: 'aurora' }, user: sul, overrideAccess: false,
+  }), accessDenied)
+  for (const { value } of modelosDaVitrine) {
+    const tema = value === 'ios27' ? 'claro' : 'escuro'
+    await payload.update({ collection: 'tenants', id: loja.id, user: norte, overrideAccess: false,
+      data: { modeloVitrine: value, estiloVitrine: 'lista', chamadaVitrine: 'Feito à mão', usarMarcaNaVitrine: true, tema },
+    })
+    const publica = await buscarVitrine(loja.slug)
+    assert.equal(publica?.loja.modeloVitrine, value)
+    assert.equal(publica?.loja.estiloVitrine, 'lista')
+    assert.equal(publica?.loja.chamadaVitrine, 'Feito à mão')
+    assert.equal(publica?.loja.tema, tema)
+    assert.equal(identidadeDaVitrine(value, true, loja.cor).cor, loja.cor)
+  }
+  assert.equal(identidadeDaVitrine('aurora', false, loja.cor).cor, '#6741AE')
+})

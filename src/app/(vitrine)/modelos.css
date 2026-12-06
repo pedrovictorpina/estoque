@@ -1,0 +1,61 @@
+/* Os modelos mudam a composição sem substituir as cores de legibilidade do tema. */
+.vitrine[data-modelo='ios27'] {
+  --modelo-raio: 1.65rem;
+  --modelo-capa-raio: clamp(1.4rem, 4vw, 2.45rem);
+  background: radial-gradient(ellipse at 86% 4%, color-mix(in srgb, var(--marca-secundaria) 20%, transparent), transparent 33rem), var(--fundo);
+}
+.vitrine[data-modelo='ios27'] .vitrine__topo {
+  background: color-mix(in srgb, var(--superficie) 91%, transparent);
+  box-shadow: 0 .35rem 1.5rem #0001;
+  backdrop-filter: blur(18px) saturate(145%);
+}
+.vitrine[data-modelo='ios27'] .colecao-capa__arte span { box-shadow: inset 0 0 0 1px #fff5, 0 9px 28px #0002; }
+.vitrine[data-modelo='ios27'] .colecao-capa { box-shadow: inset 0 1px #fff4; }
+
+.vitrine[data-modelo='atelier'] { --modelo-raio: .65rem; --modelo-capa-raio: .85rem; --modelo-imagem: 4 / 3; }
+.vitrine[data-modelo='atelier'] .colecao-capa__arte { transform: rotate(-12deg) scale(.92); }
+.vitrine[data-modelo='atelier'] .colecao-capa__arte span { border-radius: 50% 50% 24% 30%; }
+
+.vitrine[data-modelo='botanica'] { --modelo-raio: 1rem; --modelo-capa-raio: 2.7rem .8rem 2.7rem .8rem; --modelo-imagem: 5 / 4; }
+.vitrine[data-modelo='botanica'] .colecao-capa__arte span { border-radius: 0 87%; }
+.vitrine[data-modelo='botanica'] .colecao-capa__arte span:nth-child(even) { border-radius: 87% 0; }
+
+.vitrine[data-modelo='oceano'] { --modelo-raio: 1.25rem; --modelo-capa-raio: 1.2rem 3rem 1.2rem 3rem; }
+.vitrine[data-modelo='oceano'] .colecao-capa__arte { aspect-ratio: 1.55; transform: rotate(-11deg); gap: .35rem; }
+.vitrine[data-modelo='oceano'] .colecao-capa__arte span { border-radius: 50% 0 50% 0; }
+
+.vitrine[data-modelo='aurora'] { --modelo-raio: 1.45rem; --modelo-capa-raio: 1.9rem; --modelo-imagem: 1; }
+.vitrine[data-modelo='aurora'] .colecao-capa { background: radial-gradient(ellipse at 90% 15%, color-mix(in srgb, var(--marca-secundaria) 35%, transparent), transparent 52%), linear-gradient(115deg, var(--superficie), var(--colecao-acento)); }
+.vitrine[data-modelo='aurora'] .colecao-capa__arte span { border-radius: 100%; }
+.vitrine[data-modelo='aurora'] .colecao-capa__arte span:nth-child(3) { opacity: .62; }
+
+.vitrine[data-modelo='cafe'] { --modelo-raio: .5rem; --modelo-capa-raio: .55rem; --modelo-imagem: 3 / 2; }
+.vitrine[data-modelo='cafe'] .colecao-capa { border-block-start: 4px solid var(--marca); }
+.vitrine[data-modelo='cafe'] .colecao-capa__arte { transform: rotate(-5deg); }
+.vitrine[data-modelo='cafe'] .colecao-capa__arte span { border-radius: 40% 40% 46% 46%; }
+.vitrine[data-modelo='cafe'] .colecao-capa__selo { letter-spacing: .16em; }
+
+.vitrine[data-modelo='galeria'] { --modelo-raio: .18rem; --modelo-capa-raio: .18rem; --modelo-imagem: 4 / 5; }
+.vitrine[data-modelo='galeria'] .colecao-capa { background: var(--superficie); }
+.vitrine[data-modelo='galeria'] .colecao-capa__arte { transform: none; gap: .5rem; }
+.vitrine[data-modelo='galeria'] .colecao-capa__arte span { border-radius: 0; }
+.vitrine[data-modelo='galeria'] .colecao-capa__acao { border-radius: .18rem; }
+
+.vitrine[data-modelo='joia'] { --modelo-raio: .38rem; --modelo-capa-raio: .5rem; --modelo-imagem: 1; }
+.vitrine[data-modelo='joia'] .colecao-capa { border: 3px double var(--colecao-linha); }
+.vitrine[data-modelo='joia'] .colecao-capa__arte { width: min(68%, 13rem); transform: rotate(45deg) scale(.78); }
+.vitrine[data-modelo='joia'] .colecao-capa__arte span { border-radius: 0; }
+
+.vitrine[data-modelo='citrus'] { --modelo-raio: 1.5rem; --modelo-capa-raio: 2.2rem; --modelo-imagem: 1; }
+.vitrine[data-modelo='citrus'] .colecao-capa__arte { transform: rotate(18deg); gap: .35rem; }
+.vitrine[data-modelo='citrus'] .colecao-capa__arte span { border-radius: 50%; }
+.vitrine[data-modelo='citrus'] .colecao-capa__arte span:nth-child(2) { border-radius: 0 100% 0 100%; }
+
+.vitrine[data-modelo='urbano'] { --modelo-raio: .65rem; --modelo-capa-raio: .85rem; --modelo-imagem: 16 / 10; }
+.vitrine[data-modelo='urbano'] .colecao-capa__arte { transform: skew(-13deg); gap: .6rem; }
+.vitrine[data-modelo='urbano'] .colecao-capa__arte span { border-radius: .12rem; }
+.vitrine[data-modelo='urbano'] .colecao-capa__arte span:nth-child(3) { transform: scale(.75); transform-origin: top right; }
+
+@media (prefers-contrast: more) {
+  .vitrine[data-modelo='ios27'] .vitrine__topo { background: var(--superficie); backdrop-filter: none; }
+}

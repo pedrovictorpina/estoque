@@ -43,3 +43,22 @@ Ao atualizar um banco que já tem produtos, execute `npm run estoque:inicializar
 Na seção **Planilhas**, baixe o modelo ou exporte o catálogo em Excel. Para importar, escolha uma única loja e revise a prévia antes de confirmar. Ative a opção de alteração de estoque quando a planilha trouxer saldos que devem ser aplicados. Em **Relatório**, escolha mês, semestre, ano ou intervalo e baixe o resumo em PNG ou os detalhes em Excel.
 
 Pedidos, reserva de estoque e checkout fazem parte das próximas etapas no [plano do projeto](docs/superpowers/plans/2026-11-21-loja-estoque.md).
+
+## Aparência da vitrine
+
+Em **Lojas → Dados da loja → Aparência da loja**, escolha um dos dez modelos
+visuais. O iOS 27 é o padrão e usa a marca da loja. Os demais têm forma e
+paleta próprias; ative **Usar minhas cores e fontes no modelo** se quiser
+combinar um deles com a sua marca. Todos funcionam em claro, escuro ou
+automático. A apresentação dos produtos pode ser editorial, grade ou lista;
+uma frase de destaque na capa é opcional.
+
+Abra **Prévia da loja** para experimentar os modelos e conferir o resultado
+em tela ampla ou celular, com modo claro ou escuro. A loja pública só recebe
+as alterações depois de salvar. Quem visita pode usar o tema da loja ou
+preferir o tema do dispositivo, claro ou escuro.
+
+Para atualizar uma instalação já existente fora do modo de desenvolvimento,
+aplique [a atualização SQL da vitrine](docs/sql/2026-12-06-modelos-vitrine.sql)
+ao PostgreSQL do Estoque antes de ativar a nova versão. Ela acrescenta os
+campos sem mudar os produtos, os estoques ou as marcas já cadastradas.

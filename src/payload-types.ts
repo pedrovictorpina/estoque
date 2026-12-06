@@ -180,12 +180,26 @@ export interface Tenant {
   descricao?: string | null;
   logo?: (number | null) | FotosProduto;
   logoUrl?: string | null;
+  /**
+   * Dez modelos. Confira os modos claro e escuro na prévia antes de salvar.
+   */
+  modeloVitrine?:
+    ('ios27' | 'atelier' | 'botanica' | 'oceano' | 'aurora' | 'cafe' | 'galeria' | 'joia' | 'citrus' | 'urbano') | null;
+  /**
+   * O iOS 27 já usa as cores e fontes da sua marca. Ative para usar a sua marca também nos outros modelos.
+   */
+  usarMarcaNaVitrine?: boolean | null;
   cor: string;
   corSecundaria?: string | null;
   /**
    * Escolha uma combinação de fontes para os títulos e textos da loja.
    */
   fonteDaLoja?: ('classica' | 'moderna' | 'editorial' | 'acolhedora' | 'contemporanea') | null;
+  estiloVitrine?: ('editorial' | 'grade' | 'lista') | null;
+  /**
+   * Opcional. Aparece logo abaixo do nome na capa do catálogo.
+   */
+  chamadaVitrine?: string | null;
   tema: 'claro' | 'escuro' | 'automatico';
   /**
    * Personalize o final do link da loja. Ao mudar o endereço, links antigos deixam de funcionar.
@@ -466,9 +480,13 @@ export interface TenantsSelect<T extends boolean = true> {
   descricao?: T;
   logo?: T;
   logoUrl?: T;
+  modeloVitrine?: T;
+  usarMarcaNaVitrine?: T;
   cor?: T;
   corSecundaria?: T;
   fonteDaLoja?: T;
+  estiloVitrine?: T;
+  chamadaVitrine?: T;
   tema?: T;
   slug?: T;
   vitrineAtiva?: T;

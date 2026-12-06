@@ -8,17 +8,18 @@ type Preferencia = 'automatico' | 'padrao' | 'claro' | 'escuro'
 
 const chave = 'estoque-tema-da-vitrine'
 
-export default function TemaDaVitrine({ tema, cores, children }: {
+export default function TemaDaVitrine({ tema, cores, modelo, children }: {
   tema: 'automatico' | 'claro' | 'escuro'
   cores: CSSProperties
+  modelo?: string
   children: ReactNode
 }) {
-  const [preferencia, setPreferencia] = useState<Preferencia>('automatico')
+  const [preferencia, setPreferencia] = useState<Preferencia>('padrao')
 
   useEffect(() => {
     try {
       const salva = localStorage.getItem(chave)
-      if (salva === 'claro' || salva === 'escuro' || salva === 'padrao') setPreferencia(salva)
+      if (salva === 'claro' || salva === 'escuro' || salva === 'padrao' || salva === 'automatico') setPreferencia(salva)
     } catch {
       // O tema padrão continua disponível se o navegador restringir o armazenamento.
     }
@@ -27,7 +28,7 @@ export default function TemaDaVitrine({ tema, cores, children }: {
   function atualizarTema(novoTema: Preferencia) {
     setPreferencia(novoTema)
     try {
-      if (novoTema === 'automatico') localStorage.removeItem(chave)
+      if (novoTema === 'padrao') localStorage.removeItem(chave)
       else localStorage.setItem(chave, novoTema)
     } catch {
       // A escolha vale nesta página mesmo sem armazenamento.
@@ -35,7 +36,7 @@ export default function TemaDaVitrine({ tema, cores, children }: {
   }
 
   return (
-    <div className="vitrine" data-tema={preferencia === 'padrao' ? tema : preferencia} style={cores}>
+    <div className="vitrine" data-modelo={modelo} data-tema={preferencia === 'padrao' ? tema : preferencia} style={cores}>
       <a className="vitrine__pular" href="#conteudo-loja">Pular para o conteúdo</a>
       <header className="vitrine__topo">
         <nav aria-label="Lojas" className="vitrine__largura vitrine__navegacao vitrine__navegacao--loja">

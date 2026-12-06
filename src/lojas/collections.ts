@@ -1,3 +1,5 @@
+import { estilosDeVitrine } from './estilo-vitrine'
+import { modelosDaVitrine } from './modelos-vitrine'
 import { tenantsArrayField } from '@payloadcms/plugin-multi-tenant/fields'
 import { Forbidden, ValidationError, type Access, type CollectionConfig, type Field, type PayloadRequest } from 'payload'
 
@@ -213,6 +215,15 @@ const dadosOrganizados: Field[] = [
   {
     type: 'collapsible', label: 'Aparência da loja', admin: { initCollapsed: false },
     fields: [
+      {
+        name: 'modeloVitrine', label: 'Modelo visual', type: 'select', defaultValue: 'ios27',
+        options: modelosDaVitrine.map(({ label, value }) => ({ label, value })),
+        admin: { description: 'Dez modelos. Confira os modos claro e escuro na prévia antes de salvar.' },
+      },
+      {
+        name: 'usarMarcaNaVitrine', label: 'Usar minhas cores e fontes no modelo', type: 'checkbox', defaultValue: false,
+        admin: { description: 'O iOS 27 já usa as cores e fontes da sua marca. Ative para usar a sua marca também nos outros modelos.' },
+      },
       paletasDaLoja, corPrincipal, corSecundaria,
       {
         name: 'fonteDaLoja', label: 'Estilo das fontes', type: 'select', defaultValue: 'classica',
@@ -224,6 +235,14 @@ const dadosOrganizados: Field[] = [
           { label: 'Contemporânea', value: 'contemporanea' },
         ],
         admin: { description: 'Escolha uma combinação de fontes para os títulos e textos da loja.' },
+      },
+      {
+        name: 'estiloVitrine', label: 'Layout do catálogo', type: 'select', defaultValue: 'editorial',
+        options: estilosDeVitrine.map(({ label, value }) => ({ label, value })),
+      },
+      {
+        name: 'chamadaVitrine', label: 'Frase de destaque', type: 'text', maxLength: 100,
+        admin: { description: 'Opcional. Aparece logo abaixo do nome na capa do catálogo.' },
       },
       modoDaLoja,
     ],

@@ -1,0 +1,117 @@
+/* Vitrine pública e prévia do painel usam os mesmos componentes e tokens. */
+.vitrine .colecao {
+  --colecao-raio: var(--modelo-raio, 1.35rem);
+  --colecao-tinta: color-mix(in srgb, var(--texto) 90%, var(--marca));
+  --colecao-acento: color-mix(in srgb, var(--marca) 12%, var(--superficie));
+  --colecao-linha: color-mix(in srgb, var(--texto) 16%, var(--superficie));
+  --colecao-imagem: var(--modelo-imagem, 4 / 3);
+  color: var(--colecao-tinta);
+}
+.vitrine__largura.colecao { width: min(calc(100% - 2rem), 80rem); padding-block: clamp(1rem, 3vw, 2.25rem) 2rem; }
+.colecao-capa {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  min-height: 21rem; overflow: hidden; border: 1px solid var(--colecao-linha); border-radius: var(--modelo-capa-raio, clamp(1.2rem, 3vw, 2rem));
+  background: linear-gradient(115deg, var(--superficie) 10%, var(--colecao-acento));
+}
+.colecao-capa__texto { align-self: center; padding: clamp(1.25rem, 5vw, 4rem); }
+.colecao-capa__selo { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.2rem; font-size: .75rem; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+.colecao-capa__selo .marca-vitrine { width: 2.75rem; height: 2.75rem; border-color: var(--colecao-linha); }
+.colecao-capa .colecao-capa__titulo { margin: 0; color: var(--colecao-tinta); font: 500 clamp(2.5rem, 6.3vw, 5.5rem)/.99 var(--fonte-titulo, Georgia, serif); letter-spacing: -.065em; text-wrap: balance; }
+.colecao-capa__chamada { font-size: clamp(1rem, 2.2vw, 1.45rem); font-weight: 680; line-height: 1.28; margin: .85rem 0 0; }
+.colecao-capa__descricao { max-width: 52ch; margin: .65rem 0 0; color: var(--texto-secundario); }
+.colecao-capa__acao {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: .8rem;
+  min-height: 44px; margin-top: 1.25rem; padding-inline: .9rem;
+  border: 1px solid var(--colecao-tinta); border-radius: 999px;
+  color: var(--superficie); background: var(--colecao-tinta); font-size: .875rem; font-weight: 750; text-decoration: none;
+}
+.colecao-capa__arte {
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; place-self: center;
+  gap: 5px; width: min(80%, 18rem); aspect-ratio: 1; transform: rotate(-8deg);
+}
+.colecao-capa__arte span { background: var(--marca); }
+.colecao-capa__arte span:nth-child(1) { border-radius: 100% 0 0; background: color-mix(in srgb, var(--marca) 64%, var(--superficie)); }
+.colecao-capa__arte span:nth-child(2) { border-radius: 100%; background: color-mix(in srgb, var(--marca-secundaria) 63%, var(--superficie)); }
+.colecao-capa__arte span:nth-child(3) { border-radius: 0 100% 0 100%; background: color-mix(in srgb, var(--marca-secundaria) 38%, var(--superficie)); }
+.colecao-capa__arte span:nth-child(4) { border-radius: 0 0 100%; }
+.colecao-catalogo { margin-top: clamp(1.5rem, 4vw, 3.5rem); }
+.colecao-catalogo__cabecalho { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.colecao-catalogo__cabecalho h2 { margin: 0; font: 500 clamp(1.8rem, 4vw, 3.4rem)/1.05 var(--fonte-titulo, Georgia, serif); letter-spacing: -.045em; }
+.colecao-catalogo__cabecalho p { margin: .35rem 0 0; color: var(--texto-secundario); font-size: .875rem; }
+.colecao-busca { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: .25rem; width: min(100%, 25rem); }
+.colecao-busca input, .colecao-busca button { border: 1px solid var(--controle-borda); border-radius: .85rem; min-height: 44px; font: inherit; }
+.colecao-busca input { min-width: 0; padding-inline: .85rem; }
+.colecao-busca button { display: grid; place-items: center; cursor: pointer; }
+.colecao-categorias { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.2rem; }
+.colecao-categorias a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .85rem; border: 1px solid var(--colecao-linha); border-radius: 999px; color: inherit; text-decoration: none; font-size: .875rem; font-weight: 650; }
+.colecao-categorias a[aria-current] { background: var(--colecao-tinta); border-color: var(--colecao-tinta); color: var(--superficie); }
+.colecao-corpo { display: grid; align-items: start; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); }
+.colecao-resultados { min-width: 0; }
+.colecao-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: clamp(.65rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.colecao-grade > li { min-width: 0; }
+.colecao-card {
+  display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; height: 100%;
+  border-radius: var(--colecao-raio); border: 1px solid var(--colecao-linha);
+  background: var(--superficie); color: inherit; text-decoration: none;
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+.colecao-card__midia { min-width: 0; overflow: hidden; border-radius: calc(var(--colecao-raio) - 1px) calc(var(--colecao-raio) - 1px) 0 0; background: var(--colecao-acento); }
+.colecao-card__midia .vitrine__foto { inline-size: 100%; aspect-ratio: var(--colecao-imagem); block-size: auto; border: 0; border-radius: 0; object-fit: contain; background: var(--colecao-acento); }
+.colecao-card__sem-foto {
+  display: grid; place-items: center; aspect-ratio: var(--colecao-imagem);
+  background: radial-gradient(ellipse at 72% 20%, color-mix(in srgb, var(--marca-secundaria) 24%, var(--superficie)), transparent 72%), var(--colecao-acento);
+  color: var(--texto-secundario);
+}
+.colecao-card__dados { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: start; gap: .5rem; padding: clamp(.7rem, 1.5vw, 1.15rem); }
+.colecao-card__dados h3, .colecao-card__dados h4 { margin: 0; font: 600 clamp(1.05rem, 1.6vw, 1.35rem)/1.15 var(--fonte-titulo, Georgia, serif); overflow-wrap: anywhere; }
+.colecao-card__dados p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; color: var(--texto-secundario); font-size: .85rem; }
+.colecao-card__status { display: inline-flex; align-items: center; gap: .3rem; border: 1px solid var(--colecao-linha); border-radius: 999px; padding: .12rem .45rem; color: var(--texto-secundario); font-size: .73rem; font-weight: 680; }
+.colecao-card__status::before { content: ''; width: .38rem; height: .38rem; background: currentColor; border-radius: 50%; }
+.colecao-card__status[data-disponivel='true'] { color: var(--disponivel); }
+.colecao-card__fim { align-self: stretch; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .35rem; margin-top: auto; padding-top: .3rem; }
+.colecao-card__fim strong { font-size: clamp(.95rem, 1.6vw, 1.18rem); font-variant-numeric: tabular-nums; }
+.colecao-card__seta { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: var(--colecao-acento); }
+@media (hover: hover) and (pointer: fine) {
+  a.colecao-card:hover { transform: translateY(-3px); border-color: var(--controle-borda); box-shadow: 0 .65rem 1.5rem color-mix(in srgb, #000 13%, transparent); }
+}
+.colecao-vazio { padding: clamp(1.5rem, 5vw, 3rem); border: 1px dashed var(--controle-borda); border-radius: var(--colecao-raio); text-align: center; background: var(--superficie); }
+.colecao-vazio h3 { margin: 0; font-size: 1.25rem; }
+.colecao-vazio p { color: var(--texto-secundario); }
+.colecao-rodape { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; border-top: 1px solid var(--colecao-linha); margin-top: 2.5rem; padding-block: 1rem; color: var(--texto-secundario); }
+.colecao-rodape a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; }
+.colecao[data-estilo='grade'] { --colecao-imagem: 1; }
+.colecao[data-estilo='grade'] .colecao-grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.colecao:is([data-estilo='grade'], [data-estilo='lista']) .colecao-capa { min-height: 13rem; }
+.colecao:is([data-estilo='grade'], [data-estilo='lista']) .colecao-capa__arte { width: min(65%, 11rem); }
+.colecao:is([data-estilo='grade'], [data-estilo='lista']) .colecao-capa__titulo { font-size: clamp(2.15rem, 5vw, 4rem); }
+.colecao[data-estilo='lista'] { --colecao-imagem: 1; }
+.colecao[data-estilo='lista'] .colecao-grade { grid-template-columns: minmax(0, 1fr); }
+.colecao[data-estilo='lista'] .colecao-card { display: grid; grid-template-columns: minmax(0, clamp(5.5rem, 20vw, 10rem)) minmax(0, 1fr); }
+.colecao[data-estilo='lista'] .colecao-card__midia { display: grid; place-items: center; border-radius: calc(var(--colecao-raio) - 1px) 0 0 calc(var(--colecao-raio) - 1px); }
+.colecao[data-estilo='lista'] .colecao-card__midia > div { width: 100%; }
+.colecao--previa .colecao-capa { margin-bottom: 1rem; min-height: 0; }
+.colecao--previa .colecao-capa__texto { padding: clamp(.85rem, 3vw, 1.5rem); }
+.colecao--previa .colecao-capa .colecao-capa__titulo { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.colecao--previa .colecao-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.colecao--previa[data-estilo='grade'] .colecao-grade { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr)); }
+@media (max-width: 900px) { .colecao-corpo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+  .colecao-capa { grid-template-columns: minmax(0, 1fr) 4rem; min-height: 0; }
+  .colecao-capa__texto { padding: 1rem; }
+  .colecao-capa__arte { align-self: start; margin-top: 1.25rem; }
+  .colecao-capa .colecao-capa__titulo { font-size: clamp(1.85rem, 9.5vw, 3rem); }
+  .colecao-grade, .colecao[data-estilo='grade'] .colecao-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 340px) {
+  .colecao-grade, .colecao[data-estilo='grade'] .colecao-grade { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.colecao-card { transition: none; }
+  a.colecao-card:hover { transform: none; }
+}
+
+.colecao--previa { container-type: inline-size; }
+@container (max-width: 430px) {
+  .colecao--previa .colecao-capa { grid-template-columns: minmax(0, 1fr) 3.5rem; }
+  .colecao--previa .colecao-capa__arte { align-self: start; margin-top: 1rem; }
+}

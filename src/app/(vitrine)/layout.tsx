@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import '@/ui/interface.css'
 import '@/ui/ios-escuro.css'
 import './vitrine.css'
+import './modelos.css'
 
 export const metadata: Metadata = {
   title: { default: 'Lojas | Estoque', template: '%s | Estoque' },

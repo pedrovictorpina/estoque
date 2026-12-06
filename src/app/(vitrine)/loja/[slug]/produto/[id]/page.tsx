@@ -1,3 +1,4 @@
+import { identidadeDaVitrine } from '@/lojas/modelos-vitrine'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -25,6 +26,7 @@ export default async function DetalhesDoProduto({ params, searchParams }: Props)
   const resultado = await obterProduto(slug, id)
   if (!resultado) notFound()
   const { loja, produto } = resultado
+  const identidade = identidadeDaVitrine(loja.modeloVitrine, loja.usarMarcaNaVitrine, loja.cor, loja.corSecundaria, loja.fonteDaLoja)
   const parametros = await searchParams
   const retorno = new URLSearchParams()
   for (const chave of ['pagina', 'itens', 'busca', 'categoria', 'ordem']) {
@@ -34,7 +36,7 @@ export default async function DetalhesDoProduto({ params, searchParams }: Props)
   const linkLoja = `/loja/${encodeURIComponent(loja.slug)}${retorno.size ? `?${retorno}` : ''}#catalogo`
 
   return (
-    <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
+    <TemaDaVitrine tema={loja.tema} modelo={identidade.modelo} cores={corDaMarca(identidade.cor, identidade.secundaria, identidade.fonte)}>
       <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
         <Link href={linkLoja} className="vitrine__link">← Voltar para {loja.nome}</Link>
         <article className={estilos.detalhes}>

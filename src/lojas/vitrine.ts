@@ -13,6 +13,10 @@ const camposLoja = {
   corSecundaria: true,
   tema: true,
   fonteDaLoja: true,
+  modeloVitrine: true,
+  usarMarcaNaVitrine: true,
+  estiloVitrine: true,
+  chamadaVitrine: true,
 } as const
 
 function lojaPublica({ logo, ...loja }: Pick<Tenant, 'id' | keyof typeof camposLoja>) {
