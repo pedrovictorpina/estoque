@@ -30,7 +30,11 @@ export default function CartaoDaVitrine({ nome, descricao, precoCentavos, dispon
         {descricao && <p>{descricao}</p>}
         <div className="colecao-card__fim">
           <strong>{formatarPreco(precoCentavos)}</strong>
-          {href && <span aria-hidden="true" className="colecao-card__seta">↗</span>}
+          {href && <span aria-hidden="true" className="colecao-card__seta">
+            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M5 15 15 5M8 5h7v7" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>}
         </div>
       </div>
     </>
