@@ -9,7 +9,7 @@ import ImagemComEsqueleto from '@/ui/ImagemComEsqueleto'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
 import estilosProduto from '@/lojas/produto-publico.module.css'
 
-import { corDaMarca, Marca } from '../../marca'
+import { corDaMarca, fundoDaFachada, Marca } from '../../marca'
 import TemaDaVitrine from './tema-da-vitrine'
 import FiltrosResponsivos from './filtros-responsivos'
 
@@ -58,7 +58,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   return (
     <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
       <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
-        <header className="vitrine__titulo vitrine__titulo--loja">
+        <header className="vitrine__titulo vitrine__titulo--loja" style={fundoDaFachada(loja.fundoDaLoja)}>
           <Marca logoDaLoja={loja.logoDaLoja} logoUrl={loja.logoUrl} nome={loja.nome} />
           <div>
             <h1>{loja.nome}</h1>

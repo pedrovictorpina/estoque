@@ -1,7 +1,7 @@
 'use client'
 
 import { useFormFields } from '@payloadcms/ui'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
 
 import { corDaMarca } from '../../app/(vitrine)/marca'
@@ -21,10 +21,12 @@ export default function PreviaDaLoja() {
   const temaDaLoja = useFormFields(([campos]) => campos.tema?.value) as Tema | undefined
   const logoUrl = useFormFields(([campos]) => campos.logoUrl?.value) as string | undefined
   const fotoId = useFormFields(([campos]) => idDoLogotipo(campos.logo?.value))
+  const fundoId = useFormFields(([campos]) => idDoLogotipo(campos.imagemDeFundo?.value))
   const details = useRef<HTMLDetailsElement>(null)
   const [visivel, setVisivel] = useState(false)
   const [tema, setTema] = useState<Tema>()
   const [foto, setFoto] = useState<{ id: number; url: string }>()
+  const [fundo, setFundo] = useState<{ id: number; url: string }>()
 
   useEffect(() => {
     function abrirPeloAtalho() {
@@ -52,6 +54,21 @@ export default function PreviaDaLoja() {
     }
   }, [fotoId, visivel])
 
+  useEffect(() => {
+    if (!visivel || !fundoId) return
+    const controller = new AbortController()
+    let url: string | undefined
+    carregarLogotipo(fundoId, controller.signal).then((arquivo) => {
+      if (controller.signal.aborted) return
+      url = URL.createObjectURL(arquivo)
+      setFundo({ id: fundoId, url })
+    }).catch(() => {})
+    return () => {
+      controller.abort()
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [fundoId, visivel])
+
   const logoExterna = URL.parse(logoUrl ?? '')
   const imagem = foto && foto.id === fotoId ? foto.url
     : logoExterna?.protocol === 'https:' && !logoExterna.username && !logoExterna.password ? logoExterna.href : undefined
@@ -69,7 +86,8 @@ export default function PreviaDaLoja() {
             opcoes={[{ valor: '', rotulo: 'Padrão da loja' }, { valor: 'claro', rotulo: 'Claro' }, { valor: 'escuro', rotulo: 'Escuro' }]} />
         </div>
         <div className={`vitrine ${styles.previaVitrine}`} data-tema={tema ?? temaDaLoja ?? 'automatico'} style={corDaMarca(principal, secundaria, fonte)}>
-          <div className="vitrine__titulo vitrine__titulo--loja">
+          <div className="vitrine__titulo vitrine__titulo--loja"
+            style={fundo && fundo.id === fundoId ? { '--imagem-fachada': `url("${fundo.url}")` } as CSSProperties : undefined}>
             <span className="marca-vitrine" aria-hidden="true">
               {imagem ? <img src={imagem} className="marca-vitrine__logo" alt="" width={48} height={48} referrerPolicy="no-referrer" />
                 : Array.from(titulo)[0]?.toLocaleUpperCase('pt-BR')}

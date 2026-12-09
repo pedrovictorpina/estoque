@@ -523,7 +523,7 @@ test('fotos de produtos e logotipos respeitam o vínculo da loja', async (t) => 
   t.after(async () => {
     await payload.delete({ collection: 'products', where: { tenant: { equals: loja.id } } })
     if (produtoId) await payload.delete({ collection: 'movimentacoes-estoque', where: { produtoId: { equals: produtoId } } })
-    await payload.update({ collection: 'tenants', id: loja.id, data: { logo: null } })
+    await payload.update({ collection: 'tenants', id: loja.id, data: { logo: null, imagemDeFundo: null } })
     await payload.delete({ collection: 'fotos-produtos', where: { alt: { equals: id } } })
     await payload.delete({ collection: 'tenants', id: loja.id })
   })
@@ -543,10 +543,18 @@ test('fotos de produtos e logotipos respeitam o vínculo da loja', async (t) => 
   for (const imagem of [retangular, alheia]) {
     await assert.rejects(payload.update({ collection: 'tenants', id: loja.id, data: { logo: imagem.id }, overrideAccess: false, user: dev }), ValidationError)
   }
-  await payload.update({ collection: 'tenants', id: loja.id, data: { logo: foto.id, corSecundaria: '#c2994c' }, overrideAccess: false, user: dev })
+  // A imagem de fundo aceita qualquer proporção, mas também precisa ser da própria loja.
+  await assert.rejects(payload.update({ collection: 'tenants', id: loja.id, data: { imagemDeFundo: alheia.id }, overrideAccess: false, user: dev }), ValidationError)
+  await payload.update({ collection: 'tenants', id: loja.id, data: { logo: foto.id, imagemDeFundo: retangular.id, corSecundaria: '#c2994c' }, overrideAccess: false, user: dev })
   const { buscarVitrine } = await import('../src/lojas/vitrine')
   const vitrine = await buscarVitrine(loja.slug)
   assert.equal(vitrine?.loja.logoDaLoja, `/loja/${loja.slug}/logo`)
+  assert.equal(vitrine?.loja.fundoDaLoja, `/loja/${loja.slug}/fundo`)
+  const { responderImagemDaLoja } = await import('../src/lojas/imagem-da-loja')
+  const resposta = await responderImagemDaLoja(loja.slug, 'imagemDeFundo')
+  assert.equal(resposta.status, 200)
+  assert.equal(resposta.headers.get('Content-Type'), 'image/webp')
+  assert.equal((await responderImagemDaLoja('loja-que-nao-existe', 'imagemDeFundo')).status, 404)
   assert.equal(vitrine?.produtos[0]?.fotos[0]?.src, `/loja/${loja.slug}/fotos/${foto.id}`)
 })
 

@@ -19,6 +19,12 @@
   object-fit: contain;
 }
 
+.previaFundo {
+  inline-size: min(100%, 360px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .grade,
 .acoes {
   display: flex;

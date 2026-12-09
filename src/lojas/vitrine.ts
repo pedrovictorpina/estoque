@@ -9,16 +9,18 @@ const camposLoja = {
   descricao: true,
   logoUrl: true,
   logo: true,
+  imagemDeFundo: true,
   cor: true,
   corSecundaria: true,
   tema: true,
   fonteDaLoja: true,
 } as const
 
-function lojaPublica({ logo, ...loja }: Pick<Tenant, 'id' | keyof typeof camposLoja>) {
+function lojaPublica({ logo, imagemDeFundo, ...loja }: Pick<Tenant, 'id' | keyof typeof camposLoja>) {
   return {
     ...loja,
     logoDaLoja: logo ? `/loja/${encodeURIComponent(loja.slug)}/logo` : undefined,
+    fundoDaLoja: imagemDeFundo ? `/loja/${encodeURIComponent(loja.slug)}/fundo` : undefined,
   }
 }
 

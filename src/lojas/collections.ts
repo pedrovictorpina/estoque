@@ -105,6 +105,22 @@ export const Users: CollectionConfig = {
   ],
 }
 
+function validarImagemDaLoja(semLoja: string, invalida: string, quadrada: boolean) {
+  return async (value: unknown, { id, req }: { id?: number | string; req: PayloadRequest }) => {
+    if (value == null) return true
+    const fotoId = idDoVinculo(value)
+    const lojaId = typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id
+    if (!fotoId || !Number.isSafeInteger(fotoId) || !lojaId || !Number.isSafeInteger(lojaId)) return semLoja
+
+    const { docs: [foto] } = await req.payload.find({
+      collection: 'fotos-produtos', depth: 0, limit: 1, overrideAccess: true, req,
+      select: { width: true, height: true },
+      where: { id: { equals: fotoId }, tenant: { equals: lojaId } },
+    })
+    return Boolean(foto?.width && foto.width > 0 && (!quadrada || foto.width === foto.height)) || invalida
+  }
+}
+
 const camposDaLoja: Field[] = [
     { name: 'nome', label: 'Nome', type: 'text', required: true, maxLength: 100 },
     {
@@ -123,22 +139,12 @@ const camposDaLoja: Field[] = [
     {
       name: 'logo', label: 'Logotipo da loja', type: 'upload', relationTo: 'fotos-produtos',
       admin: { components: { Field: '/lojas/marca-admin/CampoLogo' } },
-      validate: async (value: unknown, { id, req }: { id?: number | string; req: PayloadRequest }) => {
-        if (value == null) return true
-        const fotoId = idDoVinculo(value)
-        const lojaId = typeof id === 'string' && /^\d+$/.test(id) ? Number(id) : id
-        if (!fotoId || !Number.isSafeInteger(fotoId) || !lojaId || !Number.isSafeInteger(lojaId)) {
-          return 'Envie um logotipo quadrado para esta loja depois de salvá-la.'
-        }
-
-        const { docs: [foto] } = await req.payload.find({
-          collection: 'fotos-produtos', depth: 0, limit: 1, overrideAccess: true, req,
-          select: { width: true, height: true },
-          where: { id: { equals: fotoId }, tenant: { equals: lojaId } },
-        })
-        return Boolean(foto?.width && foto.width > 0 && foto.width === foto.height) ||
-          'Escolha um logotipo quadrado da própria loja.'
-      },
+      validate: validarImagemDaLoja('Envie um logotipo quadrado para esta loja depois de salvá-la.', 'Escolha um logotipo quadrado da própria loja.', true),
+    },
+    {
+      name: 'imagemDeFundo', label: 'Imagem de fundo', type: 'upload', relationTo: 'fotos-produtos',
+      admin: { components: { Field: '/lojas/marca-admin/CampoImagemDeFundo' } },
+      validate: validarImagemDaLoja('Envie a imagem de fundo depois de salvar a loja.', 'Escolha uma imagem da própria loja.', false),
     },
     {
       name: 'logoUrl',
@@ -198,7 +204,7 @@ const camposDaLoja: Field[] = [
 
 // Os agrupamentos são apenas visuais: todos os campos continuam no nível da loja,
 // preservando os caminhos usados pelo formulário, pela prévia e pela vitrine.
-const [nomeLoja, enderecoLoja, descricaoLoja, logotipoLoja, urlLogotipo,
+const [nomeLoja, enderecoLoja, descricaoLoja, logotipoLoja, imagemDeFundo, urlLogotipo,
   corPrincipal, corSecundaria, paletasDaLoja, modoDaLoja, lojaAtiva] = camposDaLoja
 
 const dadosOrganizados: Field[] = [
@@ -213,7 +219,7 @@ const dadosOrganizados: Field[] = [
   {
     type: 'collapsible', label: 'Aparência da loja', admin: { initCollapsed: false },
     fields: [
-      paletasDaLoja, corPrincipal, corSecundaria,
+      paletasDaLoja, corPrincipal, corSecundaria, imagemDeFundo,
       {
         name: 'fonteDaLoja', label: 'Estilo das fontes', type: 'select', defaultValue: 'classica',
         options: [

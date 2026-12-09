@@ -1,6 +1,13 @@
 import type { CSSProperties } from 'react'
 import { obterFontes } from '@/lojas/fontes'
 
+/** Imagem de fundo da fachada; aceita só a rota pública da própria vitrine. */
+export function fundoDaFachada(fundoDaLoja?: string): CSSProperties | undefined {
+  return fundoDaLoja && /^\/loja\/[a-z0-9]+(?:-[a-z0-9]+)*\/fundo$/.test(fundoDaLoja)
+    ? { '--imagem-fachada': `url("${fundoDaLoja}")` } as CSSProperties
+    : undefined
+}
+
 export function corDaMarca(cor: string | null | undefined, secundaria?: string | null, fonte?: string | null): CSSProperties {
   const hex = /^#[\da-f]{6}$/i
   const fontes = obterFontes(fonte)

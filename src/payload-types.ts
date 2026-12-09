@@ -182,6 +182,7 @@ export interface Tenant {
   logoUrl?: string | null;
   cor: string;
   corSecundaria?: string | null;
+  imagemDeFundo?: (number | null) | FotosProduto;
   /**
    * Escolha uma combinação de fontes para os títulos e textos da loja.
    */
@@ -468,6 +469,7 @@ export interface TenantsSelect<T extends boolean = true> {
   logoUrl?: T;
   cor?: T;
   corSecundaria?: T;
+  imagemDeFundo?: T;
   fonteDaLoja?: T;
   tema?: T;
   slug?: T;

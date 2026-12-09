@@ -128,14 +128,68 @@
   margin-bottom: 2rem;
 }
 
+/* Fachada da loja: faixa na cor da marca com toldo listrado; o logo fica metade sobre ela. */
 .vitrine__titulo--loja {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ui-espaco, 1rem);
-  padding-block: 1rem;
-  border-bottom: 2px solid var(--marca);
-  border-image: linear-gradient(90deg, var(--marca), var(--marca-secundaria)) 1;
+  --fachada: clamp(7.5rem, 18vw, 11rem);
+  --selo: clamp(4.5rem, 10vw, 6rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem 1.25rem;
+  margin-bottom: clamp(2rem, 5vw, 3rem);
+  padding: calc(var(--fachada) - var(--selo) / 2) clamp(1rem, 3vw, 1.75rem) 0;
+}
+
+.vitrine__titulo--loja::before,
+.vitrine__titulo--loja::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+
+.vitrine__titulo--loja::before {
+  block-size: var(--fachada);
+  border-radius: var(--ui-raio-painel, 1.25rem);
+  /* A foto entra só com a luminosidade; matiz e saturação vêm da cor da loja. */
+  background: var(--imagem-fachada, none) center / cover no-repeat var(--marca);
+  background-blend-mode: luminosity;
+}
+
+.vitrine__titulo--loja::after {
+  block-size: 2.75rem;
+  border-radius: var(--ui-raio-painel, 1.25rem) var(--ui-raio-painel, 1.25rem) 0 0;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--marca-secundaria) 55%, #fff) 0 1.75rem,
+    color-mix(in srgb, var(--marca) 80%, #000) 1.75rem 3.5rem
+  );
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - .875rem) no-repeat,
+    radial-gradient(.875rem at 50% 0, #000 98%, #0000) bottom / 1.75rem .875rem repeat-x;
+}
+
+.vitrine__titulo--loja > * {
+  position: relative;
+}
+
+.vitrine__titulo--loja > div {
+  padding-block-start: calc(var(--selo) / 2 + .75rem);
+}
+
+@media (max-width: 560px) {
+  .vitrine__titulo--loja { grid-template-columns: minmax(0, 1fr); }
+  .vitrine__titulo--loja > div { padding-block-start: 0; }
+}
+
+.vitrine__titulo--loja .marca-vitrine {
+  width: var(--selo);
+  height: var(--selo);
+  border: 4px solid var(--fundo);
+  border-radius: 1.25rem;
+  background: var(--superficie);
+  font-size: calc(var(--selo) * .55);
 }
 
 .vitrine__titulo h1 {
@@ -146,7 +200,6 @@
 }
 
 .vitrine__titulo p,
-.vitrine__loja p,
 .vitrine__produto p {
   max-width: 60ch;
   margin: .5rem 0 0;
@@ -157,17 +210,6 @@
   margin: 0 0 1rem;
   font: 400 1.75rem/1.15 var(--fonte-titulo, Georgia, serif);
 }
-
-.vitrine__listagem-topo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  color: var(--texto-secundario);
-  font-size: .875rem;
-}
-.vitrine__listagem-topo h2 { color: var(--texto); }
 
 .vitrine__grade {
   display: grid;
@@ -289,7 +331,6 @@
   outline-offset: 3px;
 }
 
-.vitrine__loja,
 .vitrine__produto,
 .vitrine__vazio {
   box-sizing: border-box;
@@ -300,25 +341,13 @@
   color: var(--texto);
 }
 
-.vitrine__loja {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--ui-espaco, 1rem);
-  min-block-size: 100%;
-  border-block-start: 3px solid var(--marca);
-  text-decoration: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .vitrine__loja:hover h3,
   .vitrine__link:hover {
     text-decoration: underline;
     text-underline-offset: .2em;
   }
 }
 
-.vitrine__loja h3,
 .vitrine__produto h3 {
   margin: 0;
   font: 400 1.5rem/1.2 var(--fonte-titulo, Georgia, serif);
@@ -343,10 +372,6 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.vitrine__seta {
-  font-size: 1.25rem;
 }
 
 .vitrine__produto {
@@ -475,12 +500,6 @@
   border-color: transparent;
   background: transparent;
 }
-.vitrine__titulo--loja {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  border: 0;
-}
-
 .vitrine__conteudo :is([id], a, button, input) { scroll-margin-top: 6rem; }
 @media (max-width: 700px) {
   .vitrine__titulo--loja h1 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
@@ -508,7 +527,7 @@
 }
 .vitrine__pular:not(:focus) { clip-path: inset(50%); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .vitrine :is(.vitrine__link, .vitrine__produto, .vitrine__loja, button) {
+  .vitrine :is(.vitrine__link, .vitrine__produto, button) {
     transition: border-color var(--ui-duracao, 160ms) ease, background-color var(--ui-duracao, 160ms) ease;
   }
 }

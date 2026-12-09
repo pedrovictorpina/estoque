@@ -8,6 +8,7 @@ import { default as default_dc90cc30eabeb31bcf4a6c1881583f3e } from '../../../lo
 import { default as default_bc8a14a565e5d5fe58307ba887d5d3bd } from '../../../lojas/marca-admin/CampoLogo'
 import { default as default_a7118600e2c79399a1b8b1a163592d32 } from '../../../lojas/marca-admin/CamposPaleta'
 import { default as default_807123f801edcc16dedd43cd963e13a4 } from '../../../lojas/marca-admin/CampoCor'
+import { default as default_1feff280fce2fd052cc1c8a79b04d981 } from '../../../lojas/marca-admin/CampoImagemDeFundo'
 import { default as default_dcf4fe2754c220ed008768d06682c30d } from '../../../lojas/PlanilhasProdutos'
 import { WatchTenantCollection as WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
 import { TenantField as TenantField_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
@@ -39,6 +40,7 @@ export const importMap = {
   "/lojas/marca-admin/CampoLogo#default": default_bc8a14a565e5d5fe58307ba887d5d3bd,
   "/lojas/marca-admin/CamposPaleta#default": default_a7118600e2c79399a1b8b1a163592d32,
   "/lojas/marca-admin/CampoCor#default": default_807123f801edcc16dedd43cd963e13a4,
+  "/lojas/marca-admin/CampoImagemDeFundo#default": default_1feff280fce2fd052cc1c8a79b04d981,
   "/lojas/PlanilhasProdutos#default": default_dcf4fe2754c220ed008768d06682c30d,
   "@payloadcms/plugin-multi-tenant/client#WatchTenantCollection": WatchTenantCollection_1d0591e3cf4f332c83a86da13a0de59a,
   "@payloadcms/plugin-multi-tenant/client#TenantField": TenantField_1d0591e3cf4f332c83a86da13a0de59a,

@@ -7,7 +7,7 @@ import { formatarPreco } from '@/lojas/moeda'
 import estilos from '@/lojas/produto-publico.module.css'
 import { buscarProdutoPublico } from '@/lojas/vitrine'
 import ImagemComEsqueleto from '@/ui/ImagemComEsqueleto'
-import { corDaMarca } from '../../../../marca'
+import { corDaMarca, Marca } from '../../../../marca'
 import TemaDaVitrine from '../../tema-da-vitrine'
 
 export const dynamic = 'force-dynamic'
@@ -36,22 +36,35 @@ export default async function DetalhesDoProduto({ params, searchParams }: Props)
   return (
     <TemaDaVitrine tema={loja.tema} cores={corDaMarca(loja.cor, loja.corSecundaria, loja.fonteDaLoja)}>
       <main id="conteudo-loja" tabIndex={-1} className="vitrine__largura vitrine__conteudo">
-        <Link href={linkLoja} className="vitrine__link">← Voltar para {loja.nome}</Link>
+        <Link href={linkLoja} className={estilos.lojaDeOrigem}>
+          <Marca logoDaLoja={loja.logoDaLoja} logoUrl={loja.logoUrl} nome={loja.nome} />
+          <span>Voltar para {loja.nome}</span>
+        </Link>
         <article className={estilos.detalhes}>
           <section className={estilos.galeria} aria-label={`Fotos de ${produto.nome}`}>
             {produto.fotos.length ? (
               <ul className={estilos.fotos} role="list">
                 {produto.fotos.map((foto) => <li key={foto.id}><ImagemComEsqueleto src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} /></li>)}
               </ul>
-            ) : <div className={estilos.semFoto}>Produto sem foto</div>}
+            ) : (
+              <div className={estilos.semFoto}>
+                <span aria-hidden="true" className={estilos.toldo} />
+                <span>Este produto ainda não tem fotos</span>
+              </div>
+            )}
           </section>
           <div className={estilos.informacoes}>
             <h1>{produto.nome}</h1>
-            <div className="vitrine__oferta">
+            <div className={`vitrine__oferta ${estilos.oferta}`}>
               <span className="vitrine__preco">{formatarPreco(produto.precoCentavos)}</span>
               <span className="vitrine__status" data-disponivel={produto.disponivel}>{produto.disponivel ? 'Disponível' : 'Esgotado'}</span>
             </div>
-            {produto.descricao && <><h2>Descrição</h2><p className={estilos.descricao}>{produto.descricao}</p></>}
+            {produto.descricao && (
+              <section className={estilos.sobre} aria-labelledby="sobre-o-produto">
+                <h2 id="sobre-o-produto">Sobre o produto</h2>
+                <p className={estilos.descricao}>{produto.descricao}</p>
+              </section>
+            )}
           </div>
         </article>
       </main>
