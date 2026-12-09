@@ -6,6 +6,7 @@ import { curtoDoMes, dataCurta, enderecoDoApp, meioDoMes, NavegacaoDoMes, nomeDo
 import { dadosDoFinanceiro, dadosDoPeriodo, gastosPorDescricao, situacaoDoLancamento, somarMeses, type Lancamento, type Situacao } from './dados'
 import { GraficoFluxo, GraficoGastos, GraficoSaldo } from './Graficos'
 import { AlternarPagamento, MenuDoLancamento, NovoLancamento } from './Interacoes'
+import Planejamento from './Planejamento'
 import type { Preferencias } from './preferencias'
 import styles from './aplicativo.module.css'
 
@@ -82,6 +83,8 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
             <small>{dados.atrasados.length ? `${formatarPreco(dados.resumo.atrasadoPagar + dados.resumo.atrasadoReceber)} no total` : 'Tudo em dia'}</small></div>
         </dl>
       )}
+
+      {mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
 
       {dados.atrasados.length > 0 && (
         <section className={styles.secao} aria-labelledby="contas-atrasadas">

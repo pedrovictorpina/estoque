@@ -43,3 +43,16 @@ Ao atualizar um banco que já tem produtos, execute `npm run estoque:inicializar
 Na seção **Planilhas**, baixe o modelo ou exporte o catálogo em Excel. Para importar, escolha uma única loja e revise a prévia antes de confirmar. Ative a opção de alteração de estoque quando a planilha trouxer saldos que devem ser aplicados. Em **Relatório**, escolha mês, semestre, ano ou intervalo e baixe o resumo em PNG ou os detalhes em Excel.
 
 Pedidos, reserva de estoque e checkout fazem parte das próximas etapas no [plano do projeto](docs/superpowers/plans/2026-11-21-loja-estoque.md).
+
+### Planejamento do Meu Mês
+
+Em **Financeiro → Abrir aplicativo → Início**, a seção **Se eu gastar isso
+hoje?** combina o saldo de agora informado pelo usuário com os vencimentos
+ainda em aberto da loja. Mostra o primeiro dia com saldo negativo, o valor
+que pode faltar e a previsão de fim do mês. O saldo informado já deve
+incluir pagamentos e recebimentos realizados. Receitas atrasadas não
+entram até que tenham uma nova data prevista.
+
+Em **Próximas faturas**, informe valor, mês da primeira fatura e parcelas
+restantes de cada compra. A projeção mensal é temporária, separada da
+Planilha e do saldo, e não importa dados da prévia separada.
