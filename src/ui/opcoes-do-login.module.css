@@ -1,0 +1,33 @@
+.lembrar {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  min-block-size: 44px;
+  margin-block: .25rem .75rem;
+  color: var(--theme-text);
+  font-size: .9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lembrar input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: .125rem 0 0;
+  accent-color: var(--painel-acao);
+  cursor: pointer;
+}
+
+.lembrar input:focus-visible {
+  outline: 2px solid var(--theme-text);
+  outline-offset: 2px;
+}
+
+.lembrar small {
+  display: block;
+  margin-block-start: .125rem;
+  color: var(--theme-elevation-600);
+  font-size: .8125rem;
+  font-weight: 400;
+}

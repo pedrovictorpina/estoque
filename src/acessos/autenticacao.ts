@@ -5,7 +5,7 @@ import { situacaoDoAcesso } from './datas'
 
 type Conta = Pick<User, 'role' | 'acessoLimitado' | 'acessoAte' | 'acessoSuspenso'>
 
-function contaLiberada(conta: Conta) {
+export function contaLiberada(conta: Conta) {
   if (conta.role === 'dev') return true
   const situacao = situacaoDoAcesso(conta)
   return situacao !== 'expirado' && situacao !== 'suspenso'

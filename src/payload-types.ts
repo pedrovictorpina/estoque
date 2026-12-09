@@ -140,6 +140,13 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  acessosLembrados?:
+    | {
+        hash: string;
+        expiraEm: string;
+        id?: string | null;
+      }[]
+    | null;
   acessoLimitado?: boolean | null;
   acessoAte?: string | null;
   acessoSuspenso?: boolean | null;
@@ -430,6 +437,13 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  acessosLembrados?:
+    | T
+    | {
+        hash?: T;
+        expiraEm?: T;
+        id?: T;
+      };
   acessoLimitado?: T;
   acessoAte?: T;
   acessoSuspenso?: T;

@@ -4,6 +4,7 @@ import { Forbidden, ValidationError, type Access, type CollectionConfig, type Fi
 import { pastaDasFotos, tiposDeFoto } from './fotos-storage'
 
 import { filtrarSessoesBloqueadas, funcionarioComAcesso, verificarLogin, verificarRenovacaoDaSessao } from '../acessos/autenticacao'
+import { esquecerAoSair, esquecerAoTrocarSenha, estrategiaAcessoLembrado, lembrarAoEntrar } from '../acessos/lembrar-acesso'
 import { auditarAlteracaoDeProduto, auditarExclusaoDeProduto, definirSkuDoProduto, skuValido, travarOperacaoDoProduto } from '../estoque/movimentacoes'
 
 const colunasProdutos = ['nome', 'sku', 'precoCentavos', 'estoque', 'publicado']
@@ -25,7 +26,7 @@ const lojasDoUsuario = tenantsArrayField({ arrayFieldAccess: { create: devOnly, 
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuário', plural: 'Usuários' },
-  auth: { useSessions: true },
+  auth: { useSessions: true, strategies: [estrategiaAcessoLembrado] },
   forceSelect: { role: true, acessoLimitado: true, acessoSuspenso: true },
   admin: {
     useAsTitle: 'email',
@@ -45,6 +46,9 @@ export const Users: CollectionConfig = {
   },
   hooks: {
     beforeLogin: [verificarLogin],
+    afterLogin: [lembrarAoEntrar],
+    afterLogout: [esquecerAoSair],
+    beforeChange: [esquecerAoTrocarSenha],
     afterRead: [filtrarSessoesBloqueadas],
     refresh: [verificarRenovacaoDaSessao],
     beforeValidate: [
@@ -57,6 +61,15 @@ export const Users: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      // Resumos dos cookies de "Manter conectado"; nunca expostos pela API.
+      name: 'acessosLembrados', type: 'array', admin: { hidden: true },
+      access: { create: () => false, read: () => false, update: () => false },
+      fields: [
+        { name: 'hash', type: 'text', required: true },
+        { name: 'expiraEm', type: 'date', required: true },
+      ],
+    },
     {
       name: 'lojasDoCliente',
       type: 'ui',

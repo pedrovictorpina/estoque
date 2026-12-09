@@ -18,7 +18,7 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     components: {
-      beforeLogin: ['/ui/MarcaDoPainel#CabecalhoDoLogin'],
+      beforeLogin: ['/ui/MarcaDoPainel#CabecalhoDoLogin', '/ui/OpcoesDoLogin'],
       graphics: { Logo: '/ui/MarcaDoPainel#LogoDoPainel', Icon: '/ui/MarcaDoPainel#IconeDoPainel' },
       actions: ['/ui/PerfilNoCabecalho'],
       beforeDashboard: ['/lojas/PainelClientes', '/lojas/MinhasLojas'],

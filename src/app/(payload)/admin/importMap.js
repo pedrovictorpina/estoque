@@ -22,6 +22,7 @@ import { default as default_d850ead19c14ee3dd18f025a0af3c4e4 } from '../../../ui
 import { default as default_67c3f1cf1987deb595151eade25bb448 } from '../../../lojas/PainelClientes'
 import { default as default_4be6298ac5c92e45c04e87be160325a5 } from '../../../lojas/MinhasLojas'
 import { CabecalhoDoLogin as CabecalhoDoLogin_0e41654c7c694119b4988fcd602cabe1 } from '../../../ui/MarcaDoPainel'
+import { default as default_97c3b3a98e4db829feefc8b825708b58 } from '../../../ui/OpcoesDoLogin'
 import { TenantSelector as TenantSelector_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
 import { default as default_23421468cdc264651f1fe03538c01752 } from '../../../estoque/LinkEstoque'
 import { TenantSelectionProvider as TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62 } from '@payloadcms/plugin-multi-tenant/rsc'
@@ -54,6 +55,7 @@ export const importMap = {
   "/lojas/PainelClientes#default": default_67c3f1cf1987deb595151eade25bb448,
   "/lojas/MinhasLojas#default": default_4be6298ac5c92e45c04e87be160325a5,
   "/ui/MarcaDoPainel#CabecalhoDoLogin": CabecalhoDoLogin_0e41654c7c694119b4988fcd602cabe1,
+  "/ui/OpcoesDoLogin#default": default_97c3b3a98e4db829feefc8b825708b58,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelector": TenantSelector_d6d5f193a167989e2ee7d14202901e62,
   "/estoque/LinkEstoque#default": default_23421468cdc264651f1fe03538c01752,
   "@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider": TenantSelectionProvider_d6d5f193a167989e2ee7d14202901e62,

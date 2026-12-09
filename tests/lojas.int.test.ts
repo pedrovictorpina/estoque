@@ -603,3 +603,33 @@ test('prévia do Excel vincula o SKU, confirma alterações e alimenta o relató
   ])
   assert.deepEqual(montarRelatorio(relatorio).SheetNames, ['Resumo', 'Movimentações'])
 })
+
+test('manter conectado renova a sessão e deixa de valer ao sair ou trocar a senha', async () => {
+  const { esquecerAcessoLembrado, registrarAcessoLembrado } = await import('../src/acessos/lembrar-acesso')
+  const { cookieDoAcessoLembrado } = await import('../src/acessos/lembrar-acesso-cookies')
+  const { docs: [conta] } = await payload.find({ collection: 'users', where: { email: { equals: demoEmails.norte } }, limit: 1, overrideAccess: true })
+  assert.ok(conta)
+  const origem = new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3018').origin
+  const comCookie = (valor: string, Origin = origem) => new Headers({ cookie: `${cookieDoAcessoLembrado}=${valor}`, Origin })
+
+  const { valor } = await registrarAcessoLembrado(payload, conta)
+  const renovado = await payload.auth({ headers: comCookie(valor), canSetHeaders: true })
+  assert.equal(renovado.user?.email, demoEmails.norte)
+  assert.match(renovado.responseHeaders?.get('Set-Cookie') ?? '', /payload-token=/)
+  // A API nunca expõe os resumos guardados.
+  const lido = await payload.findByID({ collection: 'users', id: conta.id, overrideAccess: false, user: { ...renovado.user!, collection: 'users' } })
+  assert.ok(!lido.acessosLembrados?.length)
+
+  // Pedidos vindos de outro site não usam o cookie lembrado (CSRF).
+  assert.equal((await payload.auth({ headers: comCookie(valor, 'https://site-malicioso.example'), canSetHeaders: true })).user, null)
+
+  const adulterado = valor.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A'))
+  assert.equal((await payload.auth({ headers: comCookie(adulterado), canSetHeaders: true })).user, null)
+
+  await esquecerAcessoLembrado(payload, comCookie(valor))
+  assert.equal((await payload.auth({ headers: comCookie(valor), canSetHeaders: true })).user, null)
+
+  const segundo = await registrarAcessoLembrado(payload, conta)
+  await payload.update({ collection: 'users', id: conta.id, data: { password }, overrideAccess: true })
+  assert.equal((await payload.auth({ headers: comCookie(segundo.valor), canSetHeaders: true })).user, null)
+})
