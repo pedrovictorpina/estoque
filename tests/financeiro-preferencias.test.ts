@@ -3,12 +3,16 @@ import test from 'node:test'
 
 import { lerPreferencias } from '../src/financeiro/app/preferencias'
 
-test('exibe o novo visual roxo sem preferências salvas', () => {
-  assert.deepEqual(lerPreferencias(undefined), { visual: 'ios', acento: 'roxo', ocultos: [] })
-  assert.equal(lerPreferencias('inválido').visual, 'ios')
+test('não aplica o novo estilo automaticamente', () => {
+  assert.deepEqual(lerPreferencias(undefined), { visual: 'padrao', acento: 'verde', ocultos: [] })
+  for (const valor of ['inválido', '{}', '{"visual":"desconhecido"}']) {
+    assert.equal(lerPreferencias(valor).visual, 'padrao')
+  }
 })
 
-test('preserva a escolha pelo visual clássico e os blocos ocultos', () => {
-  const salvo = encodeURIComponent(JSON.stringify({ visual: 'padrao', acento: 'verde', ocultos: ['planejamento', 'contas', 'inexistente'] }))
-  assert.deepEqual(lerPreferencias(salvo), { visual: 'padrao', acento: 'verde', ocultos: ['planejamento', 'contas'] })
-})
+for (const visual of ['padrao', 'ios', 'meu-mes'] as const) {
+  test(`preserva o estilo escolhido: ${visual}`, () => {
+    const salvo = encodeURIComponent(JSON.stringify({ visual, acento: 'azul', ocultos: ['planejamento', 'contas', 'inexistente'] }))
+    assert.deepEqual(lerPreferencias(salvo), { visual, acento: 'azul', ocultos: ['planejamento', 'contas'] })
+  })
+}

@@ -51,7 +51,8 @@ function Aparencia({ preferencias, salvar }: { preferencias: Preferencias; salva
       ]} />
       <Opcoes nome="visual" legenda="Estilo" valor={preferencias.visual} aoMudar={(visual) => salvar({ visual })} opcoes={[
         { id: 'padrao', nome: 'Padrão', detalhe: 'Cartões sólidos e menu fixo' },
-        { id: 'ios', nome: 'iOS 27', detalhe: 'Cartões empilhados, atalhos e menu flutuante' },
+        { id: 'ios', nome: 'iOS 27', detalhe: 'Vidro translúcido e menu flutuante' },
+        { id: 'meu-mes', nome: 'Meu Mês', detalhe: 'Cartões empilhados, atalhos e menu flutuante' },
       ]} />
       <fieldset className={styles.cores}>
         <legend>Cor de destaque</legend>

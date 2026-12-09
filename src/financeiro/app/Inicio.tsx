@@ -64,7 +64,7 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
   let acumulado = 0
   const saldo = pontos.map((ponto) => ({ ...ponto, valor: (acumulado += ponto.entradas - ponto.saidas) }))
   const nomeDoMesAtual = nomeDoMes.format(meioDoMes(mes))
-  const novoVisual = preferencias.visual === 'ios'
+  const novoVisual = preferencias.visual === 'meu-mes'
   const atual = mes === hoje.slice(0, 7)
   const abertas = dados.lancamentos.filter((l) => l.tipo === 'pagar' && !l.pagoEm)
   const proximas = abertas.filter((l) => situacaoDoLancamento(l, hoje) === 'aberto').slice(0, 3)

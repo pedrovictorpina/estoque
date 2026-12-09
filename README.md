@@ -46,11 +46,11 @@ Pedidos, reserva de estoque e checkout fazem parte das próximas etapas no [plan
 
 ### Planejamento do Meu Mês
 
-O visual iOS 27 abre com cartões de saldo informado, contas a pagar e fatura
-simulada. Os atalhos **Receita** e **Despesa** abrem o formulário já no tipo
-correto. **Ajustes → Aparência → Estilo** mantém disponível o visual Padrão e
-preserva a preferência de quem já o escolheu. O tema claro ou escuro é
-independente da escolha do estilo.
+Em **Ajustes → Aparência → Estilo**, escolha **Meu Mês** para ver cartões de
+saldo informado, contas a pagar e fatura simulada. Os atalhos **Receita** e
+**Despesa** abrem o formulário já no tipo correto. **Padrão** e **iOS 27**
+continuam disponíveis e quem já escolheu um deles mantém a preferência. O
+tema claro, escuro ou automático é independente do estilo.
 
 Em **Financeiro → Abrir aplicativo → Início**, a seção **Se eu gastar isso
 hoje?** combina o saldo de agora informado pelo usuário com os vencimentos

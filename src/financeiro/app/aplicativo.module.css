@@ -13,7 +13,7 @@
   gap: 24px;
   padding-bottom: calc(var(--altura-menu) + var(--menu-folga) + 24px);
 }
-.app[data-visual='ios'] {
+.app:is([data-visual='ios'], [data-visual='meu-mes']) {
   --app-cartao: color-mix(in srgb, var(--painel-elevada, var(--theme-elevation-0)) 72%, transparent);
   --app-cartao-forte: color-mix(in srgb, var(--painel-elevada, var(--theme-elevation-0)) 86%, transparent);
   --app-borda: color-mix(in srgb, var(--theme-text) 9%, transparent);
@@ -23,7 +23,7 @@
   --menu-folga: 10px;
 }
 /* Luz de fundo na cor de destaque, que o vidro deixa passar. */
-.app[data-visual='ios']::before {
+.app:is([data-visual='ios'], [data-visual='meu-mes'])::before {
   content: '';
   position: fixed;
   z-index: -1;
@@ -176,7 +176,7 @@ html[data-theme='dark'] .acento[data-acento] {
 .secao h2::first-letter { text-transform: uppercase; }
 .cabecalhoDaSecao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .filtros { display: inline-flex; padding: 3px; border-radius: calc(var(--ui-raio-controle) + 3px); background: var(--botao-secundario); }
-.app[data-visual='ios'] .filtros { border-radius: 999px; }
+.app:is([data-visual='ios'], [data-visual='meu-mes']) .filtros { border-radius: 999px; }
 .filtros a {
   display: inline-flex;
   min-height: 38px;
@@ -415,7 +415,7 @@ html[data-theme='dark'] .acento[data-acento] {
 .menu svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .menu a[aria-current='page'] { color: var(--painel-link, var(--painel-acao)); }
 .menu a[aria-current='page'] svg { stroke-width: 2.3; }
-.app[data-visual='ios'] .menu {
+.app:is([data-visual='ios'], [data-visual='meu-mes']) .menu {
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(var(--menu-folga) + env(safe-area-inset-bottom));
   left: max(12px, env(safe-area-inset-left));
@@ -426,10 +426,10 @@ html[data-theme='dark'] .acento[data-acento] {
   backdrop-filter: blur(28px) saturate(200%);
   box-shadow: 0 14px 40px rgb(0 0 0 / .2), inset 0 1px 0 rgb(255 255 255 / .28);
 }
-.app[data-visual='ios'] .menu a { border-radius: 26px; }
-.app[data-visual='ios'] .menu a[aria-current='page'] { background: color-mix(in srgb, var(--painel-acao) 16%, transparent); }
+.app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a { border-radius: 26px; }
+.app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a[aria-current='page'] { background: color-mix(in srgb, var(--painel-acao) 16%, transparent); }
 @media (min-width: 721px) {
-  .menu, .app[data-visual='ios'] .menu {
+  .menu, .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu {
     right: auto;
     bottom: calc(14px + env(safe-area-inset-bottom));
     left: 50%;
@@ -441,7 +441,7 @@ html[data-theme='dark'] .acento[data-acento] {
     transform: translateX(-50%);
   }
   .app { --menu-folga: 14px; }
-  .app[data-visual='ios'] .menu { border-radius: 32px; }
+  .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu { border-radius: 32px; }
 }
 
 @media (max-width: 860px) {
@@ -464,22 +464,22 @@ html[data-theme='dark'] .acento[data-acento] {
 }
 
 /* Meu Mês: a identidade visual fica restrita ao Financeiro. */
-.app[data-visual='ios'] {
+.app[data-visual='meu-mes'] {
   --app-fundo: #f6f5f9;
   --app-cartao: #fff;
   --app-cartao-forte: #fff;
   --app-borda: #e3e0e9;
 }
-html[data-theme='dark'] .app[data-visual='ios'] {
+html[data-theme='dark'] .app[data-visual='meu-mes'] {
   --app-fundo: #08090b;
   --app-cartao: #18191e;
   --app-cartao-forte: #202127;
   --app-borda: #353641;
 }
-.app[data-visual='ios']::before { background: var(--app-fundo); }
-.app[data-visual='ios'] .topo { align-items: center; }
-.app[data-visual='ios'] .topo h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); }
-.app[data-visual='ios'] .topo p { margin-bottom: 0; }
+.app[data-visual='meu-mes']::before { background: var(--app-fundo); }
+.app[data-visual='meu-mes'] .topo { align-items: center; }
+.app[data-visual='meu-mes'] .topo h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); }
+.app[data-visual='meu-mes'] .topo p { margin-bottom: 0; }
 .ajustesAtalho {
   display: inline-flex;
   justify-content: center;
@@ -563,13 +563,13 @@ button:is(.faixaFatura, .faixaContas, .faixaSaldo) { cursor: pointer; }
 .proximas { width: min(100%, 680px); box-sizing: border-box; background: var(--app-cartao); border: 1px solid var(--app-borda); border-radius: 22px; padding: 12px 16px; }
 .proximas h2 { font-size: 1.15rem; margin: 0; }
 .proximas .contas { border: 0; }
-.app[data-visual='ios'] :is(section[id], details[id]) { scroll-margin-top: 24px; }
-.app[data-visual='ios'] .menu[data-simplificado] {
+.app[data-visual='meu-mes'] :is(section[id], details[id]) { scroll-margin-top: 24px; }
+.app[data-visual='meu-mes'] .menu[data-simplificado] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   background: #15151a;
   border-color: #383841;
 }
-.app[data-visual='ios'] .menu[data-simplificado] a { color: #eeedf3; }
-.app[data-visual='ios'] .menu[data-simplificado] a[aria-current='page'] { background: #383049; color: #eadcff; }
-.app[data-visual='ios'] .menu[data-simplificado] a:focus-visible { outline-color: #fff; }
+.app[data-visual='meu-mes'] .menu[data-simplificado] a { color: #eeedf3; }
+.app[data-visual='meu-mes'] .menu[data-simplificado] a[aria-current='page'] { background: #383049; color: #eadcff; }
+.app[data-visual='meu-mes'] .menu[data-simplificado] a:focus-visible { outline-color: #fff; }
 .somenteLeitor { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

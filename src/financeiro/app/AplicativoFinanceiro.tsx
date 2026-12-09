@@ -60,10 +60,10 @@ export default async function AplicativoFinanceiro(props: AdminViewServerProps) 
             <Ajustes inicial={preferencias} conta={conta ? { email: conta.email, emailSolicitado: conta.emailSolicitado } : null} />
           </>
         )}
-        {preferencias.visual === 'ios' && aba !== 'inicio' && <div className={styles.utilitarios}>
+        {preferencias.visual === 'meu-mes' && aba !== 'inicio' && <div className={styles.utilitarios}>
           <Link className={styles.ajustesAtalho} href={enderecoDoApp(base, { aba: aba === 'ajustes' ? undefined : 'ajustes', mes })}>{aba === 'ajustes' ? 'Voltar ao Meu Mês' : 'Ajustes'}</Link>
         </div>}
-        <MenuDoApp simplificado={preferencias.visual === 'ios'} base={base} atual={aba} mes={mes !== hoje.slice(0, 7) ? mes : undefined} />
+        <MenuDoApp simplificado={preferencias.visual === 'meu-mes'} base={base} atual={aba} mes={mes !== hoje.slice(0, 7) ? mes : undefined} />
       </div>
     </ModeloDoPainel>
   )
