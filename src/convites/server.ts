@@ -115,8 +115,8 @@ function parseRegistration(input: unknown) {
   if (address.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
     throw new InviteError(400, 'Informe um e-mail válido.')
   }
-  if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
-    throw new InviteError(400, 'Use uma senha com 12 a 128 caracteres.')
+  if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
+    throw new InviteError(400, 'Use uma senha com 8 a 128 caracteres.')
   }
   if (password !== passwordConfirmation) throw new InviteError(400, 'As senhas precisam ser iguais.')
   const name = typeof storeName === 'string' ? storeName.trim() : ''

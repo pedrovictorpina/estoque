@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import type { Payload } from 'payload'
 
 import { hojeEmBrasilia } from '../acessos/datas'
+import { planosDoModulo, planosPorId } from '../planos/servidor'
 import { loadDemoSettings } from './seed-demo'
 
 // Cliente de demonstração só do financeiro (sem loja), fora do seed principal para não alterar as lojas usadas nos testes.
@@ -64,9 +65,10 @@ export async function prepararClienteFinanceiro(payload: Payload, password: stri
     collection: 'tenants',
     data: { nome: 'Café Ponto', slug: clienteFinanceiro.slug, descricao: 'Cafeteria de bairro.', cor: '#6b4226', tema: 'claro', vitrineAtiva: false },
   })
+  const profissional = planosDoModulo(await planosPorId(payload), 'financeiro').find(({ nome }) => nome === 'Profissional')
   await payload.update({
     collection: 'tenants', id: loja.id,
-    data: { usaLoja: false, financeiro: { ativo: true, ate: null, plano: 'profissional', mensalidadeCentavos: 8990 } },
+    data: { usaLoja: false, financeiro: { ativo: true, ate: null, planoContratado: profissional?.id ?? null, tipoDeValor: 'plano', descontoPercentual: null, mensalidadeCentavos: null } },
   })
 
   const usuario = await payload.find({ collection: 'users', where: { email: { equals: clienteFinanceiro.email } }, limit: 1 })

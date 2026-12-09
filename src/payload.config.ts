@@ -12,6 +12,7 @@ import { MovimentacoesEstoque } from './estoque/collection'
 import { LancamentosFinanceiros } from './financeiro/collection'
 import { Categorias, FotosProdutos, isDev, Products, Tenants, Users } from './lojas/collections'
 import { textosDoPainel } from './painel-idioma'
+import { Planos } from './planos/collection'
 
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL
 
@@ -23,20 +24,23 @@ export default buildConfig({
       graphics: { Logo: '/ui/MarcaDoPainel#LogoDoPainel', Icon: '/ui/MarcaDoPainel#IconeDoPainel' },
       actions: ['/ui/PerfilNoCabecalho'],
       beforeDashboard: ['/clientes/InicioDoDev', '/lojas/PainelClientes', '/lojas/MinhasLojas'],
-      Nav: '/ui/SemMenuLateral',
+      Nav: '/ui/NavegacaoDoPainel',
+      providers: ['/acessos/primeiro-acesso/ExigirSenhaNova'],
       views: {
         estoque: { Component: '/estoque/painel/PainelEstoque', path: '/estoque', exact: true },
         estoqueCliente: { Component: '/estoque/painel/OpcoesEstoque', path: '/estoque/clientes/:id', exact: true },
         financeiro: { Component: '/financeiro/PainelFinanceiro', path: '/financeiro', exact: true },
         financeiroCliente: { Component: '/financeiro/OpcoesFinanceiro', path: '/financeiro/clientes/:id', exact: true },
         financeiroApp: { Component: '/financeiro/app/AplicativoFinanceiro', path: '/financeiro/lojas/:id', exact: true },
+        novoCliente: { Component: '/clientes/NovoCliente', path: '/clientes/novo', exact: true },
+        primeiroAcesso: { Component: '/acessos/primeiro-acesso/PrimeiroAcesso', path: '/primeiro-acesso', exact: true },
       },
     },
     importMap: {
       baseDir: resolve('src'),
     },
   },
-  collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros],
+  collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros, Planos],
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },

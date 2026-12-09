@@ -8,8 +8,11 @@ import { OpcoesDoCliente } from '../clientes/GradeDeClientes'
 import { idDaRota, ModeloDoPainel } from '../clientes/ModeloDoPainel'
 import { isDev } from '../lojas/collections'
 import { formatarPreco } from '../lojas/moeda'
+import { idDoPlano, valorMensal } from '../planos/cobranca'
+import EditorDeCobranca from '../planos/EditorDeCobranca'
+import { planosDoModulo, planosPorId } from '../planos/servidor'
 import { situacaoDoFinanceiro, type Financeiro } from './assinatura'
-import { nomeDoPlano, selosDaSituacao } from './PainelFinanceiro'
+import { selosDaSituacao } from './PainelFinanceiro'
 
 const dia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' })
 const formatarDia = (data?: string | null) => data ? dia.format(new Date(data.length === 10 ? `${data}T12:00:00Z` : data)) : '—'
@@ -25,6 +28,8 @@ export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
   const { loja, conta, imagem } = cliente
   const financeiro = loja.financeiro as Financeiro | undefined
   const situacao = situacaoDoFinanceiro(financeiro)
+  const planos = await planosPorId(req.payload, req)
+  const mensalidade = valorMensal(financeiro, planos)
 
   const onde = { tenant: { equals: loja.id } }
   const [{ totalDocs: lancamentos }, { docs: [ultimo] }, { totalDocs: atrasados }] = await Promise.all([
@@ -45,8 +50,8 @@ export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
         nome={loja.nome} email={conta?.email} imagem={imagem}
         selos={[selosDaSituacao[situacao], ...(loja.usaLoja === false ? [{ texto: 'Só financeiro' }] : [{ texto: 'Usa também a loja' }])]}
         dados={[
-          { rotulo: 'Plano', valor: nomeDoPlano(financeiro?.plano) ?? '—' },
-          { rotulo: 'Mensalidade', valor: typeof financeiro?.mensalidadeCentavos === 'number' ? formatarPreco(financeiro.mensalidadeCentavos) : '—' },
+          { rotulo: 'Plano', valor: planos.get(idDoPlano(financeiro) ?? -1)?.nome ?? '—' },
+          { rotulo: 'Mensalidade', valor: financeiro?.tipoDeValor === 'cortesia' ? 'Cortesia' : mensalidade === null ? '—' : formatarPreco(mensalidade) },
           { rotulo: 'Liberado até', valor: financeiro?.ativo ? (financeiro.ate ? formatarDia(financeiro.ate) : 'Sem prazo') : '—' },
           { rotulo: 'Ativado em', valor: formatarDia(financeiro?.ativadoEm) },
           { rotulo: 'Lançamentos', valor: String(lancamentos) },
@@ -55,12 +60,14 @@ export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
         ]}
         opcoes={[
           { href: `/admin/financeiro/lojas/${loja.id}`, titulo: 'Entrar no financeiro do cliente', texto: 'Veja e use o aplicativo financeiro como o cliente vê.', principal: true },
-          { href: `/admin/collections/tenants/${loja.id}`, titulo: situacao === 'inativo' ? 'Liberar financeiro' : 'Plano, prazo e mensalidade', texto: 'Na ficha da empresa, aba Plano.' },
+          { href: `/admin/collections/tenants/${loja.id}`, titulo: situacao === 'inativo' ? 'Liberar financeiro' : 'Liberação e prazo', texto: 'Na ficha da empresa, aba Plano.' },
           ...(conta ? [{ href: `/admin/collections/users/${conta.id}`, titulo: 'Ficha completa da conta', texto: 'Lojas vinculadas e demais dados do usuário.' }] : []),
           ...(loja.usaLoja !== false ? [{ href: `/admin/estoque/clientes/${loja.id}`, titulo: 'Loja e estoque do cliente', texto: 'Opções da loja desta empresa.' }] : []),
         ]}
       >
-        <ContaEAcesso conta={conta} />
+        <EditorDeCobranca lojaId={loja.id} campo="financeiro" planos={planosDoModulo(planos, 'financeiro')}
+          inicial={{ plano: idDoPlano(financeiro), tipo: financeiro?.tipoDeValor, desconto: financeiro?.descontoPercentual, valor: financeiro?.mensalidadeCentavos }} />
+        <ContaEAcesso cliente={cliente} modulo="financeiro" />
         {link && (
           <CompartilharLink
             titulo="Link do financeiro para o cliente"

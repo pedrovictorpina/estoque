@@ -7,11 +7,13 @@ import '@/ui/sistema-painel.css'
 import '@/ui/dialogos-painel.css'
 import '@/ui/tabelas-painel.css'
 import '@/ui/login-painel.css'
+import '@/ui/vidro.css'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import type { Viewport } from 'next'
 import type { ServerFunctionClient } from 'payload'
 import type { ReactNode } from 'react'
 
+import LuzDoVidro from '@/ui/LuzDoVidro'
 import MarcaNasTelasDeSenha from '@/ui/MarcaNasTelasDeSenha'
 import SenhasDoPainel from '@/ui/SenhasDoPainel'
 import TemaDoPainel from '@/ui/TemaDoPainel'
@@ -34,6 +36,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <SenhasDoPainel />
       <TemaDoPainel />
       <MarcaNasTelasDeSenha />
+      <LuzDoVidro />
     </RootLayout>
   )
 }

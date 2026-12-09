@@ -1,11 +1,13 @@
+/* Skeletons em Liquid Glass: cartões de vidro com "ossos" que brilham juntos (fundo fixo na tela, então o reflexo passa por todos ao mesmo tempo).
+   Usa currentColor para funcionar no painel e na vitrine, nos temas claro e escuro. */
 .conteudo {
-  --esqueleto-base: var(--borda, var(--theme-elevation-150, #e3e3df));
-  --esqueleto-claro: var(--superficie, var(--theme-elevation-50, #f4f4f1));
+  --osso: color-mix(in srgb, currentColor 9%, transparent);
+  --osso-brilho: color-mix(in srgb, currentColor 18%, transparent);
   width: 100%;
   min-width: 0;
-  display: grid;
-  gap: 16px;
+  animation: aparecer .35s var(--suave, ease-out) .12s backwards;
 }
+.formas { display: grid; gap: 18px; min-width: 0; }
 
 .oculto {
   position: absolute;
@@ -16,25 +18,108 @@
   white-space: nowrap;
 }
 
-.barra, .linha, .curta, .imagem {
-  border-radius: 6px;
-  background: linear-gradient(100deg, var(--esqueleto-base) 25%, var(--esqueleto-claro) 45%, var(--esqueleto-base) 65%);
-  background-size: 250% 100%;
-  animation: brilho 1.5s ease-in-out infinite;
+.osso {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--osso) 30%, var(--osso-brilho) 50%, var(--osso) 70%) 0 0 / 200vw 100% fixed;
+  animation: brilho 1.6s linear infinite;
 }
 
-.barra { width: min(55%, 220px); height: 22px; }
-.grade { display: grid; gap: 12px; min-width: 0; }
-.cartoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.bloco { display: grid; gap: 10px; min-width: 0; }
-.linha { width: 100%; height: 16px; }
-.curta { width: 65%; height: 14px; }
-.imagem { aspect-ratio: 4 / 3; width: 100%; }
-
-@keyframes brilho {
-  to { background-position: -250% 0; }
+.cartao {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--vidro-contorno, color-mix(in srgb, currentColor 10%, transparent));
+  border-radius: var(--vidro-raio, 22px);
+  background: var(--vidro-brilho, linear-gradient(transparent, transparent)), var(--vidro-cor, color-mix(in srgb, currentColor 3%, transparent));
+  box-shadow: var(--vidro-sombra, none);
+  -webkit-backdrop-filter: var(--vidro-desfoque, none);
+  backdrop-filter: var(--vidro-desfoque, none);
 }
+
+.titulo { display: grid; gap: 10px; }
+.voltar { width: 64px; height: 12px; }
+.manchete { width: min(260px, 60%); height: 30px; border-radius: 12px; }
+.subtitulo { width: min(380px, 85%); }
+.abas { width: 200px; height: 44px; }
+.busca { height: 44px; border-radius: 14px; }
+
+.indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.rotulo { width: 40%; height: 12px; }
+.numero { width: 55%; height: 26px; border-radius: 10px; }
+.dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.faixa { grid-template-columns: 44px 1fr; align-items: center; }
+.destaque { min-height: 220px; }
+.grafico { height: 120px; margin-top: auto; border-radius: 14px; }
+
+.linhas { display: grid; gap: 4px; }
+.linha { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; }
+.icone { width: 36px; height: 36px; border-radius: 10px; }
+.textos { display: grid; gap: 8px; }
+.texto { width: 70%; }
+.textoCurto { width: 42%; height: 11px; }
+.selo { width: 64px; height: 24px; }
+
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.imagem { aspect-ratio: 4 / 3; height: auto; border-radius: 14px; }
+
+/* Página do painel enquanto carrega: o mesmo fundo ambiente e, para o Dev, o menu. */
+.painel {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  color: var(--theme-text);
+}
+.pagina { width: 100%; max-width: 1200px; margin-inline: auto; padding: 32px clamp(16px, 4vw, 48px) 48px; }
+.menu { display: none; }
+:global(html[data-menu-dev]) .painel { display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+:global(html[data-menu-dev][data-menu-recolhido]) .painel { grid-template-columns: 76px minmax(0, 1fr); }
+:global(html[data-menu-dev]) .menu {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100dvh;
+  align-content: start;
+  gap: 14px;
+  padding: 22px 16px;
+  border-inline-end: 1px solid var(--vidro-contorno);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+}
+.marca { width: 110px; height: 26px; margin-bottom: 10px; border-radius: 9px; }
+.itemDoMenu { height: 30px; border-radius: 10px; }
+
+@media (max-width: 980px) {
+  .indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .dupla { grid-template-columns: minmax(0, 1fr); }
+  .pagina { padding-top: 24px; }
+  /* No celular o menu do Dev é a barra de abas do rodapé. */
+  :global(html[data-menu-dev]) .painel { display: block; padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+  :global(html[data-menu-dev]) .menu {
+    position: fixed;
+    z-index: 20;
+    inset: auto calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);
+    height: 68px;
+    padding: 0;
+    border: 1px solid var(--vidro-contorno);
+    border-radius: 30px;
+    background: var(--vidro-brilho), var(--vidro-cor-forte);
+    box-shadow: var(--vidro-sombra-alta);
+  }
+  :global(html[data-menu-dev]) .menu > * { display: none; }
+}
+
+@keyframes brilho { to { background-position: -200vw 0; } }
+@keyframes aparecer { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .barra, .linha, .curta, .imagem { animation: none; }
+  .osso, .conteudo { animation: none; }
+}
+@media (forced-colors: active) {
+  .osso { background: CanvasText; opacity: .25; }
 }

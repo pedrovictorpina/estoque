@@ -49,7 +49,10 @@
   padding: clamp(12px, 3vw, 20px);
   border: 1px solid var(--theme-elevation-150);
   border-radius: var(--ui-raio-controle);
-  background: var(--theme-elevation-50);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
   overflow-wrap: anywhere;
 }
 

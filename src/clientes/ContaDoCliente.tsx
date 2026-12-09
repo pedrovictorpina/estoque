@@ -4,15 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useId, useState, type FormEvent } from 'react'
 
 import styles from './clientes.module.css'
+import { gerarSenha } from './senha-inicial'
 
 type Acao = 'email' | 'senha' | 'link-de-senha'
-// Sem letras e números parecidos (l, 1, O, 0) para o cliente não errar ao digitar.
-const caracteres = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%*?'
-
-function gerarSenha(tamanho = 14) {
-  const sorteio = crypto.getRandomValues(new Uint32Array(tamanho))
-  return Array.from(sorteio, (n) => caracteres[n % caracteres.length]).join('')
-}
 
 /** Texto pronto para colar no WhatsApp ou no e-mail do cliente. */
 function mensagemDaSenha(email: string, senha: string) {

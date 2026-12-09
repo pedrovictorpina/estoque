@@ -37,7 +37,7 @@ function CampoSenha({ id, rotulo, ajuda }: {
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          minLength={12}
+          minLength={8}
           maxLength={128}
           aria-describedby={ajuda ? `${id}-ajuda` : undefined}
           required
@@ -145,7 +145,7 @@ export default function CadastroPorConvite() {
             <label htmlFor="email">E-mail</label>
             <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required />
           </div>
-          <CampoSenha id="password" rotulo="Senha" ajuda="Use de 12 a 128 caracteres." />
+          <CampoSenha id="password" rotulo="Senha" ajuda="Use de 8 a 128 caracteres." />
           <CampoSenha id="passwordConfirmation" rotulo="Confirmação da senha" />
           {erro && <p className={styles.erro} role="alert">{erro}</p>}
           <button className={styles.primario} type="submit" disabled={enviando}>

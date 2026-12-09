@@ -64,8 +64,8 @@ export function loadDemoSettings() {
   }
 
   const password = process.env.ESTOQUE_DEMO_PASSWORD
-  if (!password || password.length < 12) {
-    throw new Error('Defina ESTOQUE_DEMO_PASSWORD com pelo menos 12 caracteres.')
+  if (!password || password.length < 8) {
+    throw new Error('Defina ESTOQUE_DEMO_PASSWORD com pelo menos 8 caracteres.')
   }
 
   // O cliente de hot reload pode manter o processo CLI aberto quando o Next está rodando.

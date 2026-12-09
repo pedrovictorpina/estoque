@@ -101,6 +101,10 @@ export const esquecerAoSair: CollectionAfterLogoutHook = async ({ req }) => {
 export const esquecerAoTrocarSenha: CollectionBeforeChangeHook = ({ data, context }) =>
   data?.password && !context.acessoLembrado ? { ...data, acessosLembrados: [] } : data
 
+/** Quando o próprio cliente troca a senha, a senha inicial do Dev deixa de existir e ele não precisa mais criar uma. */
+export const senhaPropriaCriada: CollectionBeforeChangeHook = ({ data, originalDoc, req }) =>
+  data?.password && originalDoc && req.user?.id === originalDoc.id ? { ...data, trocarSenha: false } : data
+
 /**
  * Quando o token do Payload já expirou mas o navegador tem um acesso lembrado válido,
  * abre uma sessão nova e devolve o cookie do Payload, como se fosse um login.

@@ -8,11 +8,11 @@ export async function lojasComContas(req: PayloadRequest) {
     req.payload.find({
       collection: 'tenants', depth: 1, pagination: false, sort: 'nome', overrideAccess: true, req,
       populate: { 'fotos-produtos': { filename: true } },
-      select: { nome: true, slug: true, vitrineAtiva: true, usaLoja: true, financeiro: true, logo: true, logoUrl: true },
+      select: { nome: true, slug: true, vitrineAtiva: true, usaLoja: true, financeiro: true, cobrancaEstoque: true, createdAt: true, logo: true, logoUrl: true, cor: true, corSecundaria: true },
     }),
     req.payload.find({
       collection: 'users', depth: 0, pagination: false, sort: 'email', overrideAccess: true, req,
-      select: { email: true, emailSolicitado: true, tenants: true, acessoLimitado: true, acessoAte: true, acessoSuspenso: true }, where: { role: { equals: 'admin' } },
+      select: { email: true, emailSolicitado: true, trocarSenha: true, tenants: true, acessoLimitado: true, acessoAte: true, acessoSuspenso: true }, where: { role: { equals: 'admin' } },
     }),
   ])
   return lojas.map((loja) => ({

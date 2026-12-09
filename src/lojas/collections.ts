@@ -6,7 +6,8 @@ import { Forbidden, ValidationError, type Access, type CollectionBeforeValidateH
 import { pastaDasFotos, tiposDeFoto } from './fotos-storage'
 
 import { filtrarSessoesBloqueadas, funcionarioComAcesso, verificarLogin, verificarRenovacaoDaSessao } from '../acessos/autenticacao'
-import { esquecerAoSair, esquecerAoTrocarSenha, estrategiaAcessoLembrado, lembrarAoEntrar } from '../acessos/lembrar-acesso'
+import { esquecerAoSair, esquecerAoTrocarSenha, estrategiaAcessoLembrado, lembrarAoEntrar, senhaPropriaCriada } from '../acessos/lembrar-acesso'
+import { camposDeCobranca } from '../planos/cobranca'
 import { campoFinanceiro, registrarAtivacao } from '../financeiro/assinatura'
 import { acessoDoModulo, exigirModulo, podeCriarNoModulo } from './modulos'
 import { auditarAlteracaoDeProduto, auditarExclusaoDeProduto, definirSkuDoProduto, skuValido, travarOperacaoDoProduto } from '../estoque/movimentacoes'
@@ -56,7 +57,7 @@ export const Users: CollectionConfig = {
     beforeLogin: [verificarLogin],
     afterLogin: [lembrarAoEntrar],
     afterLogout: [esquecerAoSair],
-    beforeChange: [esquecerAoTrocarSenha],
+    beforeChange: [esquecerAoTrocarSenha, senhaPropriaCriada],
     afterRead: [filtrarSessoesBloqueadas],
     refresh: [verificarRenovacaoDaSessao],
     beforeValidate: [
@@ -101,6 +102,13 @@ export const Users: CollectionConfig = {
     {
       name: 'acessoSuspenso', label: 'Acesso suspenso', type: 'checkbox', defaultValue: false,
       access: { create: () => false, update: () => false, read: devOnly },
+      admin: { condition: () => false },
+    },
+    {
+      // Senha inicial criada pelo Dev: o cliente cria a dele no primeiro acesso (/admin/primeiro-acesso).
+      name: 'trocarSenha', label: 'Precisa criar a própria senha', type: 'checkbox', defaultValue: false,
+      // O cliente só desmarca junto com uma senha nova (ver senhaPropriaCriada).
+      access: { create: devOnly, update: ({ req, data, siblingData }) => isDev(req.user) || (siblingData?.trocarSenha === false && Boolean(data?.password)) },
       admin: { condition: () => false },
     },
     {
@@ -319,6 +327,12 @@ export const Tenants: CollectionConfig = {
             name: 'usaLoja', label: 'Loja e estoque', type: 'checkbox', defaultValue: true,
             access: { create: devOnly, update: devOnly },
             admin: { description: 'Vitrine, produtos, categorias e controle de estoque. Desmarque para clientes que usam só o financeiro.' },
+          },
+          {
+            name: 'cobrancaEstoque', label: 'Plano da loja e estoque', type: 'group',
+            access: { read: devOnly, create: devOnly, update: devOnly },
+            admin: { condition: comLoja },
+            fields: camposDeCobranca('estoque'),
           },
           campoFinanceiro,
         ],

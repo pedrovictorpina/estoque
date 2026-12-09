@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { createLocalReq, getPayload, ValidationError } from 'payload'
 
 import { AcessoError } from '@/acessos/server'
+import { gerarSenha } from '@/clientes/senha-inicial'
 import { isDev } from '@/lojas/collections'
 
 type Contexto = { params: Promise<{ id: string }> }
@@ -15,8 +16,8 @@ function resposta(data: object, status = 200) {
 }
 
 /**
- * Gestão da conta de um cliente pelo Dev: trocar e-mail, definir senha
- * ou gerar um link para o próprio cliente criar a senha (não há envio de e-mail configurado).
+ * Gestão da conta de um cliente pelo Dev: trocar e-mail, definir senha, preparar o primeiro acesso
+ * (senha inicial que o cliente troca ao entrar) ou gerar um link para o próprio cliente criar a senha (não há envio de e-mail configurado).
  */
 export async function POST(request: Request, contexto: Contexto) {
   try {
@@ -57,6 +58,12 @@ export async function POST(request: Request, contexto: Contexto) {
       // O Payload encerra as sessões abertas do cliente ao trocar a senha.
       await payload.update({ collection: 'users', id, data: { password: valor }, overrideAccess: false, req })
       return resposta({ ok: true })
+    }
+    if (acao === 'primeiro-acesso') {
+      // Senha inicial gerada aqui; o cliente cria a dele ao entrar. Sessões abertas são encerradas pelo Payload.
+      const senha = gerarSenha()
+      await payload.update({ collection: 'users', id, data: { password: senha, trocarSenha: true }, overrideAccess: false, req })
+      return resposta({ email: conta.email, senha })
     }
     if (acao === 'link-de-senha') {
       const token = await payload.forgotPassword({ collection: 'users', data: { email: conta.email }, disableEmail: true, req })

@@ -2,7 +2,6 @@ import Link from 'next/link'
 import type { Payload, PayloadRequest } from 'payload'
 
 import { isDev } from './collections'
-import ConviteCliente from './ConviteCliente'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
 import { imagemDoCliente } from './imagem-do-cliente'
 import { usaLoja } from './modulos'
@@ -53,13 +52,10 @@ export default async function PainelClientes({ payload, user, searchParams }: {
   return (
     <section className={styles.section} aria-labelledby="painel-clientes-titulo">
       <header className={styles.header}>
+        {/* Novo cliente e convite ficam no topo do Início do Dev. */}
         <div>
           <h2 id="painel-clientes-titulo">Clientes</h2>
-          <p className={styles.descricao}>Cadastre, convide e edite as contas dos clientes.</p>
-        </div>
-        <div className={styles.headerActions}>
-          <Link href="/admin/collections/users/create" className={styles.create}>Novo cliente</Link>
-          <ConviteCliente />
+          <p className={styles.descricao}>Edite as contas dos clientes e acompanhe o cadastro de cada loja.</p>
         </div>
       </header>
       <form action="/admin" className={styles.busca}>

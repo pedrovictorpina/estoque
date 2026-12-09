@@ -232,7 +232,12 @@ export default function Assistente({ loja, hoje, configurado }: { loja: number; 
             )}
           </div>
         ))}
-        {pensando && <div className={styles.mensagem} data-papel="assistente" role="status"><p className={styles.pensando}>Pensando<span aria-hidden="true">…</span></p></div>}
+        {pensando && (
+          <div className={`${styles.mensagem} ${styles.pensando}`} data-papel="assistente" role="status">
+            <span className={styles.oculto}>Pensando…</span>
+            <span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" />
+          </div>
+        )}
         <div ref={fim} />
       </div>
 

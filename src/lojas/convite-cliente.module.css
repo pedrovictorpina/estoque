@@ -33,9 +33,12 @@
   width: min(100%, 28rem);
   padding: 12px;
   margin-block: 8px;
-  border: 1px solid var(--theme-elevation-200);
+  border: 1px solid var(--vidro-contorno);
   border-radius: var(--ui-raio-controle);
-  background: var(--theme-elevation-50);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
 }
 
 .linkBox label {
@@ -73,9 +76,12 @@
 .historico {
   margin-block: 16px;
   padding: clamp(16px, 3vw, 20px);
-  border: 1px solid var(--theme-elevation-200);
+  border: 1px solid var(--vidro-contorno);
   border-radius: var(--ui-raio-painel);
-  background: var(--theme-elevation-50);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
   overflow-wrap: anywhere;
 }
 

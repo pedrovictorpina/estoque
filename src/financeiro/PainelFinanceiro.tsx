@@ -9,7 +9,10 @@ import { ModeloDoPainel, parametroDaBusca } from '../clientes/ModeloDoPainel'
 import { isDev } from '../lojas/collections'
 import { formatarPreco } from '../lojas/moeda'
 import { lojasComModulo } from '../lojas/modulos'
-import { planos, situacaoDoFinanceiro, type Financeiro, type SituacaoFinanceiro } from './assinatura'
+import { idDoPlano, resumoDaCobranca, valorMensal, type PlanoResumo } from '../planos/cobranca'
+import AbaDePlanos from '../planos/AbaDePlanos'
+import { planosDoModulo, planosPorId } from '../planos/servidor'
+import { situacaoDoFinanceiro, type Financeiro, type SituacaoFinanceiro } from './assinatura'
 import styles from './financeiro.module.css'
 
 export const selosDaSituacao: Record<SituacaoFinanceiro, Selo> = {
@@ -27,7 +30,6 @@ const filtros = [
 const rota = '/admin/financeiro'
 const numero = new Intl.NumberFormat('pt-BR')
 const dia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' })
-export const nomeDoPlano = (plano?: string | null) => planos.find(({ value }) => value === plano)?.label
 
 async function clientesDoFinanceiro(req: PayloadRequest, somente?: number[]) {
   return (await lojasComContas(req))
@@ -58,24 +60,26 @@ export default async function PainelFinanceiro(props: AdminViewServerProps) {
   }
 
   const aba = abaDoModulo(props)
-  const clientes = await clientesDoFinanceiro(req)
+  const [clientes, planos] = await Promise.all([clientesDoFinanceiro(req), planosPorId(req.payload, req)])
   return (
     <ModeloDoPainel props={props}>
       <CabecalhoDoModulo titulo="Financeiro" rota={rota} aba={aba} descricao="Aplicativo de contas a pagar e a receber dos seus clientes." />
-      {aba === 'visao' ? <VisaoGeral req={req} clientes={clientes} /> : <Clientes props={props} clientes={clientes} dev />}
+      {aba === 'visao' && <VisaoGeral req={req} clientes={clientes} planos={planos} />}
+      {aba === 'clientes' && <Clientes props={props} clientes={clientes} planos={planos} dev />}
+      {aba === 'planos' && <AbaDePlanos req={req} modulo="financeiro" rota={rota} cobrancas={clientes.filter(liberado).map(({ financeiro }) => financeiro)} />}
     </ModeloDoPainel>
   )
 }
 
-async function VisaoGeral({ req, clientes }: { req: PayloadRequest; clientes: ClienteDoFinanceiro[] }) {
+async function VisaoGeral({ req, clientes, planos }: { req: PayloadRequest; clientes: ClienteDoFinanceiro[]; planos: Map<number, PlanoResumo> }) {
   const ativos = clientes.filter(liberado)
-  const receita = ativos.reduce((soma, { financeiro }) => soma + (financeiro?.mensalidadeCentavos ?? 0), 0)
+  const receita = ativos.reduce((soma, { financeiro }) => soma + (valorMensal(financeiro, planos) ?? 0), 0)
   const contarSituacao = (situacao: SituacaoFinanceiro) => clientes.filter((c) => c.situacao === situacao).length
   const desde = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const { totalDocs: lancamentos } = await req.payload.count({
     collection: 'lancamentos-financeiros', overrideAccess: true, req, where: { createdAt: { greater_than_equal: desde } },
   })
-  const porPlano = planos.map(({ value, label }) => ({ label, total: ativos.filter(({ financeiro }) => financeiro?.plano === value).length }))
+  const porPlano = planosDoModulo(planos, 'financeiro').map(({ id, nome }) => ({ label: nome, total: ativos.filter(({ financeiro }) => idDoPlano(financeiro) === id).length }))
     .filter(({ total }) => total > 0)
 
   const pendencias: Pendencia[] = clientes.flatMap(({ loja, conta, situacao, financeiro }) => {
@@ -85,7 +89,7 @@ async function VisaoGeral({ req, clientes }: { req: PayloadRequest; clientes: Cl
       situacao === 'vencendo' && `Prazo vence em ${ate}`,
       situacao === 'expirado' && `Prazo encerrado em ${ate}`,
       liberado({ situacao }) && !conta && 'Sem conta de cliente para entrar',
-      liberado({ situacao }) && !financeiro?.mensalidadeCentavos && 'Mensalidade não definida',
+      liberado({ situacao }) && valorMensal(financeiro, planos) === null && 'Plano ou valor não definido',
     ].filter((motivo): motivo is string => Boolean(motivo)).map((motivo) => ({ id: loja.id, nome: loja.nome, motivo, href }))
   })
 
@@ -107,7 +111,7 @@ async function VisaoGeral({ req, clientes }: { req: PayloadRequest; clientes: Cl
   )
 }
 
-function Clientes({ props, clientes, dev }: { props: AdminViewServerProps; clientes: ClienteDoFinanceiro[]; dev: boolean }) {
+function Clientes({ props, clientes, planos, dev }: { props: AdminViewServerProps; clientes: ClienteDoFinanceiro[]; planos?: Map<number, PlanoResumo>; dev: boolean }) {
   const busca = parametroDaBusca(props, 'cliente')
   const filtro = filtros.some(({ valor }) => valor === parametroDaBusca(props, 'situacao')) ? parametroDaBusca(props, 'situacao') : ''
   const termo = normalizarBusca(busca)
@@ -116,12 +120,11 @@ function Clientes({ props, clientes, dev }: { props: AdminViewServerProps; clien
   const cartoes: CartaoDeCliente[] = porSituacao
     .filter(({ loja, conta }) => !termo || normalizarBusca(`${loja.nome} ${conta?.email ?? ''}`).includes(termo))
     .map(({ loja, conta, imagem, situacao, financeiro }) => {
-      const mensalidade = typeof financeiro?.mensalidadeCentavos === 'number' ? `${formatarPreco(financeiro.mensalidadeCentavos)}/mês` : undefined
       return {
         id: loja.id, nome: loja.nome, email: conta?.email, imagem,
         href: dev ? `${rota}/clientes/${loja.id}` : `${rota}/lojas/${loja.id}`,
         selos: [selosDaSituacao[situacao], ...(loja.usaLoja === false ? [{ texto: 'Só financeiro' }] : [])],
-        detalhe: [nomeDoPlano(financeiro?.plano), mensalidade].filter(Boolean).join(' · ') || undefined,
+        detalhe: planos ? resumoDaCobranca(financeiro, planos, formatarPreco) : undefined,
       }
     })
 

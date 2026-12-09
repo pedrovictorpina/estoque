@@ -26,7 +26,7 @@ html[data-theme] {
   --botao-espaco: 16px;
 }
 
-/* Sem menu lateral (ver src/ui/SemMenuLateral.tsx): o conteúdo ocupa a largura toda e o cabeçalho é separado por uma linha fina. */
+/* Sem o menu do Payload: o cliente usa a largura toda com o cabeçalho; o Dev ganha o menu próprio (src/ui/MenuDoPainel.tsx). */
 html[data-theme] .template-default { grid-template-columns: minmax(0, 1fr); }
 html[data-theme] :is(.template-default__nav-toggler-wrapper, .template-default__nav-overlay, .app-header__mobile-nav-toggler) { display: none; }
 html[data-theme] .app-header { border-block-end: 1px solid var(--painel-separador); }

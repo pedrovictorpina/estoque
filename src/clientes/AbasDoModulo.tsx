@@ -6,10 +6,13 @@ import { Voltar } from './GradeDeClientes'
 import { parametroDaBusca } from './ModeloDoPainel'
 import styles from './clientes.module.css'
 
-export type Aba = 'visao' | 'clientes'
-export const abaDoModulo = (props: AdminViewServerProps): Aba => parametroDaBusca(props, 'aba') === 'clientes' ? 'clientes' : 'visao'
+export type Aba = 'visao' | 'clientes' | 'planos'
+export const abaDoModulo = (props: AdminViewServerProps): Aba => {
+  const aba = parametroDaBusca(props, 'aba')
+  return aba === 'clientes' || aba === 'planos' ? aba : 'visao'
+}
 
-/** Topo das telas de módulo do Dev: voltar ao Início, título e as abas Visão geral / Clientes. */
+/** Topo das telas de módulo do Dev: voltar ao Início, título e as abas Visão geral / Clientes / Planos. */
 export function CabecalhoDoModulo({ titulo, descricao, rota, aba }: { titulo: string; descricao: string; rota: string; aba?: Aba }) {
   return (
     <>
@@ -19,11 +22,13 @@ export function CabecalhoDoModulo({ titulo, descricao, rota, aba }: { titulo: st
           <h1>{titulo}</h1>
           <p>{descricao}</p>
         </div>
+        {aba && <Link className={styles.primario} href={`/admin/clientes/novo?modulo=${rota.split('/').pop()}`}>Novo cliente</Link>}
       </header>
       {aba && (
         <nav className={styles.abas} aria-label={`Seções de ${titulo}`}>
           <Link href={rota} aria-current={aba === 'visao' ? 'page' : undefined}>Visão geral</Link>
           <Link href={`${rota}?aba=clientes`} aria-current={aba === 'clientes' ? 'page' : undefined}>Clientes</Link>
+          <Link href={`${rota}?aba=planos`} aria-current={aba === 'planos' ? 'page' : undefined}>Planos</Link>
         </nav>
       )}
     </>

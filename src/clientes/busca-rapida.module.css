@@ -1,0 +1,109 @@
+/* Busca rápida (Spotlight): botão em vidro e janela que surge com mola. */
+.gatilho {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 14px;
+  border-radius: 999px;
+  color: var(--theme-elevation-700);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .45s var(--mola), box-shadow .3s var(--suave);
+}
+.gatilho svg, .campo svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.gatilho:active { transform: scale(.95); }
+.gatilho:focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+.gatilho kbd, .campo kbd {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--botao-secundario);
+  color: var(--theme-elevation-650);
+  font: 600 .75rem/1.6 var(--ui-familia);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gatilho:hover { transform: translateY(-1px); box-shadow: var(--vidro-sombra-alta); }
+}
+@media (max-width: 560px) {
+  .gatilho span, .gatilho kbd { display: none; }
+  .gatilho { width: 44px; justify-content: center; padding: 0; }
+}
+
+.janela {
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 120px));
+  margin: max(12vh, calc(env(safe-area-inset-top) + 16px)) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--vidro-brilho), var(--vidro-cor-forte);
+  box-shadow: var(--vidro-sombra-alta);
+  color: var(--theme-text);
+  opacity: 1;
+  transform: none;
+  transition: opacity .22s var(--suave), transform .45s var(--mola), overlay .22s allow-discrete, display .22s allow-discrete;
+}
+.janela:not([open]) { opacity: 0; transform: scale(.96) translateY(-8px); }
+@starting-style { .janela[open] { opacity: 0; transform: scale(.94) translateY(-12px); } }
+.janela::backdrop {
+  background: rgb(0 0 0 / .28);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity .22s var(--suave), overlay .22s allow-discrete, display .22s allow-discrete;
+}
+@starting-style { .janela[open]::backdrop { opacity: 0; } }
+
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 18px;
+  border-bottom: 1px solid var(--painel-separador);
+  color: var(--theme-elevation-650);
+}
+.campo input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  border: 0;
+  background: none;
+  color: var(--theme-text);
+  font: 500 max(16px, 1.125rem) var(--ui-familia);
+  outline: none;
+}
+.campo input::-webkit-search-cancel-button { display: none; }
+
+.resultados { max-height: 440px; margin: 0; padding: 6px 8px 10px; overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.resultados ul { margin: 0; padding: 0; list-style: none; }
+.grupo { display: block; padding: 10px 10px 4px; color: var(--theme-elevation-600); font-size: .75rem; font-weight: 650; }
+.resultado {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color .18s var(--suave), transform .35s var(--mola);
+}
+.resultado[aria-selected='true'] { background: var(--painel-acao-suave); }
+.resultado:active { transform: scale(.98); }
+.inicial {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--botao-secundario);
+  font-weight: 700;
+  transition: background-color .2s var(--suave), color .2s var(--suave);
+}
+.resultado[aria-selected='true'] .inicial { background: var(--painel-acao); color: var(--painel-texto-na-acao); }
+.texto { display: grid; min-width: 0; }
+.texto strong, .texto span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.texto span { color: var(--theme-elevation-650); font-size: .8125rem; }
+.enter { color: var(--theme-elevation-600); opacity: 0; transition: opacity .18s var(--suave); }
+.resultado[aria-selected='true'] .enter { opacity: 1; }
+.nada { padding: 24px 12px; color: var(--theme-elevation-650); text-align: center; }

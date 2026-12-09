@@ -60,9 +60,12 @@
   min-height: 88px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--theme-elevation-200);
+  border: 1px solid var(--vidro-contorno);
   border-radius: var(--ui-raio-painel);
-  background: var(--theme-elevation-50);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
   text-decoration: none;
 }
 
@@ -281,9 +284,12 @@
   gap: 16px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--theme-elevation-200);
+  border: 1px solid var(--vidro-contorno);
   border-radius: var(--ui-raio-painel);
-  background: var(--theme-elevation-50);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
 }
 
 .etapas {

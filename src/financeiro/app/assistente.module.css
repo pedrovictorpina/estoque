@@ -52,9 +52,12 @@
   backdrop-filter: var(--app-desfoque, none);
 }
 .mensagem[data-erro] { border-color: var(--theme-error-500, var(--theme-elevation-400)); }
-.pensando { color: var(--theme-elevation-650); }
-.pensando span { animation: piscar 1.2s infinite; }
-@keyframes piscar { 50% { opacity: .2; } }
+/* Resposta a caminho: balão em skeleton com três linhas que brilham. */
+.pensando { display: grid; width: min(280px, 75%); gap: 8px; }
+.pensando span[aria-hidden] { height: 12px; border-radius: 999px; background: linear-gradient(100deg, var(--osso) 30%, var(--osso-brilho) 50%, var(--osso) 70%) 0 0 / 200vw 100% fixed; animation: brilho 1.6s linear infinite; }
+.pensando span[aria-hidden]:last-child { width: 55%; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes brilho { to { background-position: -200vw 0; } }
 .anexosEnviados { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: .75rem; list-style: none; opacity: .9; }
 .anexosEnviados li::before { content: '📎 '; }
 

@@ -1,0 +1,161 @@
+/* Liquid Glass do painel: superfícies translúcidas sobre um fundo ambiente em movimento lento.
+   Os módulos usam os tokens --vidro-* e --mola/--suave; menos transparência deixa o vidro mais opaco; alto contraste o torna sólido; menos movimento para as animações. */
+
+html[data-theme] {
+  --mola: cubic-bezier(.34, 1.56, .64, 1);
+  --suave: cubic-bezier(.22, .8, .24, 1);
+  --vidro-desfoque: blur(40px) saturate(210%) brightness(1.04);
+  --vidro-raio: 22px;
+}
+
+html[data-theme='light'] {
+  --vidro-cor: rgb(255 255 255 / .4);
+  --vidro-cor-forte: rgb(255 255 255 / .64);
+  --vidro-contorno: rgb(255 255 255 / .85);
+  /* Borda de lente: luz entrando por cima e pela esquerda, sombra macia embaixo. */
+  --vidro-sombra: inset 1px 1px 0 rgb(255 255 255 / .95), inset -1px -1px 0 rgb(255 255 255 / .35), inset 0 0 18px rgb(255 255 255 / .35), 0 1px 2px rgb(16 24 40 / .05), 0 16px 38px -14px rgb(16 24 40 / .24);
+  --vidro-sombra-alta: inset 1px 1px 0 rgb(255 255 255 / .95), inset 0 0 22px rgb(255 255 255 / .45), 0 2px 6px rgb(16 24 40 / .06), 0 28px 54px -18px rgb(16 24 40 / .32);
+  --vidro-brilho: linear-gradient(155deg, rgb(255 255 255 / .75), rgb(255 255 255 / .12) 38%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / .18));
+  --ambiente-1: rgb(52 199 120 / .3);
+  --ambiente-2: rgb(10 132 255 / .24);
+  --ambiente-3: rgb(191 90 242 / .2);
+  --ambiente-base: #eef1f4;
+}
+
+html[data-theme='dark'] {
+  --vidro-cor: rgb(44 44 54 / .32);
+  --vidro-cor-forte: rgb(52 52 62 / .58);
+  --vidro-contorno: rgb(255 255 255 / .16);
+  --vidro-sombra: inset 1px 1px 0 rgb(255 255 255 / .2), inset -1px -1px 0 rgb(255 255 255 / .05), inset 0 0 20px rgb(255 255 255 / .04), 0 18px 40px -16px rgb(0 0 0 / .7);
+  --vidro-sombra-alta: inset 1px 1px 0 rgb(255 255 255 / .24), inset 0 0 24px rgb(255 255 255 / .06), 0 28px 56px -18px rgb(0 0 0 / .85);
+  --vidro-brilho: linear-gradient(155deg, rgb(255 255 255 / .16), rgb(255 255 255 / .03) 38%, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / .05));
+  --ambiente-1: rgb(52 199 120 / .4);
+  --ambiente-2: rgb(10 132 255 / .36);
+  --ambiente-3: rgb(191 90 242 / .28);
+  --ambiente-base: #050507;
+}
+
+/* Fundo único para todos os vidros: um vidro só parece vidro com cor atrás dele. */
+html[data-theme] :is(.template-default, .fundo-ambiente) { isolation: isolate; background: var(--ambiente-base); }
+html[data-theme] .template-default__wrap { background: transparent; }
+html[data-theme] :is(.template-default, .fundo-ambiente)::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: -20vmax;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 32vmax at 26% 30%, var(--ambiente-1), transparent 70%),
+    radial-gradient(34vmax 30vmax at 80% 32%, var(--ambiente-2), transparent 70%),
+    radial-gradient(40vmax 34vmax at 56% 76%, var(--ambiente-3), transparent 70%);
+  animation: ambiente-derivar 38s var(--suave) infinite alternate;
+}
+@keyframes ambiente-derivar {
+  to { transform: translate3d(3vmax, -2vmax, 0) rotate(6deg) scale(1.06); }
+}
+
+/* Tipografia do sistema em tudo, inclusive campos (o navegador usa Arial neles). */
+html[data-theme] :is(input, textarea, select, button) { font-family: inherit; }
+html[data-theme] :is(h1, h2, h3) { font-family: var(--ui-familia-titulo); }
+
+/* Vidro para elementos novos (a classe global é usada fora dos CSS Modules). */
+.vidro {
+  border: 1px solid var(--vidro-contorno);
+  border-radius: var(--vidro-raio);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  box-shadow: var(--vidro-sombra);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+}
+
+/* Reflexo que acompanha o ponteiro (ver LuzDoVidro.tsx). */
+[data-luz] { position: relative; overflow: hidden; }
+[data-luz]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(220px circle at var(--luz-x, 50%) var(--luz-y, 0%), rgb(255 255 255 / .22), transparent 65%);
+  transition: opacity .35s var(--suave);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-luz]:hover::after { opacity: 1; }
+}
+
+/* Cabeçalho do painel em vidro, como as barras do iOS. */
+html[data-theme] .app-header {
+  background: var(--vidro-cor-forte);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+}
+
+/* "Reduzir transparência" (no Windows, Efeitos de transparência desligado): o vidro fica mais opaco, mas continua vidro. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme='light'] { --vidro-cor: rgb(255 255 255 / .62); --vidro-cor-forte: rgb(255 255 255 / .8); }
+  html[data-theme='dark'] { --vidro-cor: rgb(40 40 48 / .56); --vidro-cor-forte: rgb(50 50 58 / .76); }
+}
+
+/* Alto contraste e cores forçadas: superfícies sólidas e sem fundo ambiente. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  html[data-theme='light'] { --vidro-cor: #fff; --vidro-cor-forte: #fff; --vidro-contorno: var(--theme-elevation-200); --vidro-brilho: linear-gradient(transparent, transparent); }
+  html[data-theme='dark'] { --vidro-cor: #1c1c1e; --vidro-cor-forte: #1c1c1e; --vidro-contorno: var(--theme-elevation-250); --vidro-brilho: linear-gradient(transparent, transparent); }
+  html[data-theme] { --vidro-desfoque: none; }
+  html[data-theme] :is(.template-default, .fundo-ambiente)::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] { --mola: linear; --suave: linear; }
+  html[data-theme] :is(.template-default, .fundo-ambiente)::before { animation: none; }
+  html[data-theme] *, html[data-theme] *::before, html[data-theme] *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Carregamentos do próprio Payload também em skeleton (os das páginas ficam em Esqueleto.tsx).
+   A barra de progresso do topo sai: o skeleton da página já mostra que algo está chegando. */
+html[data-theme] {
+  --osso: color-mix(in srgb, var(--theme-text) 9%, transparent);
+  --osso-brilho: color-mix(in srgb, var(--theme-text) 18%, transparent);
+}
+html[data-theme] .progress-bar { display: none; }
+html[data-theme] .loading-overlay::after {
+  background-color: var(--ambiente-base);
+  opacity: .6;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* As cinco barrinhas viram os "ossos" de um cartão de vidro. */
+html[data-theme] .loading-overlay__bars {
+  display: grid;
+  width: min(560px, calc(100vw - 32px));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--vidro-contorno);
+  border-radius: var(--vidro-raio);
+  background: var(--vidro-brilho), var(--vidro-cor-forte);
+  box-shadow: var(--vidro-sombra-alta);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+}
+html[data-theme] .loading-overlay__bar {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  transform: none;
+  background: linear-gradient(100deg, var(--osso) 30%, var(--osso-brilho) 50%, var(--osso) 70%) 0 0 / 200vw 100% fixed;
+  animation: osso-brilho 1.6s linear infinite;
+}
+html[data-theme] .loading-overlay__bar:nth-child(1) { width: 45%; height: 26px; border-radius: 10px; }
+html[data-theme] .loading-overlay__bar:nth-child(2) { width: 75%; }
+html[data-theme] .loading-overlay__bar:is(:nth-child(3), :nth-child(4)) { height: 44px; border-radius: 14px; }
+html[data-theme] .loading-overlay__bar:nth-child(5) { width: 60%; }
+html[data-theme] .loading-overlay__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Shimmer das listas e campos do Payload nos mesmos tons. */
+html[data-theme] .shimmer-effect { --shine-bg: var(--osso); --shine-fg: var(--osso-brilho); border-radius: 12px; }
+@keyframes osso-brilho { to { background-position: -200vw 0; } }

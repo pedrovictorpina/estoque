@@ -1,0 +1,148 @@
+/* Menu do Dev em Liquid Glass. Computador: coluna lateral fixa. Celular (até 768px): barra de abas flutuante no rodapé.
+   O cabeçalho do Payload some quando o menu existe; a navegação toda passa por aqui. */
+:global(html[data-theme] .template-default):has(> .menu) { display: grid; grid-template-columns: 248px minmax(0, 1fr); transition: grid-template-columns .45s var(--suave); }
+:global(html[data-theme] .template-default):has(> .menu[data-recolhido]) { grid-template-columns: 76px minmax(0, 1fr); }
+:global(html[data-theme] .template-default):has(> .menu) :global(.app-header) { display: none; }
+
+.menu {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  gap: 18px;
+  padding: calc(env(safe-area-inset-top) + 18px) 12px calc(env(safe-area-inset-bottom) + 16px);
+  border-inline-end: 1px solid var(--vidro-contorno);
+  background: var(--vidro-brilho), var(--vidro-cor);
+  -webkit-backdrop-filter: var(--vidro-desfoque);
+  backdrop-filter: var(--vidro-desfoque);
+  overflow-y: auto;
+}
+.menu h2 { margin: 0; padding: 0 12px 6px; color: var(--theme-elevation-600); font-size: .75rem; font-weight: 650; }
+.marca { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 6px 12px; font-size: 1.0625rem; white-space: nowrap; }
+.recolher {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--theme-elevation-700);
+  cursor: pointer;
+  transition: background-color .2s var(--suave), color .2s var(--suave), transform .4s var(--mola);
+}
+.recolher svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.recolher:active { transform: scale(.92); }
+.recolher:focus-visible { outline: 2px solid var(--theme-text); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .recolher:hover { background: var(--botao-secundario); color: var(--theme-text); }
+}
+
+/* Recolhido (só no computador): fica a coluna de ícones; os nomes seguem para leitores de tela e aparecem no title. */
+@media (min-width: 769px) {
+  .menu[data-recolhido] { padding-inline: 10px; overflow-x: hidden; }
+  .menu[data-recolhido] .marca { flex-direction: column; padding: 2px 0 6px; }
+  .menu[data-recolhido] .marca > span > span:last-child,
+  .menu[data-recolhido] .item > span,
+  .menu[data-recolhido] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .menu[data-recolhido] .item { justify-content: center; padding: 0; }
+  .menu[data-recolhido] .item kbd { display: none; }
+  .menu[data-recolhido] .secao { padding-top: 12px; border-top: 1px solid var(--vidro-contorno); }
+}
+.lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.rodape { margin-top: auto; }
+
+.item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--theme-elevation-800);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .2s var(--suave), color .2s var(--suave), transform .4s var(--mola);
+}
+.item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.item kbd { margin-inline-start: auto; }
+.item:active { transform: scale(.96); }
+.item:focus-visible { outline: 2px solid var(--theme-text); outline-offset: -2px; }
+.item[aria-current='page'] {
+  background: var(--vidro-cor-forte);
+  box-shadow: var(--vidro-sombra);
+  color: var(--theme-text);
+}
+.item[aria-current='page'] svg { color: var(--painel-acao); }
+@media (hover: hover) and (pointer: fine) {
+  .item:hover { background: var(--botao-secundario); color: var(--theme-text); text-decoration: none; }
+}
+
+.maisNoCelular, .folha { display: none; }
+
+/* Celular e tablet em pé: barra de abas do iOS, flutuando acima do indicador de início. */
+@media (max-width: 768px) {
+  :global(html[data-theme] .template-default):has(> .menu) { display: block; }
+  :global(html[data-theme] .template-default):has(> .menu) :global(.template-default__wrap) { padding-block-end: 92px; }
+
+  .menu {
+    position: fixed;
+    inset: auto calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px);
+    height: auto;
+    flex-direction: row;
+    padding: 6px;
+    overflow: visible;
+    border: 1px solid var(--vidro-contorno);
+    border-radius: 30px;
+    background: var(--vidro-brilho), var(--vidro-cor-forte);
+    box-shadow: var(--vidro-sombra-alta);
+  }
+  .marca, .secao, .rodape, .recolher { display: none; }
+  .lista { flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .maisNoCelular { display: block; }
+  .item {
+    min-height: 54px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border-radius: 24px;
+    font-size: .6875rem;
+    text-align: center;
+  }
+  .item svg { width: 22px; height: 22px; }
+  .item kbd { display: none; }
+
+  /* "Mais": folha que sobe acima da barra. */
+  .folha:popover-open {
+    position: fixed;
+    inset: auto calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 86px) auto;
+    display: block;
+    width: min(260px, calc(100vw - 20px));
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--vidro-contorno);
+    border-radius: 22px;
+    background: var(--vidro-brilho), var(--vidro-cor-forte);
+    box-shadow: var(--vidro-sombra-alta);
+    color: var(--theme-text);
+    -webkit-backdrop-filter: var(--vidro-desfoque);
+    backdrop-filter: var(--vidro-desfoque);
+    opacity: 1;
+    transform: none;
+    transform-origin: bottom right;
+    transition: opacity .2s var(--suave), transform .4s var(--mola), overlay .2s allow-discrete, display .2s allow-discrete;
+  }
+  @starting-style { .folha:popover-open { opacity: 0; transform: translateY(10px) scale(.94); } }
+  .folha .lista { grid-auto-flow: row; }
+  .folha .item { min-height: 48px; flex-direction: row; justify-content: start; gap: 12px; padding: 0 12px; border-radius: 14px; font-size: .9375rem; }
+}

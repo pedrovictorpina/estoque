@@ -1,13 +1,21 @@
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
+import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 import type { ReactNode } from 'react'
 
 import styles from './clientes.module.css'
 
 /** Moldura padrão das telas próprias do painel (menu lateral, cabeçalho e margens). */
-export function ModeloDoPainel({ props, children }: { props: AdminViewServerProps; children: ReactNode }) {
+export function ModeloDoPainel({ props, children, livre = false }: { props: AdminViewServerProps; children: ReactNode; livre?: boolean }) {
   const { initPageResult, searchParams } = props
+  // Senha inicial do Dev: antes de qualquer tela, o cliente cria a dele (o ExigirSenhaNova cobre as telas do Payload).
+  if (!livre && initPageResult.req.user?.trocarSenha) {
+    const segmentos = props.params?.segments
+    const busca = new URLSearchParams(Object.entries(searchParams ?? {}).flatMap(([chave, valor]) => [valor].flat().filter((v): v is string => typeof v === 'string').map((v) => [chave, v])))
+    const aqui = `/admin/${[segmentos ?? []].flat().join('/')}${busca.size ? `?${busca}` : ''}`
+    redirect(`/admin/primeiro-acesso?voltar=${encodeURIComponent(aqui)}`)
+  }
   const { req, locale, permissions, visibleEntities } = initPageResult
   return (
     <DefaultTemplate i18n={req.i18n} locale={locale} params={props.params} payload={req.payload} permissions={permissions}

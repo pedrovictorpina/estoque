@@ -1,28 +1,20 @@
-import Link from 'next/link'
-
 import { estadoDoAcesso } from '../acessos/datas'
 import EditorDeAcesso from '../acessos/ui/EditorDeAcesso'
+import CompartilharPrimeiroAcesso from './CompartilharPrimeiroAcesso'
 import ContaDoCliente from './ContaDoCliente'
 import type { lojasComContas } from './contas'
-import styles from './clientes.module.css'
 
-type Conta = Awaited<ReturnType<typeof lojasComContas>>[number]['conta']
+type Cliente = Awaited<ReturnType<typeof lojasComContas>>[number]
 
-/** E-mail, senha e acesso ao painel da conta vinculada à empresa. */
-export default function ContaEAcesso({ conta }: { conta: Conta }) {
-  if (!conta) {
-    return (
-      <section className={styles.conta}>
-        <h2 className={styles.subtitulo}>Conta do cliente</h2>
-        <p className={styles.ajuda}>Nenhuma conta está vinculada a esta empresa, então ninguém consegue entrar no painel dela.</p>
-        <div className={styles.acoes}><Link className={styles.primario} href="/admin/collections/users/create">Criar conta do cliente</Link></div>
-      </section>
-    )
-  }
+/** Primeiro acesso, e-mail, senha e acesso ao painel da conta vinculada à empresa. */
+export default function ContaEAcesso({ cliente: { loja, conta }, modulo }: { cliente: Cliente; modulo: 'estoque' | 'financeiro' }) {
+  // O primeiro acesso fica sempre na mesma posição: criar a conta não apaga a mensagem recém-gerada.
   return (
     <>
-      <ContaDoCliente id={conta.id} email={conta.email} emailSolicitado={conta.emailSolicitado ?? null} />
-      <EditorDeAcesso id={String(conta.id)} inicial={estadoDoAcesso(conta)} />
+      <CompartilharPrimeiroAcesso loja={{ id: loja.id, nome: loja.nome }} modulo={modulo}
+        conta={conta && { id: conta.id, email: conta.email, trocarSenha: conta.trocarSenha }} />
+      {conta && <ContaDoCliente id={conta.id} email={conta.email} emailSolicitado={conta.emailSolicitado ?? null} />}
+      {conta && <EditorDeAcesso id={String(conta.id)} inicial={estadoDoAcesso(conta)} />}
     </>
   )
 }

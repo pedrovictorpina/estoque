@@ -1,5 +1,7 @@
 :root {
-  --ui-familia: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* Fonte do sistema: San Francisco no Apple, Segoe UI Variable (Windows 11) no Windows; títulos usam o corte Display. */
+  --ui-familia: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ui-familia-titulo: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --ui-fonte-corpo: 1rem;
   --ui-titulo: clamp(1.75rem, 1.35rem + 2vw, 3rem);
   --ui-espaco: 1rem;

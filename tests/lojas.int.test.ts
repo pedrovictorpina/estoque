@@ -5,8 +5,11 @@ import { after, before, test } from 'node:test'
 import type { Payload } from 'payload'
 
 import { renovarAte, situacaoDoAcesso } from '../src/acessos/datas'
+import { buscaDoPainel, dadosDoInicio, haQuanto, receitaPorMes } from '../src/clientes/inicio-dados'
 import { limitarRecorte } from '../src/lojas/marca-admin/recorte-logotipo'
 import { centavosDoPrecoColado, centavosDosDigitos, formatarPreco } from '../src/lojas/moeda'
+import { valorMensal } from '../src/planos/cobranca'
+import { planosDoModulo, planosPorId } from '../src/planos/servidor'
 import { demoEmails, ensureDemoData, loadDemoSettings } from '../src/scripts/seed-demo'
 
 let payload: Payload
@@ -669,6 +672,162 @@ test('financeiro só funciona nas lojas liberadas pelo Dev e não mistura lojas'
 
   await payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { financeiro: { ativo: true, ate: '2020-01-01' } } })
   await assert.rejects(payload.find({ collection: 'lancamentos-financeiros', overrideAccess: false, user: norte }), accessDenied)
+})
+
+test('Início do Dev soma a receita e aponta o financeiro encerrado como urgente', async (t) => {
+  const dev = await login(demoEmails.dev)
+  const lojaDe = (u: Awaited<ReturnType<typeof login>>) => typeof u.tenants?.[0]?.tenant === 'object' ? u.tenants[0].tenant.id : u.tenants?.[0]?.tenant as number
+  const lojaNorte = lojaDe(await login(demoEmails.norte))
+  const lojaSul = lojaDe(await login(demoEmails.sul))
+  t.after(async () => {
+    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, plano: null, mensalidadeCentavos: null } } })
+  })
+
+  const antes = await dadosDoInicio(payload, dev)
+  await payload.update({ collection: 'tenants', id: lojaSul, data: { financeiro: { ativo: true, mensalidadeCentavos: 4990 } } })
+  await payload.update({ collection: 'tenants', id: lojaNorte, data: { financeiro: { ativo: true, ate: '2020-01-01', mensalidadeCentavos: 1000 } } })
+  const { resumo, pendencias } = await dadosDoInicio(payload, dev)
+  const busca = await buscaDoPainel(payload, dev)
+
+  assert.equal(resumo.receita - antes.resumo.receita, 4990, 'só o cliente em dia entra na receita')
+  assert.equal(resumo.encerrados - antes.resumo.encerrados, 1)
+  const encerrado = pendencias.find(({ motivo, href }) => motivo === 'Prazo do financeiro encerrado' && href.endsWith(`/${lojaNorte}`))
+  assert.equal(encerrado?.gravidade, 'alta')
+  assert.equal(pendencias[0].gravidade, 'alta', 'urgentes vêm primeiro')
+  assert.ok(busca.some(({ href }) => href.endsWith(`/clientes/${lojaSul}`)))
+  assert.equal(haQuanto('2026-12-09T11:55:00Z', new Date('2026-12-09T12:00:00Z')), 'há 5 minutos')
+  assert.equal(haQuanto('2026-12-09T12:00:00Z', new Date('2026-12-09T12:00:10Z')), 'agora')
+
+  const meses = receitaPorMes([
+    { centavos: 1000, desde: '2026-10-15' },
+    { centavos: 500, desde: '2026-01-01', ate: '2026-08-31' },
+    { centavos: 0 },
+  ], '2026-12-09')
+  assert.deepEqual(meses.map(({ mes, centavos }) => [mes, centavos]), [
+    ['2026-07', 500], ['2026-08', 500], ['2026-09', 0], ['2026-10', 1000], ['2026-11', 1000], ['2026-12', 1000],
+  ], 'conta do mês do início até o fim do prazo e ignora quem não paga')
+})
+
+test('planos por módulo: o Dev define plano e valor de cada cliente e só ele vê preços', async (t) => {
+  const dev = await login(demoEmails.dev)
+  const norte = await login(demoEmails.norte)
+  const lojaNorte = typeof norte.tenants?.[0]?.tenant === 'object' ? norte.tenants[0].tenant.id : norte.tenants?.[0]?.tenant as number
+  const vazio = { planoContratado: null, tipoDeValor: null, descontoPercentual: null, mensalidadeCentavos: null }
+  t.after(async () => {
+    await payload.update({ collection: 'tenants', id: lojaNorte, data: { cobrancaEstoque: vazio, financeiro: { ...vazio, ativo: false, ate: null, plano: null } } })
+  })
+
+  const planos = await planosPorId(payload)
+  const [basico, intermediario] = planosDoModulo(planos, 'estoque')
+  const [essencial] = planosDoModulo(planos, 'financeiro')
+  assert.ok(basico && intermediario && essencial, 'cria os planos sugeridos na primeira leitura')
+  assert.equal(planosDoModulo(await planosPorId(payload), 'estoque').length, planosDoModulo(planos, 'estoque').length, 'não duplica')
+
+  // O editor grava só os campos de cobrança: liberação e prazo do financeiro continuam como estavam.
+  await payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { financeiro: { ativo: true, ate: '2099-01-01' } } })
+  await payload.update({
+    collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev,
+    data: { financeiro: { planoContratado: essencial.id, tipoDeValor: 'desconto', descontoPercentual: 10, mensalidadeCentavos: null } },
+  })
+  await payload.update({
+    collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev,
+    data: { cobrancaEstoque: { planoContratado: intermediario.id, tipoDeValor: 'personalizado', mensalidadeCentavos: 7500 } },
+  })
+  const loja = await payload.findByID({ collection: 'tenants', id: lojaNorte, depth: 0 })
+  assert.equal(loja.financeiro?.ativo, true)
+  assert.equal(loja.financeiro?.ate, '2099-01-01')
+  assert.equal(valorMensal(loja.financeiro, planos), Math.round(essencial.precoCentavos * 0.9))
+  assert.equal(valorMensal(loja.cobrancaEstoque, planos), 7500)
+
+  assert.equal(valorMensal({ planoContratado: basico.id, tipoDeValor: 'plano' }, planos), basico.precoCentavos)
+  assert.equal(valorMensal({ planoContratado: basico.id, tipoDeValor: 'cortesia' }, planos), 0)
+  assert.equal(valorMensal({ tipoDeValor: 'plano' }, planos), null, 'sem plano não há preço')
+  assert.equal(valorMensal({ mensalidadeCentavos: 4990 }, planos), 4990, 'cadastros antigos mantêm o valor digitado')
+  await assert.rejects(payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { cobrancaEstoque: { tipoDeValor: 'desconto', descontoPercentual: 150 } } }))
+
+  // O cliente não vê planos nem a própria cobrança, e não consegue mudá-la.
+  await assert.rejects(payload.find({ collection: 'planos', overrideAccess: false, user: norte }), accessDenied)
+  const vista = await payload.findByID({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: norte })
+  assert.equal(vista.cobrancaEstoque, undefined)
+  await payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: norte, data: { cobrancaEstoque: { tipoDeValor: 'cortesia' } } })
+  assert.equal((await payload.findByID({ collection: 'tenants', id: lojaNorte, depth: 0 })).cobrancaEstoque?.tipoDeValor, 'personalizado')
+})
+
+test('novo cliente: o Dev cadastra empresa, módulos e login de uma vez; erro no login desfaz tudo', async (t) => {
+  const { POST } = await import('../src/app/(payload)/api/clientes/route')
+  const dev = await login(demoEmails.dev)
+  const { token } = await payload.login({ collection: 'users', data: { email: demoEmails.dev, password } })
+  const planos = await payload.find({ collection: 'planos', depth: 0, limit: 10, sort: 'ordem', overrideAccess: true })
+  const plano = (modulo: string) => planos.docs.find((p) => p.modulo === modulo)!.id
+  const nome = `Cliente Novo ${randomUUID().slice(0, 6)}`
+  const email = `novo-${randomUUID().slice(0, 8)}@estoque.test`
+  const enviar = (corpo: object, chave = token) => POST(new Request('http://127.0.0.1/api/clientes', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `JWT ${chave}` }, body: JSON.stringify(corpo),
+  }))
+
+  const norte = await payload.login({ collection: 'users', data: { email: demoEmails.norte, password } })
+  assert.equal((await enviar({ nome, financeiro: {} }, norte.token)).status, 403, 'só o Dev cadastra')
+  assert.equal((await enviar({ nome })).status, 400, 'precisa de um módulo')
+
+  const resposta = await enviar({
+    nome, email,
+    estoque: { cobranca: { planoContratado: plano('estoque'), tipoDeValor: 'desconto', descontoPercentual: 10 } },
+    financeiro: { ate: '2099-12-31', cobranca: { tipoDeValor: 'cortesia' } },
+  })
+  const dados = await resposta.json()
+  assert.equal(resposta.status, 201, dados.message)
+  t.after(async () => {
+    await payload.delete({ collection: 'users', where: { email: { equals: email } } })
+    await payload.delete({ collection: 'tenants', id: dados.loja })
+  })
+  assert.equal(dados.email, email)
+  assert.ok(dados.senha.length >= 12)
+  const loja = await payload.findByID({ collection: 'tenants', id: dados.loja, depth: 0, overrideAccess: false, user: dev })
+  assert.equal(loja.usaLoja, true)
+  assert.equal(loja.vitrineAtiva, false)
+  assert.equal(loja.cobrancaEstoque?.tipoDeValor, 'desconto')
+  assert.equal(loja.cobrancaEstoque?.descontoPercentual, 10)
+  assert.equal(loja.financeiro?.ativo, true)
+  assert.equal(loja.financeiro?.ate, '2099-12-31')
+  assert.equal(loja.financeiro?.tipoDeValor, 'cortesia')
+  const conta = (await payload.find({ collection: 'users', depth: 0, where: { email: { equals: email } } })).docs[0]
+  assert.equal(conta.trocarSenha, true)
+  assert.deepEqual(conta.tenants?.map(({ tenant }) => tenant), [dados.loja])
+
+  // E-mail já usado: nada é criado, nem a empresa.
+  const repetido = `Repetido ${randomUUID().slice(0, 6)}`
+  assert.equal((await enviar({ nome: repetido, email, financeiro: {} })).status, 400)
+  // Plano de outro módulo é recusado pelos campos da loja e a transação desfaz a empresa.
+  assert.equal((await enviar({ nome: repetido, estoque: { cobranca: { planoContratado: plano('financeiro') } } })).status, 400)
+  assert.equal((await payload.count({ collection: 'tenants', where: { nome: { equals: repetido } } })).totalDocs, 0)
+})
+
+test('primeiro acesso: só o Dev marca a senha inicial e o cliente só sai dela criando a própria', async (t) => {
+  const dev = await login(demoEmails.dev)
+  const norte = await login(demoEmails.norte)
+  const lojaNorte = typeof norte.tenants?.[0]?.tenant === 'object' ? norte.tenants[0].tenant.id : norte.tenants?.[0]?.tenant as number
+  const email = `primeiro-${randomUUID().slice(0, 8)}@estoque.test`
+  const cliente = await payload.create({
+    collection: 'users', overrideAccess: false, user: dev,
+    data: { email, password: 'senha-inicial-1', role: 'admin', trocarSenha: true, tenants: [{ tenant: lojaNorte }] },
+  })
+  t.after(async () => { await payload.delete({ collection: 'users', id: cliente.id }) })
+  assert.equal(cliente.trocarSenha, true)
+
+  const proprio = { ...cliente, collection: 'users' as const }
+  // Desmarcar sem senha nova não vale; o cliente também não marca a conta de ninguém.
+  await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: proprio, data: { trocarSenha: false } })
+  assert.equal((await payload.findByID({ collection: 'users', id: cliente.id })).trocarSenha, true)
+  await assert.rejects(payload.update({ collection: 'users', id: norte.id, overrideAccess: false, user: proprio, data: { trocarSenha: true } }))
+
+  await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: proprio, data: { password: 'senha-do-cliente-2' } })
+  assert.equal((await payload.findByID({ collection: 'users', id: cliente.id })).trocarSenha, false, 'senha própria encerra o primeiro acesso')
+  await payload.login({ collection: 'users', data: { email, password: 'senha-do-cliente-2' } })
+  await assert.rejects(payload.login({ collection: 'users', data: { email, password: 'senha-inicial-1' } }), 'a senha inicial deixa de valer')
+
+  // O Dev pode gerar uma senha inicial nova, que volta a exigir a troca.
+  await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: dev, data: { password: 'senha-inicial-3', trocarSenha: true } })
+  assert.equal((await payload.findByID({ collection: 'users', id: cliente.id })).trocarSenha, true)
 })
 
 test('cliente sem o módulo de loja não acessa produtos, estoque nem vitrine', async (t) => {

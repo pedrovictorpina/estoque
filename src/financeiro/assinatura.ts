@@ -1,18 +1,18 @@
 import type { CollectionBeforeChangeHook, Field, PayloadRequest } from 'payload'
 
 import { dataCivilValida, hojeEmBrasilia, somarDias } from '../acessos/datas'
+import { camposDeCobranca, type Cobranca } from '../planos/cobranca'
 
-export type Financeiro = {
+export type Financeiro = Cobranca & {
   ativo?: boolean | null
   ate?: string | null
-  plano?: string | null
-  mensalidadeCentavos?: number | null
   ativadoEm?: string | null
 }
 
 export type SituacaoFinanceiro = 'inativo' | 'ativo' | 'vencendo' | 'expirado'
 
-export const planos = [
+// shortcut: lista fixa de antes da collection `planos`; fica oculta para não apagar a coluna com dados. Remova numa migração.
+const planosAntigos = [
   { label: 'Essencial', value: 'essencial' },
   { label: 'Profissional', value: 'profissional' },
   { label: 'Personalizado', value: 'personalizado' },
@@ -46,12 +46,8 @@ export const campoFinanceiro: Field = {
       admin: { description: 'Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.', placeholder: 'AAAA-MM-DD' },
       validate: (value: unknown) => value == null || value === '' || dataCivilValida(value) || 'Informe uma data válida no formato AAAA-MM-DD.',
     },
-    { name: 'plano', label: 'Plano', type: 'select', options: planos },
-    {
-      name: 'mensalidadeCentavos', label: 'Mensalidade', type: 'number', min: 0,
-      admin: { components: { Field: '/lojas/CampoPreco' } },
-      validate: (value: unknown) => value == null || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) || 'Informe um valor válido.',
-    },
+    { name: 'plano', label: 'Plano (antigo)', type: 'select', options: planosAntigos, admin: { hidden: true } },
+    ...camposDeCobranca('financeiro'),
     {
       name: 'ativadoEm', label: 'Ativado em', type: 'date',
       admin: { readOnly: true, date: { displayFormat: 'dd/MM/yyyy' } },

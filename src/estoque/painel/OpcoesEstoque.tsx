@@ -7,7 +7,11 @@ import { OpcoesDoCliente } from '../../clientes/GradeDeClientes'
 import { idDaRota, ModeloDoPainel } from '../../clientes/ModeloDoPainel'
 import { financeiroLiberado, type Financeiro } from '../../financeiro/assinatura'
 import { isDev } from '../../lojas/collections'
+import { formatarPreco } from '../../lojas/moeda'
 import { usaLoja } from '../../lojas/modulos'
+import { idDoPlano, valorMensal, type Cobranca } from '../../planos/cobranca'
+import EditorDeCobranca from '../../planos/EditorDeCobranca'
+import { planosDoModulo, planosPorId } from '../../planos/servidor'
 
 const numero = new Intl.NumberFormat('pt-BR')
 
@@ -20,6 +24,9 @@ export default async function OpcoesEstoque(props: AdminViewServerProps) {
   const cliente = (await lojasComContas(req)).find(({ loja }) => loja.id === id)
   if (!cliente || !usaLoja(cliente.loja)) notFound()
   const { loja, conta, imagem } = cliente
+  const cobranca = loja.cobrancaEstoque as Cobranca | undefined
+  const planos = await planosPorId(req.payload, req)
+  const mensalidade = valorMensal(cobranca, planos)
 
   const contar = (where: object) => req.payload.count({ collection: 'products', overrideAccess: true, req, where: { tenant: { equals: loja.id }, ...where } })
   const [{ totalDocs: produtos }, { totalDocs: publicados }, { totalDocs: esgotados }, { totalDocs: baixos }] = await Promise.all([
@@ -37,6 +44,8 @@ export default async function OpcoesEstoque(props: AdminViewServerProps) {
           ...(financeiroLiberado(loja.financeiro as Financeiro) ? [{ texto: 'Usa o financeiro' }] : []),
         ]}
         dados={[
+          { rotulo: 'Plano', valor: planos.get(idDoPlano(cobranca) ?? -1)?.nome ?? '—' },
+          { rotulo: 'Mensalidade', valor: cobranca?.tipoDeValor === 'cortesia' ? 'Cortesia' : mensalidade === null ? '—' : formatarPreco(mensalidade) },
           { rotulo: 'Produtos', valor: numero.format(produtos) },
           { rotulo: 'Publicados na vitrine', valor: numero.format(publicados) },
           { rotulo: 'Estoque baixo (1 a 5)', valor: numero.format(baixos) },
@@ -50,7 +59,9 @@ export default async function OpcoesEstoque(props: AdminViewServerProps) {
           ...(financeiroLiberado(loja.financeiro as Financeiro) ? [{ href: `/admin/financeiro/clientes/${loja.id}`, titulo: 'Financeiro do cliente', texto: 'Opções do financeiro desta empresa.' }] : []),
         ]}
       >
-        <ContaEAcesso conta={conta} />
+        <EditorDeCobranca lojaId={loja.id} campo="cobrancaEstoque" planos={planosDoModulo(planos, 'estoque')}
+          inicial={{ plano: idDoPlano(cobranca), tipo: cobranca?.tipoDeValor, desconto: cobranca?.descontoPercentual, valor: cobranca?.mensalidadeCentavos }} />
+        <ContaEAcesso cliente={cliente} modulo="estoque" />
       </OpcoesDoCliente>
     </ModeloDoPainel>
   )

@@ -76,6 +76,7 @@ export interface Config {
     'historico-acessos': HistoricoAcesso;
     'movimentacoes-estoque': MovimentacoesEstoque;
     'lancamentos-financeiros': LancamentosFinanceiro;
+    planos: Plano;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -97,6 +98,7 @@ export interface Config {
     'historico-acessos': HistoricoAcessosSelect<false> | HistoricoAcessosSelect<true>;
     'movimentacoes-estoque': MovimentacoesEstoqueSelect<false> | MovimentacoesEstoqueSelect<true>;
     'lancamentos-financeiros': LancamentosFinanceirosSelect<false> | LancamentosFinanceirosSelect<true>;
+    planos: PlanosSelect<false> | PlanosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -152,6 +154,7 @@ export interface User {
   acessoLimitado?: boolean | null;
   acessoAte?: string | null;
   acessoSuspenso?: boolean | null;
+  trocarSenha?: boolean | null;
   emailSolicitado?: string | null;
   role: 'admin' | 'dev';
   tenants?:
@@ -217,6 +220,15 @@ export interface Tenant {
    * Vitrine, produtos, categorias e controle de estoque. Desmarque para clientes que usam só o financeiro.
    */
   usaLoja?: boolean | null;
+  cobrancaEstoque?: {
+    planoContratado?: (number | null) | Plano;
+    /**
+     * Sem tipo escolhido, vale o valor digitado e, sem ele, o preço do plano.
+     */
+    tipoDeValor?: ('plano' | 'personalizado' | 'desconto' | 'cortesia') | null;
+    descontoPercentual?: number | null;
+    mensalidadeCentavos?: number | null;
+  };
   financeiro?: {
     ativo?: boolean | null;
     /**
@@ -224,6 +236,12 @@ export interface Tenant {
      */
     ate?: string | null;
     plano?: ('essencial' | 'profissional' | 'personalizado') | null;
+    planoContratado?: (number | null) | Plano;
+    /**
+     * Sem tipo escolhido, vale o valor digitado e, sem ele, o preço do plano.
+     */
+    tipoDeValor?: ('plano' | 'personalizado' | 'desconto' | 'cortesia') | null;
+    descontoPercentual?: number | null;
     mensalidadeCentavos?: number | null;
     ativadoEm?: string | null;
   };
@@ -285,6 +303,29 @@ export interface Categoria {
   id: number;
   tenant?: (number | null) | Tenant;
   nome: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planos".
+ */
+export interface Plano {
+  id: number;
+  modulo: 'estoque' | 'financeiro';
+  nome: string;
+  precoCentavos: number;
+  descricao?: string | null;
+  recursos?:
+    | {
+        texto: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Menor aparece primeiro.
+   */
+  ordem?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -431,6 +472,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lancamentos-financeiros';
         value: number | LancamentosFinanceiro;
+      } | null)
+    | ({
+        relationTo: 'planos';
+        value: number | Plano;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -489,6 +534,7 @@ export interface UsersSelect<T extends boolean = true> {
   acessoLimitado?: T;
   acessoAte?: T;
   acessoSuspenso?: T;
+  trocarSenha?: T;
   emailSolicitado?: T;
   role?: T;
   tenants?:
@@ -534,12 +580,23 @@ export interface TenantsSelect<T extends boolean = true> {
   produtos?: T;
   categorias?: T;
   usaLoja?: T;
+  cobrancaEstoque?:
+    | T
+    | {
+        planoContratado?: T;
+        tipoDeValor?: T;
+        descontoPercentual?: T;
+        mensalidadeCentavos?: T;
+      };
   financeiro?:
     | T
     | {
         ativo?: T;
         ate?: T;
         plano?: T;
+        planoContratado?: T;
+        tipoDeValor?: T;
+        descontoPercentual?: T;
         mensalidadeCentavos?: T;
         ativadoEm?: T;
       };
@@ -648,6 +705,25 @@ export interface LancamentosFinanceirosSelect<T extends boolean = true> {
   vencimento?: T;
   pagoEm?: T;
   observacao?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "planos_select".
+ */
+export interface PlanosSelect<T extends boolean = true> {
+  modulo?: T;
+  nome?: T;
+  precoCentavos?: T;
+  descricao?: T;
+  recursos?:
+    | T
+    | {
+        texto?: T;
+        id?: T;
+      };
+  ordem?: T;
   updatedAt?: T;
   createdAt?: T;
 }
