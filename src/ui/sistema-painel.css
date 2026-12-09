@@ -26,25 +26,10 @@ html[data-theme] {
   --botao-espaco: 16px;
 }
 
-/* Estrutura: barra lateral e cabeçalho separados do conteúdo por linhas finas. */
-html[data-theme] .nav { border-inline-end: 1px solid var(--painel-separador); }
+/* Sem menu lateral (ver src/ui/SemMenuLateral.tsx): o conteúdo ocupa a largura toda e o cabeçalho é separado por uma linha fina. */
+html[data-theme] .template-default { grid-template-columns: minmax(0, 1fr); }
+html[data-theme] :is(.template-default__nav-toggler-wrapper, .template-default__nav-overlay, .app-header__mobile-nav-toggler) { display: none; }
 html[data-theme] .app-header { border-block-end: 1px solid var(--painel-separador); }
-html[data-theme] .nav__link,
-html[data-theme] .nav-group__toggle {
-  min-height: 40px;
-  border-radius: 10px;
-  padding-inline: 10px;
-  margin-inline: -10px;
-}
-html[data-theme] .nav__link:has(.nav__link-indicator) {
-  background: var(--painel-acao-suave);
-  color: var(--theme-text);
-  font-weight: 650;
-}
-html[data-theme] .nav__link-indicator { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  html[data-theme] .nav__link:hover { background: var(--botao-secundario); text-decoration: none; }
-}
 
 /* Botões nativos do Payload nos mesmos dois níveis dos módulos próprios. */
 html[data-theme] .btn--style-primary {
@@ -66,9 +51,18 @@ html[data-theme] .btn--style-secondary {
   box-shadow: none;
 }
 html[data-theme] :is(.btn--style-primary, .btn--style-secondary):not(.btn--size-small) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: var(--botao-altura);
   padding-inline: var(--botao-espaco);
   border-radius: var(--ui-raio-controle);
   font-weight: 600;
 }
 html[data-theme] .btn--style-primary.btn--disabled { opacity: .45; }
+
+/* O primeiro item do caminho mostra "Início" com ícone; o Payload o limita a 18px. */
+html[data-theme] .step-nav__home { width: auto; height: auto; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme] .step-nav__home:hover { text-decoration: underline; text-underline-offset: 3px; }
+}

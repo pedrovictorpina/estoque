@@ -4,6 +4,8 @@ import type { Payload, PayloadRequest } from 'payload'
 import { isDev } from './collections'
 import ConviteCliente from './ConviteCliente'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
+import { imagemDoCliente } from './imagem-do-cliente'
+import { usaLoja } from './modulos'
 import { etapasDaLoja, lojasComProdutoPublicado } from './preparacao'
 import styles from './painel-clientes.module.css'
 
@@ -24,7 +26,7 @@ export default async function PainelClientes({ payload, user, searchParams }: {
     overrideAccess: false,
     pagination: false,
     populate: {
-      tenants: { nome: true, slug: true, logo: true, logoUrl: true, cor: true, corSecundaria: true, vitrineAtiva: true },
+      tenants: { nome: true, slug: true, logo: true, logoUrl: true, cor: true, corSecundaria: true, vitrineAtiva: true, usaLoja: true },
       'fotos-produtos': { filename: true },
     },
     select: { email: true, tenants: true },
@@ -44,15 +46,16 @@ export default async function PainelClientes({ payload, user, searchParams }: {
   const comProduto = await lojasComProdutoPublicado(payload, user, ids)
   const resultados = resultadosDaBusca.map((item) => ({
     ...item,
-    incompleto: !item.lojas.length || item.lojas.some((loja) => etapasDaLoja(loja, comProduto).some(({ pronto }) => !pronto)),
+    // Clientes só do financeiro não têm vitrine para preparar.
+    incompleto: !item.lojas.length || item.lojas.filter(usaLoja).some((loja) => etapasDaLoja(loja, comProduto).some(({ pronto }) => !pronto)),
   })).filter(({ incompleto }) => !pendentes || incompleto)
 
   return (
     <section className={styles.section} aria-labelledby="painel-clientes-titulo">
       <header className={styles.header}>
         <div>
-          <h1 id="painel-clientes-titulo">Clientes</h1>
-          <p className={styles.descricao}>Encontre clientes e acesse rapidamente suas lojas.</p>
+          <h2 id="painel-clientes-titulo">Clientes</h2>
+          <p className={styles.descricao}>Cadastre, convide e edite as contas dos clientes.</p>
         </div>
         <div className={styles.headerActions}>
           <Link href="/admin/collections/users/create" className={styles.create}>Novo cliente</Link>
@@ -72,11 +75,7 @@ export default async function PainelClientes({ payload, user, searchParams }: {
           {resultados.map(({ cliente, lojas, incompleto }) => {
             const [loja] = lojas
             const clienteUrl = `/admin/collections/users/${cliente.id}`
-            const logo = loja?.logo
-            const logoLegada = URL.parse(loja?.logoUrl ?? '')
-            const imagem = logo && typeof logo === 'object' && logo.filename
-              ? `/api/fotos-produtos/file/${encodeURIComponent(logo.filename)}`
-              : logoLegada?.protocol === 'https:' && !logoLegada.username && !logoLegada.password ? logoLegada.href : undefined
+            const imagem = imagemDoCliente(loja)
 
             return (
               <li key={cliente.id} className={styles.card}>
@@ -89,6 +88,7 @@ export default async function PainelClientes({ payload, user, searchParams }: {
                     <h2 className={styles.client}>{loja?.nome ?? 'Cliente sem loja'}</h2>
                     <span>{cliente.email}</span>
                     <small className={styles.situacao} data-pronto={!incompleto}>{incompleto ? 'Configuração pendente' : 'Configuração concluída'}</small>
+                    {!lojas.some(usaLoja) && lojas.length > 0 && <small>Só financeiro</small>}
                     {lojas.length > 1 && <small>+ {lojas.length - 1} {lojas.length === 2 ? 'loja' : 'lojas'}</small>}
                   </div>
                 </Link>
@@ -96,12 +96,12 @@ export default async function PainelClientes({ payload, user, searchParams }: {
                   <summary aria-label={`Opções de ${cliente.email}`}><span aria-hidden="true">•••</span></summary>
                   <ul className={styles.opcoes} role="list">
                     <li><Link href={clienteUrl}>Editar cliente</Link></li>
-                    {lojas.map(({ id, nome, slug, vitrineAtiva }) => (
+                    {lojas.map(({ id, nome, slug, vitrineAtiva, usaLoja: comLoja }) => (
                       <li key={id}>
                         <Link href={`/admin/collections/tenants/${id}`}>Gerenciar {nome}</Link>
-                        <Link href={`/admin/estoque?loja=${id}`}>Estoque de {nome}</Link>
-                        <Link href={`/admin/collections/tenants/${id}#previa-da-vitrine`}>Prévia da loja {nome}</Link>
-                        {vitrineAtiva && <a href={`/loja/${slug}`} target="_blank" rel="noopener">Abrir vitrine de {nome}</a>}
+                        {comLoja !== false && <Link href={`/admin/estoque?loja=${id}`}>Estoque de {nome}</Link>}
+                        {comLoja !== false && <Link href={`/admin/collections/tenants/${id}#previa-da-vitrine`}>Prévia da loja {nome}</Link>}
+                        {comLoja !== false && vitrineAtiva && <a href={`/loja/${slug}`} target="_blank" rel="noopener">Abrir vitrine de {nome}</a>}
                       </li>
                     ))}
                   </ul>

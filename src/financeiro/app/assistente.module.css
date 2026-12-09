@@ -1,0 +1,146 @@
+/* Aba Assistente: conversa em balões e compositor preso acima do menu do rodapé. */
+.assistente { display: grid; gap: 16px; max-width: 760px; }
+.conversa { display: grid; align-content: start; gap: 12px; min-height: 40vh; }
+
+.boasVindas {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-radius: var(--app-raio, var(--ui-raio-painel));
+  background: var(--app-cartao, var(--theme-elevation-50));
+  backdrop-filter: var(--app-desfoque, none);
+}
+.boasVindas h2 { font-size: 1.25rem; }
+.boasVindas p { color: var(--theme-elevation-700); }
+.boasVindas ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+.boasVindas button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-250));
+  border-radius: 999px;
+  background: var(--app-cartao-forte, var(--theme-elevation-0));
+  color: var(--theme-text);
+  font: inherit;
+  font-size: .875rem;
+  text-align: start;
+  cursor: pointer;
+}
+.boasVindas button:hover { border-color: var(--painel-acao); }
+
+.mensagem {
+  display: grid;
+  gap: 8px;
+  max-width: min(88%, 620px);
+  padding: 10px 14px;
+  border-radius: 20px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mensagem[data-papel='cliente'] {
+  justify-self: end;
+  border-bottom-right-radius: 6px;
+  background: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
+}
+.mensagem[data-papel='assistente'] {
+  justify-self: start;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-bottom-left-radius: 6px;
+  background: var(--app-cartao, var(--theme-elevation-50));
+  backdrop-filter: var(--app-desfoque, none);
+}
+.mensagem[data-erro] { border-color: var(--theme-error-500, var(--theme-elevation-400)); }
+.pensando { color: var(--theme-elevation-650); }
+.pensando span { animation: piscar 1.2s infinite; }
+@keyframes piscar { 50% { opacity: .2; } }
+.anexosEnviados { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; font-size: .75rem; list-style: none; opacity: .9; }
+.anexosEnviados li::before { content: '📎 '; }
+
+.propostas { display: grid; gap: 10px; white-space: normal; }
+.propostas ul { display: grid; margin: 0; padding: 0; border-radius: 14px; background: var(--botao-secundario); list-style: none; }
+.propostas li { display: grid; gap: 2px; padding: 10px 12px; font-size: .875rem; }
+.propostas li + li { border-top: 1px solid var(--theme-elevation-200); }
+.propostas li span { color: var(--theme-elevation-700); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.propostas li[data-acao='excluir'] strong { color: var(--theme-error-500, var(--theme-text)); }
+.propostas[data-estado='aplicada'] ul, .propostas[data-estado='descartada'] ul { opacity: .6; }
+.botoesDaProposta { display: flex; flex-wrap: wrap; gap: 8px; }
+.situacao { color: var(--theme-elevation-700); font-size: .8125rem; font-weight: 600; }
+
+/* Compositor */
+.compositor {
+  position: sticky;
+  bottom: calc(var(--altura-menu, 0px) + 12px);
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-250));
+  border-radius: 26px;
+  background: var(--app-cartao-forte, var(--painel-elevada, var(--theme-elevation-0)));
+  backdrop-filter: var(--app-desfoque, none);
+  box-shadow: 0 8px 28px rgb(0 0 0 / .12);
+}
+.linhaDoCompositor { display: flex; align-items: flex-end; gap: 4px; }
+.compositor textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 11px 6px;
+  border: 0;
+  background: none;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--campo-fonte, 1rem);
+  resize: none;
+  field-sizing: content;
+}
+.compositor textarea:focus { outline: none; }
+.compositor:focus-within { border-color: var(--painel-acao); }
+.icone, .enviar {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--theme-elevation-700);
+  cursor: pointer;
+}
+.icone svg, .enviar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icone:hover { background: var(--botao-secundario); }
+.icone[data-ativo] { background: var(--theme-error-500, #d70015); color: #fff; }
+.enviar { background: var(--painel-acao); color: var(--painel-texto-na-acao); }
+.enviar:disabled { opacity: .35; cursor: default; }
+:is(.icone, .enviar, .boasVindas button):focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+.anexos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 4px 4px 0; list-style: none; }
+.anexos li {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  padding-left: 10px;
+  border-radius: 999px;
+  background: var(--botao-secundario);
+  font-size: .8125rem;
+}
+.anexos button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--theme-text); font-size: 1.125rem; cursor: pointer; }
+.privacidade { padding: 0 10px 2px; color: var(--theme-elevation-600); font-size: .6875rem; }
+
+.desligado {
+  display: grid;
+  gap: 8px;
+  max-width: 620px;
+  padding: 20px;
+  border: 1px dashed var(--theme-elevation-300);
+  border-radius: var(--app-raio, var(--ui-raio-painel));
+}
+.desligado p { color: var(--theme-elevation-700); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pensando span { animation: none; }
+}

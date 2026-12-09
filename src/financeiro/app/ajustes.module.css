@@ -1,0 +1,128 @@
+/* Aba Ajustes: grupos como as listas de Ajustes do iPhone. */
+.ajustes { display: grid; gap: 28px; max-width: 760px; }
+.grupo { display: grid; gap: 12px; }
+.grupo h2 { font-size: 1.125rem; }
+.nota { color: var(--theme-elevation-650); font-size: .8125rem; }
+
+.opcoes, .cores { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.opcoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); }
+.opcoes legend, .cores legend { margin-bottom: 8px; font-size: .875rem; font-weight: 600; }
+.opcoes label {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-radius: var(--app-raio-controle, var(--ui-raio-controle));
+  background: var(--app-cartao, var(--theme-elevation-50));
+  cursor: pointer;
+}
+.opcoes label:has(input:checked) { border-color: var(--painel-acao); box-shadow: inset 0 0 0 1px var(--painel-acao); }
+.opcoes input { flex: none; width: 18px; height: 18px; accent-color: var(--painel-acao); }
+.opcoes span { display: grid; gap: 2px; }
+.opcoes small { color: var(--theme-elevation-650); font-size: .75rem; }
+.opcoes label:has(input:focus-visible), .cores label:has(input:focus-visible), .chaves label:has(input:focus-visible) { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+
+.cores { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.cores label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 8px 4px;
+  border-radius: var(--app-raio-controle, var(--ui-raio-controle));
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.cores input { position: absolute; opacity: 0; pointer-events: none; }
+.amostra {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--painel-acao);
+  box-shadow: 0 0 0 2px var(--app-cartao, var(--theme-elevation-0)), 0 0 0 3px transparent;
+}
+.cores label:has(input:checked) .amostra { box-shadow: 0 0 0 3px var(--theme-elevation-0), 0 0 0 5px var(--painel-acao); }
+.cores label:has(input:checked) { font-weight: 700; }
+
+.chaves {
+  display: grid;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-radius: var(--app-raio, var(--ui-raio-painel));
+  background: var(--app-cartao, var(--theme-elevation-50));
+  backdrop-filter: var(--app-desfoque, none);
+  list-style: none;
+}
+.chaves li + li { border-top: 1px solid var(--theme-elevation-150); }
+.chaves label { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+/* Chave no estilo iOS feita com o próprio checkbox. */
+.chaves input {
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--theme-elevation-300);
+  transition: background .2s;
+  appearance: none;
+  cursor: pointer;
+}
+.chaves input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .25);
+  transition: transform .2s;
+}
+.chaves input:checked { background: var(--painel-acao); }
+.chaves input:checked::after { transform: translateX(20px); }
+
+.conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.formulario {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-radius: var(--app-raio, var(--ui-raio-painel));
+  background: var(--app-cartao, var(--theme-elevation-50));
+  backdrop-filter: var(--app-desfoque, none);
+}
+.formulario h3 { font-size: 1rem; }
+.formulario label { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
+.formulario input {
+  min-height: var(--campo-altura, 44px);
+  padding: 0 var(--campo-espaco, 14px);
+  border: 1px solid var(--campo-borda);
+  border-radius: var(--app-raio-controle, var(--ui-raio-controle));
+  background: var(--campo-fundo);
+  color: var(--theme-text);
+  font: inherit;
+  font-size: var(--campo-fonte, 1rem);
+  font-weight: 400;
+}
+.formulario button { justify-self: start; }
+.atual { font-weight: 600; overflow-wrap: anywhere; }
+.pendente { padding: 10px 12px; border-radius: var(--ui-raio-controle); background: var(--painel-acao-suave); font-size: .875rem; overflow-wrap: anywhere; }
+.sair {
+  display: inline-flex;
+  justify-self: start;
+  min-height: 44px;
+  align-items: center;
+  color: var(--theme-error-500, var(--theme-text));
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chaves input, .chaves input::after { transition: none; }
+}

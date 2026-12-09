@@ -9,6 +9,7 @@ import { HistoricoAcessos } from './acessos/collection'
 import { Convites } from './convites/collection'
 import { inviteOrigins } from './convites/server'
 import { MovimentacoesEstoque } from './estoque/collection'
+import { LancamentosFinanceiros } from './financeiro/collection'
 import { Categorias, FotosProdutos, isDev, Products, Tenants, Users } from './lojas/collections'
 import { textosDoPainel } from './painel-idioma'
 
@@ -21,15 +22,21 @@ export default buildConfig({
       beforeLogin: ['/ui/MarcaDoPainel#CabecalhoDoLogin', '/ui/OpcoesDoLogin'],
       graphics: { Logo: '/ui/MarcaDoPainel#LogoDoPainel', Icon: '/ui/MarcaDoPainel#IconeDoPainel' },
       actions: ['/ui/PerfilNoCabecalho'],
-      beforeDashboard: ['/lojas/PainelClientes', '/lojas/MinhasLojas'],
-      beforeNavLinks: ['/estoque/LinkEstoque'],
-      views: { estoque: { Component: '/estoque/painel/PainelEstoque', path: '/estoque' } },
+      beforeDashboard: ['/clientes/InicioDoDev', '/lojas/PainelClientes', '/lojas/MinhasLojas'],
+      Nav: '/ui/SemMenuLateral',
+      views: {
+        estoque: { Component: '/estoque/painel/PainelEstoque', path: '/estoque', exact: true },
+        estoqueCliente: { Component: '/estoque/painel/OpcoesEstoque', path: '/estoque/clientes/:id', exact: true },
+        financeiro: { Component: '/financeiro/PainelFinanceiro', path: '/financeiro', exact: true },
+        financeiroCliente: { Component: '/financeiro/OpcoesFinanceiro', path: '/financeiro/clientes/:id', exact: true },
+        financeiroApp: { Component: '/financeiro/app/AplicativoFinanceiro', path: '/financeiro/lojas/:id', exact: true },
+      },
     },
     importMap: {
       baseDir: resolve('src'),
     },
   },
-  collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque],
+  collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros],
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
@@ -49,6 +56,7 @@ export default buildConfig({
   plugins: [
     multiTenantPlugin({
       collections: {
+        'lancamentos-financeiros': {},
         categorias: { tenantFieldOverrides: { access: { update: () => false } } },
         'fotos-produtos': { tenantFieldOverrides: { access: { update: () => false } } },
         products: {

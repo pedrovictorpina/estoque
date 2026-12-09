@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "estoque",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3018"],
+      "port": 3018,
+      "url": "http://localhost:3018"
+    }
+  ]
+}

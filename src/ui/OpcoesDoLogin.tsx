@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { cookieDoPedido } from '@/acessos/lembrar-acesso-cookies'
 import styles from './opcoes-do-login.module.css'
+import { useTemaEscuroNoAcesso } from './tema-escuro-no-acesso'
 
 function pedirParaLembrar(lembrar: boolean) {
   // Lido pelo servidor só no login; expira sozinho em 10 minutos.
@@ -16,23 +17,7 @@ export default function OpcoesDoLogin() {
   const [destino, setDestino] = useState<HTMLElement>()
   const [lembrar, setLembrar] = useState(false)
 
-  useLayoutEffect(() => {
-    const html = document.documentElement
-    let anterior = html.dataset.theme
-    const forcarEscuro = () => {
-      if (html.dataset.theme === 'dark') return
-      anterior = html.dataset.theme
-      html.dataset.theme = 'dark'
-    }
-    forcarEscuro()
-    // O provedor de tema do Payload pode reaplicar a preferência depois desta tela montar.
-    const observer = new MutationObserver(forcarEscuro)
-    observer.observe(html, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => {
-      observer.disconnect()
-      if (anterior) html.dataset.theme = anterior
-    }
-  }, [])
+  useTemaEscuroNoAcesso(true)
 
   useEffect(() => {
     pedirParaLembrar(false)

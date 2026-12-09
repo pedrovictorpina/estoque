@@ -22,7 +22,7 @@ export async function lojasDoPainel(payload: Payload, user: Usuario) {
 
   const { docs } = await payload.find({
     collection: 'tenants', user, overrideAccess: false, pagination: false, depth: 0, disableErrors: true,
-    select: { nome: true }, sort: 'nome',
+    select: { nome: true }, sort: 'nome', where: { usaLoja: { not_equals: false } },
   })
   return docs
 }

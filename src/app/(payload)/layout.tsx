@@ -12,6 +12,7 @@ import type { Viewport } from 'next'
 import type { ServerFunctionClient } from 'payload'
 import type { ReactNode } from 'react'
 
+import MarcaNasTelasDeSenha from '@/ui/MarcaNasTelasDeSenha'
 import SenhasDoPainel from '@/ui/SenhasDoPainel'
 import TemaDoPainel from '@/ui/TemaDoPainel'
 
@@ -32,6 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       {children}
       <SenhasDoPainel />
       <TemaDoPainel />
+      <MarcaNasTelasDeSenha />
     </RootLayout>
   )
 }

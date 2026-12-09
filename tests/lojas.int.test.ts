@@ -633,3 +633,59 @@ test('manter conectado renova a sessão e deixa de valer ao sair ou trocar a sen
   await payload.update({ collection: 'users', id: conta.id, data: { password }, overrideAccess: true })
   assert.equal((await payload.auth({ headers: comCookie(segundo.valor), canSetHeaders: true })).user, null)
 })
+
+test('financeiro só funciona nas lojas liberadas pelo Dev e não mistura lojas', async (t) => {
+  const dev = await login(demoEmails.dev)
+  const norte = await login(demoEmails.norte)
+  const sul = await login(demoEmails.sul)
+  const lojaDe = (u: typeof norte) => typeof u.tenants?.[0]?.tenant === 'object' ? u.tenants[0].tenant.id : u.tenants?.[0]?.tenant as number
+  const lojaNorte = lojaDe(norte)
+  const lojaSul = lojaDe(sul)
+  const lancamento = (tenant: number) => ({ tipo: 'receber' as const, descricao: 'Venda de teste', valorCentavos: 1500, vencimento: '2026-12-10', tenant })
+
+  t.after(async () => {
+    await payload.delete({ collection: 'lancamentos-financeiros', where: { tenant: { in: [lojaNorte, lojaSul] } } })
+    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, plano: null, mensalidadeCentavos: null } } })
+  })
+
+  await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaNorte), overrideAccess: false, user: norte }), accessDenied)
+
+  const liberada = await payload.update({
+    collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev,
+    data: { financeiro: { ativo: true, plano: 'essencial', mensalidadeCentavos: 4990 } },
+  })
+  assert.ok(liberada.financeiro?.ativadoEm)
+
+  const criado = await payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaNorte), overrideAccess: false, user: norte })
+  assert.equal(criado.valorCentavos, 1500)
+  await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaSul), overrideAccess: false, user: norte }))
+  await assert.rejects(payload.find({ collection: 'lancamentos-financeiros', overrideAccess: false, user: sul }), accessDenied)
+
+  const loja = await payload.findByID({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: norte })
+  assert.equal(loja.financeiro, undefined)
+  await payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: norte, data: { financeiro: { ativo: false } } })
+  const aindaLiberada = await payload.findByID({ collection: 'tenants', id: lojaNorte })
+  assert.equal(aindaLiberada.financeiro?.ativo, true)
+
+  await payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { financeiro: { ativo: true, ate: '2020-01-01' } } })
+  await assert.rejects(payload.find({ collection: 'lancamentos-financeiros', overrideAccess: false, user: norte }), accessDenied)
+})
+
+test('cliente sem o módulo de loja não acessa produtos, estoque nem vitrine', async (t) => {
+  const sul = await login(demoEmails.sul)
+  const lojaSul = typeof sul.tenants?.[0]?.tenant === 'object' ? sul.tenants[0].tenant.id : sul.tenants?.[0]?.tenant as number
+  const { buscarVitrine } = await import('../src/lojas/vitrine')
+  t.after(async () => { await payload.update({ collection: 'tenants', id: lojaSul, data: { usaLoja: true } }) })
+
+  const antes = await payload.find({ collection: 'products', overrideAccess: false, user: sul })
+  assert.ok(antes.totalDocs > 0)
+
+  await payload.update({ collection: 'tenants', id: lojaSul, overrideAccess: false, user: sul, data: { usaLoja: false } })
+  assert.notEqual((await payload.findByID({ collection: 'tenants', id: lojaSul })).usaLoja, false)
+
+  await payload.update({ collection: 'tenants', id: lojaSul, data: { usaLoja: false } })
+  await assert.rejects(payload.find({ collection: 'products', overrideAccess: false, user: sul }), accessDenied)
+  await assert.rejects(payload.find({ collection: 'movimentacoes-estoque', overrideAccess: false, user: sul }), accessDenied)
+  await assert.rejects(payload.create({ collection: 'categorias', data: { nome: 'Sem loja', tenant: lojaSul }, overrideAccess: false, user: sul }), accessDenied)
+  assert.equal(await buscarVitrine('casa-sul'), null)
+})

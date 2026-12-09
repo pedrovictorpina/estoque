@@ -1,0 +1,114 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+
+import type { Lancamento, Situacao } from './dados'
+import FormularioLancamento, { salvarLancamento } from './FormularioLancamento'
+import styles from './aplicativo.module.css'
+
+/** Folha modal: sobe de baixo no celular e aparece centralizada no computador. */
+export function Folha({ titulo, aberta, aoFechar, children }: { titulo: string; aberta: boolean; aoFechar: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const id = useId()
+  useEffect(() => {
+    const dialogo = ref.current
+    if (aberta && dialogo && !dialogo.open) dialogo.showModal()
+    if (!aberta && dialogo?.open) dialogo.close()
+  }, [aberta])
+  return (
+    <dialog ref={ref} className={styles.folha} aria-labelledby={id} onClose={aoFechar}
+      onClick={(evento) => { if (evento.target === ref.current) aoFechar() }}>
+      {aberta && (
+        <div className={styles.folhaConteudo}>
+          <header>
+            <h2 id={id}>{titulo}</h2>
+            <button type="button" className={styles.fechar} aria-label="Fechar" onClick={aoFechar}><span aria-hidden="true">×</span></button>
+          </header>
+          {children}
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+/** "Novo lançamento": botão no topo no computador e botão flutuante no celular. */
+export function NovoLancamento({ loja, vencimentoPadrao }: { loja: number; vencimentoPadrao: string }) {
+  const [aberto, setAberto] = useState(false)
+  return (
+    <>
+      <button className={styles.novo} type="button" onClick={() => setAberto(true)}>
+        <span aria-hidden="true">+</span><span className={styles.textoDoNovo}>Novo lançamento</span>
+      </button>
+      <Folha titulo="Novo lançamento" aberta={aberto} aoFechar={() => setAberto(false)}>
+        <FormularioLancamento loja={loja} aoConcluir={() => setAberto(false)}
+          inicial={{ tipo: 'pagar', descricao: '', valorCentavos: null, vencimento: vencimentoPadrao, pagoEm: '', observacao: '' }} />
+      </Folha>
+    </>
+  )
+}
+
+function useExecutar() {
+  const router = useRouter()
+  const [ocupado, setOcupado] = useState(false)
+  const [erro, setErro] = useState('')
+  async function executar(acao: () => Promise<void>) {
+    setOcupado(true)
+    setErro('')
+    try {
+      await acao()
+      router.refresh()
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível concluir. Tente de novo.')
+    } finally {
+      setOcupado(false)
+    }
+  }
+  return { ocupado, erro, executar }
+}
+
+/** Círculo de baixa, como numa lista de lembretes: toque para marcar pago/recebido ou reabrir. */
+export function AlternarPagamento({ lancamento, situacao, hoje }: { lancamento: Lancamento; situacao: Situacao; hoje: string }) {
+  const { ocupado, erro, executar } = useExecutar()
+  const pago = situacao === 'pago'
+  const verbo = lancamento.tipo === 'receber' ? 'recebido' : 'pago'
+  return (
+    <span className={styles.baixa}>
+      <button type="button" className={styles.circulo} data-marcado={pago || undefined} aria-pressed={pago} disabled={ocupado}
+        aria-label={pago ? `Reabrir ${lancamento.descricao}` : `Marcar ${lancamento.descricao} como ${verbo}`}
+        title={pago ? 'Reabrir' : `Marcar ${verbo}`}
+        onClick={() => executar(() => salvarLancamento(lancamento.id, { pagoEm: pago ? null : `${hoje}T12:00:00.000Z` }))}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12.5 3.2 3.2L17 9" /></svg>
+      </button>
+      {erro && <span className={styles.erroDaLinha} role="alert">{erro}</span>}
+    </span>
+  )
+}
+
+/** Menu ••• da conta: editar numa folha ou excluir com confirmação. */
+export function MenuDoLancamento({ loja, lancamento }: { loja: number; lancamento: Lancamento }) {
+  const { ocupado, erro, executar } = useExecutar()
+  const [editando, setEditando] = useState(false)
+  const menu = useRef<HTMLDetailsElement>(null)
+  return (
+    <span className={styles.baixa}>
+      <details ref={menu} className={styles.mais}>
+        <summary aria-label={`Mais opções de ${lancamento.descricao}`}><span aria-hidden="true">•••</span></summary>
+        <div>
+          <button type="button" onClick={() => { menu.current?.removeAttribute('open'); setEditando(true) }}>Editar</button>
+          <button type="button" data-perigo disabled={ocupado} onClick={() => {
+            menu.current?.removeAttribute('open')
+            if (window.confirm(`Excluir "${lancamento.descricao}"? Esta ação não pode ser desfeita.`)) void executar(() => salvarLancamento(lancamento.id, {}, 'DELETE'))
+          }}>Excluir</button>
+        </div>
+      </details>
+      {erro && <span className={styles.erroDaLinha} role="alert">{erro}</span>}
+      <Folha titulo="Editar lançamento" aberta={editando} aoFechar={() => setEditando(false)}>
+        <FormularioLancamento loja={loja} aoConcluir={() => setEditando(false)} inicial={{
+          id: lancamento.id, tipo: lancamento.tipo, descricao: lancamento.descricao, valorCentavos: lancamento.valorCentavos,
+          vencimento: lancamento.vencimento.slice(0, 10), pagoEm: lancamento.pagoEm?.slice(0, 10) ?? '', observacao: lancamento.observacao ?? '',
+        }} />
+      </Folha>
+    </span>
+  )
+}

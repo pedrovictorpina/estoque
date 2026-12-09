@@ -1,6 +1,88 @@
 .logo { display: inline-flex; align-items: center; gap: .75rem; color: var(--theme-text); font-size: 1.375rem; font-weight: 750; letter-spacing: -.02em; }
-.marca, .icone { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: .5rem; background: #305746; color: #fff; font: 700 1.25rem/1 Georgia, serif; }
-.icone { width: 2rem; height: 2rem; font-size: 1rem; }
-.introducao { margin: 0 0 1.5rem; }
+.marca { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: .5rem; background: #305746; color: #fff; font: 700 1.25rem/1 Georgia, serif; }
+.inicio { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--theme-text); font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.inicio svg { flex: none; }
+/* Em telas estreitas fica só a casa; o rótulo continua para leitores de tela. */
+@media (max-width: 560px) {
+  .inicio { justify-content: center; min-width: 44px; }
+  .rotuloInicio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Mesma coluna do formulário (login-painel.css). */
+.introducao {
+  --coluna: max(1.25rem, calc((100% - 24rem) / 2));
+  box-sizing: border-box;
+  grid-area: intro;
+  width: 100%;
+  margin: 0;
+  padding: 0 max(var(--coluna), env(safe-area-inset-right)) 1.5rem max(var(--coluna), env(safe-area-inset-left));
+}
 .introducao h1 { margin: 0 0 .375rem; color: var(--theme-text); font: 650 clamp(1.75rem, 5vw, 2.125rem)/1.12 system-ui, sans-serif; letter-spacing: -.035em; }
 .introducao p { margin: 0; color: var(--theme-elevation-700); font-size: .9375rem; line-height: 1.5; }
+
+/* Painel da marca no login: verde da marca com pautas finas de livro-caixa. */
+.painelDaMarca {
+  --pauta: 2.25rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  grid-area: painel;
+  overflow: hidden;
+  color: #eef5f0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--pauta) - 1px), rgb(255 255 255 / .07) calc(var(--pauta) - 1px) var(--pauta)),
+    linear-gradient(160deg, #2c5644 0%, #1b392d 55%, #132a21 100%);
+}
+.painelDaMarca .logo { color: #fff; }
+.painelDaMarca .marca { background: #eef5f0; color: #1b392d; }
+.frase {
+  max-width: 18ch;
+  margin: 0;
+  font: 500 clamp(1.625rem, 4.2vw, 3.25rem)/1.1 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.recursos { display: none; margin: 0; padding: 0; list-style: none; }
+.recursos li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: var(--pauta);
+  color: rgb(238 245 240 / .82);
+  font-size: .9375rem;
+}
+.recursos li::before { content: ''; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: #86cfa8; }
+
+
+/* Celular: faixa no topo, respeitando a área do relógio e do entalhe. */
+@media (max-width: 899px) {
+  .painelDaMarca {
+    --coluna: max(1.25rem, calc((100% - 24rem) / 2));
+    padding: max(1.5rem, calc(env(safe-area-inset-top) + 1rem)) max(var(--coluna), env(safe-area-inset-right)) 3rem max(var(--coluna), env(safe-area-inset-left));
+  }
+  /* O título sobe sobre a faixa como o topo de uma folha; o formulário continua no mesmo fundo. */
+  .introducao {
+    position: relative;
+    margin-top: -1.5rem;
+    padding-top: 1.75rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--fundo-login, var(--theme-bg));
+  }
+}
+
+/* Computador: coluna inteira à esquerda, com margem vertical de livro-caixa. */
+@media (min-width: 900px) {
+  .painelDaMarca {
+    justify-content: space-between;
+    padding: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 5vw, 4rem) calc(clamp(2.5rem, 5vw, 4.5rem) + 1.5rem);
+  }
+  .painelDaMarca::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 clamp(2.5rem, 5vw, 4.5rem);
+    width: 1px;
+    background: rgb(134 207 168 / .45);
+  }
+  .recursos { display: grid; }
+  .introducao { --coluna: max(2.5rem, calc((100% - 24rem) / 2)); }
+}

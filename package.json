@@ -14,10 +14,12 @@
     "generate:types": "payload generate:types",
     "typecheck": "tsc --noEmit",
     "seed:demo": "tsx src/scripts/seed-demo.ts",
+    "seed:financeiro": "tsx src/scripts/seed-financeiro.ts",
     "estoque:inicializar": "tsx src/scripts/inicializar-estoque.ts",
     "test": "tsx --test --test-force-exit tests/lojas.int.test.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@next/env": "16.4.6",
     "@payloadcms/db-postgres": "3.94.0",
     "@payloadcms/next": "3.94.0",

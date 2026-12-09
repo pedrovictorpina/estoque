@@ -1,0 +1,183 @@
+/* Gráficos do Início. Paleta categórica validada (dataviz) em claro e escuro;
+   textos ficam nas cores de texto do tema, a cor só marca a série. */
+.grafico {
+  --serie-entradas: #257de0;
+  --serie-saidas: #f47230;
+  --serie-c1: #00b894;
+  --serie-c2: #6a4ce2;
+  --serie-c3: #f2a600;
+  --serie-c4: #ee7fac;
+  --serie-c5: #008a17;
+  --serie-outros: var(--theme-elevation-400);
+  --rotulo-altura: 24px;
+  --eixo-largura: 52px;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
+}
+html[data-theme='dark'] .grafico {
+  --serie-entradas: #338ced;
+  --serie-saidas: #e76624;
+  --serie-c1: #00a888;
+  --serie-c2: #9887ef;
+  --serie-c3: #d28e05;
+  --serie-c4: #e24d8b;
+  --serie-c5: #0aac23;
+}
+
+.cabecalho { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.cabecalho h2 { font-size: 1.0625rem; letter-spacing: -.01em; }
+.cabecalho p { color: var(--theme-elevation-650); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.cabecalho p::first-letter { text-transform: uppercase; }
+.legenda { display: flex; gap: 14px; margin: 0; padding: 0; color: var(--theme-elevation-650); font-size: .8125rem; list-style: none; }
+.legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.marca { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--cor); }
+.grafico [data-serie='entradas'] { --cor: var(--serie-entradas); }
+.grafico [data-serie='saidas'] { --cor: var(--serie-saidas); }
+.grafico [data-serie='c1'] { --cor: var(--serie-c1); }
+.grafico [data-serie='c2'] { --cor: var(--serie-c2); }
+.grafico [data-serie='c3'] { --cor: var(--serie-c3); }
+.grafico [data-serie='c4'] { --cor: var(--serie-c4); }
+.grafico [data-serie='c5'] { --cor: var(--serie-c5); }
+.grafico [data-serie='outros'] { --cor: var(--serie-outros); }
+
+/* Área de plotagem: eixo à esquerda, rótulos dos meses embaixo. */
+.area { position: relative; height: 196px; }
+.grade { position: absolute; inset: 0 0 var(--rotulo-altura) var(--eixo-largura); }
+.grade span {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--theme-elevation-200);
+}
+.grade span[data-zero] { border-top-style: solid; border-color: var(--theme-elevation-300); }
+.grade span::before {
+  content: attr(data-valor);
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: var(--theme-elevation-600);
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.colunas { position: absolute; inset: 0 0 0 var(--eixo-largura); display: flex; }
+.coluna { position: relative; flex: 1; min-width: 0; }
+.alvo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+.alvo:focus-visible { outline: 2px solid var(--theme-text); outline-offset: -2px; }
+.coluna[data-ativa] .alvo { background: color-mix(in srgb, var(--theme-text) 6%, transparent); }
+.rotulo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  height: var(--rotulo-altura);
+  place-items: center;
+  color: var(--theme-elevation-650);
+  font-size: .75rem;
+  text-transform: capitalize;
+}
+
+/* Barras agrupadas: 2px de folga entre as duas, ponta arredondada só em cima. */
+.barras {
+  position: absolute;
+  inset: 0 0 var(--rotulo-altura);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.barras span {
+  width: min(16px, 28%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--cor);
+}
+.barras[data-atual] + .rotulo { color: var(--theme-text); font-weight: 700; }
+
+/* Linha do acumulado */
+.linha { position: absolute; inset: 0 0 var(--rotulo-altura) var(--eixo-largura); width: calc(100% - var(--eixo-largura)); height: calc(100% - var(--rotulo-altura)); overflow: visible; pointer-events: none; }
+.linha polyline { fill: none; stroke: var(--painel-acao); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.linha polygon { fill: color-mix(in srgb, var(--painel-acao) 12%, transparent); stroke: none; }
+.ponto {
+  position: absolute;
+  top: calc((100% - var(--rotulo-altura)) * var(--y) / 100);
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--app-cartao, var(--theme-elevation-0));
+  border-radius: 50%;
+  background: var(--painel-acao);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.coluna[data-ativa] .ponto, .ponto[data-ultimo] { width: 12px; height: 12px; }
+
+/* Dica */
+.dica {
+  position: absolute;
+  z-index: 4;
+  top: -6px;
+  left: 50%;
+  display: grid;
+  gap: 2px;
+  width: max-content;
+  max-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 12px;
+  background: var(--painel-elevada, var(--theme-elevation-0));
+  box-shadow: 0 10px 28px rgb(0 0 0 / .18);
+  color: var(--theme-text);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -100%);
+}
+.coluna:first-child .dica { left: 0; transform: translateY(-100%); }
+.coluna:last-child .dica { right: 0; left: auto; transform: translateY(-100%); }
+.dica strong::first-letter { text-transform: uppercase; }
+.dica span { display: flex; align-items: center; gap: 6px; color: var(--theme-elevation-750); }
+.dica a { position: relative; z-index: 2; margin-top: 4px; color: var(--painel-link, var(--theme-text)); font-weight: 600; }
+
+/* Para onde vai o dinheiro */
+.segmentos { display: flex; gap: 2px; height: 14px; }
+.segmentos span { min-width: 4px; border-radius: 4px; background: var(--cor); transition: opacity .15s; }
+.segmentos:has([data-ativo]) span:not([data-ativo]) { opacity: .35; }
+.itensDosGastos { display: grid; margin: 0; padding: 0; list-style: none; }
+.itensDosGastos li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-top: 1px solid var(--theme-elevation-150);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.itensDosGastos li:first-child { border-top: 0; }
+.nomeDoGasto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.porcento { color: var(--theme-elevation-650); font-size: .8125rem; }
+.vazio { color: var(--theme-elevation-650); }
+
+@media (prefers-reduced-motion: reduce) {
+  .segmentos span { transition: none; }
+}
+@media (max-width: 480px) {
+  .grafico { --eixo-largura: 44px; }
+  .area { height: 172px; }
+}

@@ -34,7 +34,7 @@
   margin-block: 12px 20px;
 }
 
-.header h1,
+.header :is(h1, h2),
 .client {
   margin: 0;
 }

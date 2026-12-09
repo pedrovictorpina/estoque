@@ -1,0 +1,93 @@
+/* Aba Planilha: tabelas densas, números alinhados, cabeçalho fixo ao rolar. */
+.controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.periodos {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--botao-secundario);
+}
+.periodos a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--theme-text);
+  font-size: .8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.periodos a[aria-current='page'] { background: var(--app-cartao, var(--theme-elevation-0)); box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+.periodos a:focus-visible, .rolagem:focus-visible, .tabela a:focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+
+.bloco { display: grid; gap: 10px; }
+.bloco h2 { display: flex; align-items: baseline; gap: 8px; font-size: 1.125rem; }
+.bloco h2 small { color: var(--theme-elevation-650); font-size: .875rem; font-weight: 500; }
+.vazio { color: var(--theme-elevation-650); }
+
+.rolagem {
+  max-height: min(70vh, 720px);
+  overflow: auto;
+  border: 1px solid var(--app-borda, var(--theme-elevation-200));
+  border-radius: var(--app-raio, var(--ui-raio-painel));
+  background: var(--app-cartao, var(--theme-elevation-50));
+  backdrop-filter: var(--app-desfoque, none);
+  -webkit-overflow-scrolling: touch;
+}
+.tabela {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.tabela :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+  text-align: right;
+  white-space: nowrap;
+}
+.tabela :is(th, td):first-child, .tabela[data-detalhada] :is(th, td):nth-child(2) { text-align: left; }
+.tabela[data-detalhada] :is(th, td):nth-child(2) { width: 100%; max-width: 360px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--painel-elevada, var(--theme-elevation-0));
+  color: var(--theme-elevation-650);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.tabela tbody th { font-weight: 600; }
+.tabela tbody th a { color: var(--theme-text); text-decoration: none; }
+.tabela tbody th a::first-letter, .grupo th::first-letter { text-transform: uppercase; }
+.tabela tbody th a:hover { text-decoration: underline; }
+.tabela tfoot :is(th, td) { border-bottom: 0; background: var(--botao-secundario); font-weight: 700; }
+.tabela [data-sinal='negativo'] { color: var(--theme-error-500, var(--theme-text)); }
+.tabela td[data-tipo='receber'] { color: var(--painel-link, var(--theme-text)); }
+.tabela tbody tr:not(.grupo):hover { background: color-mix(in srgb, var(--theme-text) 4%, transparent); }
+.grupo :is(th, td) {
+  position: sticky;
+  top: 37px;
+  background: color-mix(in srgb, var(--painel-acao) 10%, var(--painel-elevada, var(--theme-elevation-0)));
+  font-weight: 700;
+}
+.situacao {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.situacao[data-situacao='pago'] { border-color: var(--painel-acao); background: var(--painel-acao-suave); }
+.situacao[data-situacao='atrasado'] { border-color: var(--theme-error-500, var(--theme-elevation-400)); color: var(--theme-error-500, var(--theme-text)); }
+
+@media (max-width: 640px) {
+  .controles { align-items: stretch; flex-direction: column; }
+  .periodos { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .periodos a { justify-content: center; padding: 0 6px; }
+  .tabela :is(th, td) { padding: 9px 10px; }
+}

@@ -4,7 +4,11 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
+import { AvisoVisaoDoCliente, Voltar } from '../../clientes/GradeDeClientes'
+import { ModeloDoPainel } from '../../clientes/ModeloDoPainel'
+import { isDev } from '../../lojas/collections'
 import PainelPlanilhas from '../planilhas/PainelPlanilhas'
+import ClientesDoEstoque from './ClientesDoEstoque'
 import { ErroPainelEstoque, obterPainel, obterRelatorio, rotulosMovimento } from './dados'
 import EditarEstoque from './EditarEstoque'
 import FiltrosPainel from './FiltrosPainel'
@@ -67,6 +71,10 @@ export default async function PainelEstoque(props: AdminViewServerProps) {
   if (!req.user) redirect('/admin/login?redirect=%2Fadmin%2Festoque')
 
   const parametro = (nome: string) => typeof searchParams?.[nome] === 'string' ? searchParams[nome] : undefined
+  // O Dev começa pela lista de clientes; o painel de uma loja é a mesma tela que o cliente vê.
+  if (isDev(req.user) && !parametro('loja')) {
+    return <ModeloDoPainel props={props}><ClientesDoEstoque props={props} /></ModeloDoPainel>
+  }
   const loja = parametro('loja') ?? 'todas'
   const periodoPesquisado = parametro('periodo')
   const periodo = periodos.includes(periodoPesquisado as TipoPeriodo) ? periodoPesquisado as TipoPeriodo : 'mensal'
@@ -89,10 +97,14 @@ export default async function PainelEstoque(props: AdminViewServerProps) {
     <DefaultTemplate i18n={req.i18n} locale={locale} params={props.params} payload={req.payload} permissions={permissions}
       req={req} searchParams={searchParams} user={props.user} visibleEntities={visibleEntities} viewActions={props.viewActions}>
       <Gutter className={styles.painel}>
+        {!isDev(req.user) && <Voltar />}
         <header className={styles.intro}>
           <h1>Painel de estoque</h1>
           <p>Acompanhe os saldos, registre movimentações e consulte relatórios das suas lojas.</p>
         </header>
+        {isDev(req.user) && painel?.selecionadas.length === 1 && loja !== 'todas' && (
+          <AvisoVisaoDoCliente nome={painel.selecionadas[0].nome} voltar={`/admin/estoque/clientes/${painel.selecionadas[0].id}`} />
+        )}
         {erro && <p className={styles.erro} role="alert">{erro}</p>}
         {!painel && <Link href="/admin/estoque" className={styles.botao}>Voltar ao painel de estoque</Link>}
         {painel && (!painel.lojas.length ? <p>Nenhuma loja vinculada à sua conta.</p> : (

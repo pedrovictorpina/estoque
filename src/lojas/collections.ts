@@ -1,10 +1,14 @@
 import { tenantsArrayField } from '@payloadcms/plugin-multi-tenant/fields'
-import { Forbidden, ValidationError, type Access, type CollectionConfig, type Field, type PayloadRequest } from 'payload'
+import { randomUUID } from 'node:crypto'
+
+import { Forbidden, ValidationError, type Access, type CollectionBeforeValidateHook, type CollectionConfig, type Field, type PayloadRequest } from 'payload'
 
 import { pastaDasFotos, tiposDeFoto } from './fotos-storage'
 
 import { filtrarSessoesBloqueadas, funcionarioComAcesso, verificarLogin, verificarRenovacaoDaSessao } from '../acessos/autenticacao'
 import { esquecerAoSair, esquecerAoTrocarSenha, estrategiaAcessoLembrado, lembrarAoEntrar } from '../acessos/lembrar-acesso'
+import { campoFinanceiro, registrarAtivacao } from '../financeiro/assinatura'
+import { acessoDoModulo, exigirModulo, podeCriarNoModulo } from './modulos'
 import { auditarAlteracaoDeProduto, auditarExclusaoDeProduto, definirSkuDoProduto, skuValido, travarOperacaoDoProduto } from '../estoque/movimentacoes'
 
 const colunasProdutos = ['nome', 'sku', 'precoCentavos', 'estoque', 'publicado']
@@ -20,6 +24,10 @@ const ownAccountOrDev: Access = async ({ req }) => {
   if (req.user?.collection !== 'users' || !await funcionarioComAcesso(req)) return false
   return { id: { equals: req.user.id } }
 }
+
+// Produtos, categorias e imagens só existem para clientes com o módulo de loja.
+const acessoDaLoja = { create: podeCriarNoModulo('loja'), read: acessoDoModulo('loja'), update: acessoDoModulo('loja'), delete: acessoDoModulo('loja') }
+const comLoja = (data: Partial<{ usaLoja: boolean | null }> | undefined) => data?.usaLoja !== false
 
 const lojasDoUsuario = tenantsArrayField({ arrayFieldAccess: { create: devOnly, update: devOnly } })
 
@@ -93,6 +101,12 @@ export const Users: CollectionConfig = {
     {
       name: 'acessoSuspenso', label: 'Acesso suspenso', type: 'checkbox', defaultValue: false,
       access: { create: () => false, update: () => false, read: devOnly },
+      admin: { condition: () => false },
+    },
+    {
+      // Pedido de troca de e-mail feito pelo próprio cliente no app financeiro; o Dev confirma.
+      name: 'emailSolicitado', label: 'Novo e-mail pedido pelo cliente', type: 'email',
+      access: { create: () => false, update: devOnly, read: devOnly },
       admin: { condition: () => false },
     },
     {
@@ -226,11 +240,11 @@ const dadosOrganizados: Field[] = [
     fields: [nomeLoja, descricaoLoja],
   },
   {
-    type: 'collapsible', label: 'Logotipo', admin: { initCollapsed: false },
+    type: 'collapsible', label: 'Logotipo', admin: { initCollapsed: false, condition: comLoja },
     fields: [logotipoLoja, urlLogotipo],
   },
   {
-    type: 'collapsible', label: 'Aparência da loja', admin: { initCollapsed: false },
+    type: 'collapsible', label: 'Aparência da loja', admin: { initCollapsed: false, condition: comLoja },
     fields: [
       paletasDaLoja, corPrincipal, corSecundaria, imagemDeFundo,
       {
@@ -248,7 +262,7 @@ const dadosOrganizados: Field[] = [
     ],
   },
   {
-    type: 'collapsible', label: 'Endereço e publicação', admin: { initCollapsed: false },
+    type: 'collapsible', label: 'Endereço e publicação', admin: { initCollapsed: false, condition: comLoja },
     fields: [enderecoLoja, lojaAtiva],
   },
 ]
@@ -266,18 +280,20 @@ export const Tenants: CollectionConfig = {
     update: staffOnly,
     delete: () => false,
   },
+  hooks: { beforeValidate: [enderecoSemVitrine], beforeChange: [registrarAtivacao] },
   fields: [{
     name: 'linkDaVitrine', type: 'ui',
-    admin: { components: { Field: '/lojas/DetalhesPainel#LinkDaVitrine' } },
+    admin: { condition: comLoja, components: { Field: '/lojas/DetalhesPainel#LinkDaVitrine' } },
   }, {
     name: 'previaDaVitrine', type: 'ui',
-    admin: { components: { Field: '/lojas/marca-admin/PreviaDaLoja' } },
+    admin: { condition: comLoja, components: { Field: '/lojas/marca-admin/PreviaDaLoja' } },
   }, {
     type: 'tabs',
     tabs: [
       { label: 'Dados da loja', fields: dadosOrganizados },
       {
         label: 'Produtos',
+        admin: { condition: comLoja },
         fields: [{
           name: 'planilhasProdutos', type: 'ui',
           admin: { components: { Field: '/lojas/PlanilhasProdutos' } },
@@ -288,13 +304,35 @@ export const Tenants: CollectionConfig = {
       },
       {
         label: 'Categorias',
+        admin: { condition: comLoja },
         fields: [{
           name: 'categorias', type: 'join', collection: 'categorias', on: 'tenant', defaultSort: 'nome',
           admin: { allowCreate: true, defaultColumns: ['nome'] },
         }],
       },
+      {
+        label: 'Plano',
+        description: 'O que este cliente contratou. Só a plataforma vê esta aba.',
+        admin: { condition: (_data, _irmaos, { user }) => isDev(user) },
+        fields: [
+          {
+            name: 'usaLoja', label: 'Loja e estoque', type: 'checkbox', defaultValue: true,
+            access: { create: devOnly, update: devOnly },
+            admin: { description: 'Vitrine, produtos, categorias e controle de estoque. Desmarque para clientes que usam só o financeiro.' },
+          },
+          campoFinanceiro,
+        ],
+      },
     ],
   }],
+}
+
+// Clientes só do financeiro não escolhem endereço de vitrine; o campo continua obrigatório e único.
+function enderecoSemVitrine({ data, originalDoc }: Parameters<CollectionBeforeValidateHook>[0]) {
+  if (!data || data.usaLoja !== false || data.slug || originalDoc?.slug) return data
+  const base = String(data.nome ?? 'cliente').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'cliente'
+  return { ...data, slug: `${base}-${randomUUID().slice(0, 6)}` }
 }
 
 function validateNonNegativeInteger(value: unknown): true | string {
@@ -314,7 +352,8 @@ export const FotosProdutos: CollectionConfig = {
   slug: 'fotos-produtos',
   labels: { singular: 'Imagem da loja', plural: 'Imagens da loja' },
   admin: { group: false, useAsTitle: 'alt' },
-  access: { create: staffOnly, read: staffOnly, update: staffOnly, delete: staffOnly },
+  access: acessoDaLoja,
+  hooks: { beforeChange: [exigirModulo('loja')] },
   upload: {
     staticDir: pastaDasFotos(),
     mimeTypes: tiposDeFoto,
@@ -331,8 +370,9 @@ export const Categorias: CollectionConfig = {
   slug: 'categorias',
   labels: { singular: 'Categoria', plural: 'Categorias' },
   admin: { group: false, useAsTitle: 'nome', defaultColumns: ['nome'] },
-  access: { create: staffOnly, read: staffOnly, update: staffOnly, delete: staffOnly },
+  access: acessoDaLoja,
   hooks: {
+    beforeChange: [exigirModulo('loja')],
     beforeDelete: [async ({ id, req }) => {
       const { totalDocs } = await req.payload.count({
         collection: 'products', overrideAccess: true, req, where: { categoria: { equals: id } },
@@ -354,18 +394,13 @@ export const Products: CollectionConfig = {
     useAsTitle: 'nome',
     defaultColumns: colunasProdutos,
   },
-  access: {
-    create: staffOnly,
-    read: staffOnly,
-    update: staffOnly,
-    delete: staffOnly,
-  },
+  access: acessoDaLoja,
   hooks: {
     beforeOperation: [travarOperacaoDoProduto],
     beforeValidate: [definirSkuDoProduto],
     afterChange: [auditarAlteracaoDeProduto],
     beforeDelete: [auditarExclusaoDeProduto],
-    beforeChange: [async ({ data, originalDoc, req }) => {
+    beforeChange: [exigirModulo('loja'), async ({ data, originalDoc, req }) => {
       const categoria = data.categoria === undefined ? originalDoc?.categoria : data.categoria
       if (categoria != null) {
         const tenant = idDoVinculo(data.tenant ?? originalDoc?.tenant)

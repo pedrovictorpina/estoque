@@ -1,20 +1,106 @@
-/* Autenticação do Payload: manter as demais telas e controles da biblioteca intactos. */
-.login.template-minimal { box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
-.login .template-minimal__wrap {
+/* Telas de acesso do Payload (entrar, esqueci e redefinir a senha), ligadas pelo painel da marca (.painel-de-acesso).
+   Tela dividida: painel da marca + conteúdo. Os recuos do sistema ficam no painel e no conteúdo. */
+.template-minimal:has(.painel-de-acesso) {
+  --fundo-login: color-mix(in srgb, #1b392d 16%, var(--theme-bg));
   box-sizing: border-box;
-  width: min(100%, 29rem);
-  padding: clamp(1.25rem, 4vw, 2rem);
-  border: 1px solid var(--theme-elevation-250);
-  border-radius: var(--ui-raio-painel);
-  background: var(--theme-elevation-50);
+  display: block;
+  min-height: 100dvh;
+  padding: 0;
+  background: var(--fundo-login);
 }
-.login .login__form input { min-height: 48px; border-radius: var(--ui-raio-controle); font-size: 1rem; }
-.login .login__form button[type='submit'] {
+.template-minimal:has(.painel-de-acesso) .template-minimal__wrap {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'painel' 'intro' 'form';
+  align-content: start;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+/* A marca do Payload dá lugar ao painel da marca; título e formulário ficam numa coluna de até 24rem. */
+.template-minimal .login__brand { display: none; }
+.template-minimal:has(.painel-de-acesso) :is(.login__form, .forgot-password__form, .reset-password__wrap) {
+  --coluna: max(1.25rem, calc((100% - 24rem) / 2));
+  box-sizing: border-box;
+  grid-area: form;
+  width: 100%;
+  margin: 0;
+  padding: 0 max(var(--coluna), env(safe-area-inset-right)) max(2rem, calc(env(safe-area-inset-bottom) + 1rem)) max(var(--coluna), env(safe-area-inset-left));
+}
+
+/* Esqueci e redefinir não têm título separado: o próprio conteúdo sobe sobre a faixa como uma folha no celular. */
+@media (max-width: 899px) {
+  .template-minimal:has(.painel-de-acesso) :is(.forgot-password__form, .reset-password__wrap) {
+    position: relative;
+    margin-top: -1.5rem;
+    padding-top: 1.75rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background: var(--fundo-login);
+  }
+}
+
+@media (min-width: 900px) {
+  .template-minimal:has(.painel-de-acesso) .template-minimal__wrap {
+    grid-template-columns: minmax(0, 1.1fr) minmax(26rem, 1fr);
+    grid-template-areas: 'painel .' 'painel intro' 'painel form' 'painel .';
+    grid-template-rows: 1fr auto auto 1fr;
+  }
+  .template-minimal:has(.painel-de-acesso) :is(.login__form, .forgot-password__form, .reset-password__wrap) {
+    --coluna: max(2.5rem, calc((100% - 24rem) / 2));
+    padding-bottom: 0;
+  }
+}
+
+/* Títulos das telas de senha no mesmo tom do "Entrar no painel". */
+.template-minimal:has(.painel-de-acesso) .form-header { margin: 0 0 1.5rem; }
+.template-minimal:has(.painel-de-acesso) .form-header h1 {
+  margin: 0 0 .375rem;
+  color: var(--theme-text);
+  font: 650 clamp(1.75rem, 5vw, 2.125rem)/1.12 system-ui, sans-serif;
+  letter-spacing: -.035em;
+}
+.template-minimal:has(.painel-de-acesso) .form-header p { margin: 0; color: var(--theme-elevation-700); font-size: .9375rem; line-height: 1.5; }
+
+.template-minimal:has(.painel-de-acesso) form input:not([type='checkbox']) {
   min-height: 48px;
-  border-radius: 999px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 12px;
+  background: var(--theme-elevation-50);
+  font-size: 1rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+.template-minimal:has(.painel-de-acesso) form input:not([type='checkbox']):focus {
+  border-color: var(--painel-acao);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--painel-acao) 28%, transparent);
+  outline: none;
+}
+.template-minimal:has(.painel-de-acesso) form .field-label { color: var(--theme-elevation-800); font-size: .875rem; font-weight: 600; }
+.template-minimal:has(.painel-de-acesso) form .field-label .required { display: none; }
+.template-minimal:has(.painel-de-acesso) :is(.login__form, .forgot-password__form, .reset-password__wrap) a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--painel-link, var(--painel-acao));
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.template-minimal:has(.painel-de-acesso) :is(.login__form, .forgot-password__form, .reset-password__wrap) a:not(.btn):hover { text-decoration: underline; }
+.template-minimal:has(.painel-de-acesso) :is(.forgot-password__form, .reset-password__wrap) .form-submit { margin: 1.25rem 0 .25rem; }
+.template-minimal:has(.painel-de-acesso) form button[type='submit'] {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  border-radius: 14px;
   background: var(--painel-acao);
   color: var(--painel-texto-na-acao);
   font-weight: 650;
 }
-.login .login__form button[type='submit']:active:not(:disabled) { filter: brightness(.92); }
-.login .login__form :is(input, button, a):focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+.template-minimal:has(.painel-de-acesso) form button[type='submit']:active:not(:disabled) { filter: brightness(.92); }
+.template-minimal:has(.painel-de-acesso) :is(input, button, a):focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }

@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { funcionarioComAcesso } from '../acessos/autenticacao'
+import { acessoDoModulo } from '../lojas/modulos'
 
 export const MovimentacoesEstoque: CollectionConfig = {
   slug: 'movimentacoes-estoque',
@@ -9,15 +9,7 @@ export const MovimentacoesEstoque: CollectionConfig = {
   admin: { hidden: true },
   indexes: [{ fields: ['tenant', 'ocorridoEm'] }, { fields: ['produtoId', 'tenant', 'tipo'] }],
   access: {
-    read: async ({ req }) => {
-      if (req.user?.collection !== 'users' || !await funcionarioComAcesso(req)) return false
-      if (req.user.role === 'dev') return true
-      const lojas = (req.user.tenants ?? []).flatMap(({ tenant }) => {
-        const id = typeof tenant === 'object' ? tenant?.id : tenant
-        return typeof id === 'number' ? [id] : []
-      })
-      return { tenant: { in: lojas } }
-    },
+    read: acessoDoModulo('loja'),
     create: () => false,
     update: () => false,
     delete: () => false,

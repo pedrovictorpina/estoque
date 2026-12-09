@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Payload, PayloadRequest } from 'payload'
 
+import { lojasComModulo, usaLoja } from './modulos'
 import { etapasDaLoja, lojasComProdutoPublicado } from './preparacao'
 import styles from './painel-clientes.module.css'
 
@@ -9,24 +10,34 @@ export default async function MinhasLojas({ payload, user }: { payload: Payload;
 
   const { docs: lojas } = await payload.find({
     collection: 'tenants', depth: 0, pagination: false, overrideAccess: false, user, sort: 'nome',
-    select: { nome: true, logo: true, logoUrl: true, cor: true, corSecundaria: true },
+    select: { nome: true, logo: true, logoUrl: true, cor: true, corSecundaria: true, usaLoja: true },
   })
-  const comProduto = await lojasComProdutoPublicado(payload, user, lojas.map(({ id }) => id))
+  const comLoja = lojas.filter(usaLoja)
+  const comProduto = await lojasComProdutoPublicado(payload, user, comLoja.map(({ id }) => id))
+  const comFinanceiro = await lojasComModulo(payload, user, 'financeiro')
+  const usaFinanceiro = (id: number) => comFinanceiro === 'todas' || comFinanceiro.includes(id)
+  const linkDoFinanceiro = (id: number) => `/admin/financeiro/lojas/${id}`
 
   return (
     <section className={styles.section} aria-labelledby="minhas-lojas-titulo">
       <header className={styles.header}>
         <div>
-          <h1 id="minhas-lojas-titulo">Minhas lojas</h1>
-          <p className={styles.descricao}>Acompanhe a preparação e acesse a gestão de cada loja.</p>
+          <h1 id="minhas-lojas-titulo">{comLoja.length ? 'Minhas lojas' : 'Minha empresa'}</h1>
+          <p className={styles.descricao}>{comLoja.length ? 'Acompanhe a preparação e acesse a gestão de cada loja.' : 'Acesse o financeiro da sua empresa.'}</p>
         </div>
-        {lojas.length > 1 && <Link className={styles.create} href="/admin/estoque?loja=todas">Estoque de todas as lojas</Link>}
+        {comLoja.length > 1 && <Link className={styles.create} href="/admin/estoque?loja=todas">Estoque de todas as lojas</Link>}
       </header>
       {lojas.length === 0 ? <p>Nenhuma loja está vinculada à sua conta.</p> : (
         <ul className={styles.grid} role="list">
           {lojas.map((loja) => (
             <li className={styles.lojaPreparacao} key={loja.id}>
               <h2 className={styles.client}>{loja.nome}</h2>
+              {!usaLoja(loja) ? (
+                <>
+                  <p className={styles.descricao}>{usaFinanceiro(loja.id) ? 'Contas a pagar e a receber.' : 'O financeiro desta empresa está indisponível. Fale com o suporte para reativar.'}</p>
+                  {usaFinanceiro(loja.id) && <div className={styles.headerActions}><Link className={styles.create} href={linkDoFinanceiro(loja.id)}>Abrir financeiro</Link></div>}
+                </>
+              ) : (<>
               <ul className={styles.etapas} role="list">
                 {etapasDaLoja(loja, comProduto).map(({ rotulo, pronto }) => (
                   <li key={rotulo}><span>{rotulo}</span><strong className={styles.situacao} data-pronto={pronto}>{pronto ? 'Concluído' : 'Pendente'}</strong></li>
@@ -35,7 +46,9 @@ export default async function MinhasLojas({ payload, user }: { payload: Payload;
               <div className={styles.headerActions}>
                 <Link className={styles.shop} href={`/admin/collections/tenants/${loja.id}`}>Configurar loja</Link>
                 <Link className={styles.create} href={`/admin/estoque?loja=${loja.id}`}>Gerenciar estoque</Link>
+                {usaFinanceiro(loja.id) && <Link className={styles.shop} href={linkDoFinanceiro(loja.id)}>Financeiro</Link>}
               </div>
+              </>)}
             </li>
           ))}
         </ul>

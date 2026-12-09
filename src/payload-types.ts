@@ -75,6 +75,7 @@ export interface Config {
     convites: Convite;
     'historico-acessos': HistoricoAcesso;
     'movimentacoes-estoque': MovimentacoesEstoque;
+    'lancamentos-financeiros': LancamentosFinanceiro;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -95,6 +96,7 @@ export interface Config {
     convites: ConvitesSelect<false> | ConvitesSelect<true>;
     'historico-acessos': HistoricoAcessosSelect<false> | HistoricoAcessosSelect<true>;
     'movimentacoes-estoque': MovimentacoesEstoqueSelect<false> | MovimentacoesEstoqueSelect<true>;
+    'lancamentos-financeiros': LancamentosFinanceirosSelect<false> | LancamentosFinanceirosSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -150,6 +152,7 @@ export interface User {
   acessoLimitado?: boolean | null;
   acessoAte?: string | null;
   acessoSuspenso?: boolean | null;
+  emailSolicitado?: string | null;
   role: 'admin' | 'dev';
   tenants?:
     | {
@@ -209,6 +212,20 @@ export interface Tenant {
     docs?: (number | Categoria)[];
     hasNextPage?: boolean;
     totalDocs?: number;
+  };
+  /**
+   * Vitrine, produtos, categorias e controle de estoque. Desmarque para clientes que usam só o financeiro.
+   */
+  usaLoja?: boolean | null;
+  financeiro?: {
+    ativo?: boolean | null;
+    /**
+     * Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.
+     */
+    ate?: string | null;
+    plano?: ('essencial' | 'profissional' | 'personalizado') | null;
+    mensalidadeCentavos?: number | null;
+    ativadoEm?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -335,6 +352,27 @@ export interface MovimentacoesEstoque {
   createdAt: string;
 }
 /**
+ * Contas a pagar e a receber da loja.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lancamentos-financeiros".
+ */
+export interface LancamentosFinanceiro {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  tipo: 'receber' | 'pagar';
+  descricao: string;
+  valorCentavos: number;
+  vencimento: string;
+  /**
+   * Deixe vazio enquanto estiver em aberto.
+   */
+  pagoEm?: string | null;
+  observacao?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -389,6 +427,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'movimentacoes-estoque';
         value: number | MovimentacoesEstoque;
+      } | null)
+    | ({
+        relationTo: 'lancamentos-financeiros';
+        value: number | LancamentosFinanceiro;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -447,6 +489,7 @@ export interface UsersSelect<T extends boolean = true> {
   acessoLimitado?: T;
   acessoAte?: T;
   acessoSuspenso?: T;
+  emailSolicitado?: T;
   role?: T;
   tenants?:
     | T
@@ -490,6 +533,16 @@ export interface TenantsSelect<T extends boolean = true> {
   vitrineAtiva?: T;
   produtos?: T;
   categorias?: T;
+  usaLoja?: T;
+  financeiro?:
+    | T
+    | {
+        ativo?: T;
+        ate?: T;
+        plano?: T;
+        mensalidadeCentavos?: T;
+        ativadoEm?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -580,6 +633,21 @@ export interface MovimentacoesEstoqueSelect<T extends boolean = true> {
   ocorridoEm?: T;
   operador?: T;
   motivo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lancamentos-financeiros_select".
+ */
+export interface LancamentosFinanceirosSelect<T extends boolean = true> {
+  tenant?: T;
+  tipo?: T;
+  descricao?: T;
+  valorCentavos?: T;
+  vencimento?: T;
+  pagoEm?: T;
+  observacao?: T;
   updatedAt?: T;
   createdAt?: T;
 }

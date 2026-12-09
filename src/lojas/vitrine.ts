@@ -43,7 +43,7 @@ export async function buscarProdutoPublico(slug: string, produtoId: string) {
   const payload = await getPayload({ config })
   const { docs: [loja] } = await payload.find({
     collection: 'tenants', depth: 0, limit: 1, overrideAccess: true, select: camposLoja,
-    where: { slug: { equals: slug }, vitrineAtiva: { equals: true } },
+    where: { slug: { equals: slug }, vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
   })
   if (!loja) return null
   const { docs: [produto] } = await payload.find({
@@ -64,7 +64,7 @@ export async function listarLojasPublicadas() {
     pagination: false,
     select: camposLoja,
     sort: 'nome',
-    where: { vitrineAtiva: { equals: true } },
+    where: { vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
   })
 
   return docs.map(lojaPublica)
@@ -80,7 +80,7 @@ export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSol
     limit: 1,
     overrideAccess: true,
     select: camposLoja,
-    where: { slug: { equals: slug }, vitrineAtiva: { equals: true } },
+    where: { slug: { equals: slug }, vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
   })
 
   if (!loja) return null

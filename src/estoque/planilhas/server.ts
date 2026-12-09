@@ -14,8 +14,8 @@ export function idDaLoja(valor: unknown) {
 
 async function checarLoja(req: PayloadRequest, loja: number) {
   const unidade = await req.payload.findByID({ collection: 'tenants', id: loja, depth: 0, req,
-    overrideAccess: false, disableErrors: true, select: { nome: true } })
-  if (!unidade) throw new ErroPlanilha(404, 'A loja selecionada não está disponível para sua conta.')
+    overrideAccess: false, disableErrors: true, select: { nome: true, usaLoja: true } })
+  if (!unidade || unidade.usaLoja === false) throw new ErroPlanilha(404, 'A loja selecionada não está disponível para sua conta.')
 }
 
 async function produtosDaLoja(req: PayloadRequest, loja: number, skus?: string[]) {
