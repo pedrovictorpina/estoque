@@ -1,26 +1,18 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { centavosDoPrecoColado, formatarPreco } from '../../lojas/moeda'
+import { formatarPreco } from '../../lojas/moeda'
 import type { Lancamento } from './dados'
-import { preverCaixa, preverFaturas, type Parcela } from './planejamento'
+import { preverCaixa, preverFaturas } from './planejamento'
+import { lerValor, useMeuMes } from './MeuMes'
 import comuns from './aplicativo.module.css'
 import styles from './planejamento.module.css'
 
 const dataCurta = (dia: string) => dia.slice(8, 10) + '/' + dia.slice(5, 7)
 const mesLegivel = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
-const maximo = 999_999_999
-const lerValor = (texto: string) => {
-  const limpo = texto.trim()
-  const negativo = limpo.startsWith('-')
-  const numero = centavosDoPrecoColado(negativo ? limpo.slice(1).trim() : limpo)
-  return numero == null || numero > maximo ? null : numero * (negativo ? -1 : 1)
-}
-
 export default function Planejamento({ hoje, mes, lancamentos }: { hoje: string; mes: string; lancamentos: Lancamento[] }) {
-  const [saldo, setSaldo] = useState('')
+  const { saldo, setSaldo, parcelas, setParcelas } = useMeuMes()
   const [gasto, setGasto] = useState('')
-  const [parcelas, setParcelas] = useState<Parcela[]>([])
   const [editando, setEditando] = useState<number | null>(null)
   const [erro, setErro] = useState('')
   const saldoCentavos = lerValor(saldo)
@@ -50,12 +42,12 @@ export default function Planejamento({ hoje, mes, lancamentos }: { hoje: string;
 
   return (
     <section className={styles.grade} aria-label="Planejamento do Meu Mês">
-      <details className={comuns.cartao} open>
+      <details id="meu-mes-previsao" className={comuns.cartao} open>
         <summary>Se eu gastar isso hoje?</summary>
         {!atual ? <p>Volte ao mês atual para simular um gasto de hoje.</p> : <>
           <p>Informe o saldo disponível agora. Usamos as contas abertas desta loja para prever se vai faltar dinheiro antes da próxima entrada.</p>
           <div className={styles.campos}>
-            <label>Saldo disponível hoje (R$)<input inputMode="decimal" maxLength={17} value={saldo} onChange={(e) => setSaldo(e.target.value)} placeholder="Ex.: 500,00" /></label>
+            <label>Saldo disponível hoje (R$)<input id="meu-mes-saldo" inputMode="decimal" maxLength={17} value={saldo} onChange={(e) => setSaldo(e.target.value)} placeholder="Ex.: 500,00" /></label>
             <label>Gasto para simular (R$)<input inputMode="decimal" maxLength={16} value={gasto} onChange={(e) => setGasto(e.target.value)} placeholder="Opcional" /></label>
           </div>
           <div aria-live="polite">
@@ -78,7 +70,7 @@ export default function Planejamento({ hoje, mes, lancamentos }: { hoje: string;
         </>}
       </details>
 
-      <details className={comuns.cartao}>
+      <details id="meu-mes-faturas" className={comuns.cartao}>
         <summary>Próximas faturas</summary>
         <p>Some compras parceladas para ver quanto já está comprometido. A simulação é temporária e não desconta nada do saldo.</p>
         {parcelas.length > 0 && <ul className={styles.lista}>{parcelas.map((p) => (

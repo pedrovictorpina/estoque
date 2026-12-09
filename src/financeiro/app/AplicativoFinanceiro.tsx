@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
@@ -10,7 +11,7 @@ import { lojasComModulo } from '../../lojas/modulos'
 import Ajustes from './Ajustes'
 import Assistente from './Assistente'
 import { assistenteConfigurado } from './assistente-servidor'
-import { abasDoApp, MenuDoApp, Topo } from './Comuns'
+import { abasDoApp, enderecoDoApp, MenuDoApp, Topo } from './Comuns'
 import { mesValido } from './dados'
 import { Inicio } from './Inicio'
 import { periodosDaPlanilha, Planilha } from './Planilha'
@@ -59,7 +60,10 @@ export default async function AplicativoFinanceiro(props: AdminViewServerProps) 
             <Ajustes inicial={preferencias} conta={conta ? { email: conta.email, emailSolicitado: conta.emailSolicitado } : null} />
           </>
         )}
-        <MenuDoApp base={base} atual={aba} mes={mes !== hoje.slice(0, 7) ? mes : undefined} />
+        {preferencias.visual === 'ios' && aba !== 'inicio' && <div className={styles.utilitarios}>
+          <Link className={styles.ajustesAtalho} href={enderecoDoApp(base, { aba: aba === 'ajustes' ? undefined : 'ajustes', mes })}>{aba === 'ajustes' ? 'Voltar ao Meu Mês' : 'Ajustes'}</Link>
+        </div>}
+        <MenuDoApp simplificado={preferencias.visual === 'ios'} base={base} atual={aba} mes={mes !== hoje.slice(0, 7) ? mes : undefined} />
       </div>
     </ModeloDoPainel>
   )

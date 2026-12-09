@@ -23,15 +23,15 @@ export type BlocoDoInicio = (typeof blocosDoInicio)[number]['id']
 export type Acento = (typeof acentos)[number]['id']
 export type Preferencias = { visual: 'padrao' | 'ios'; acento: Acento; ocultos: BlocoDoInicio[] }
 
-export const preferenciasPadrao: Preferencias = { visual: 'padrao', acento: 'verde', ocultos: [] }
+export const preferenciasPadrao: Preferencias = { visual: 'ios', acento: 'roxo', ocultos: [] }
 
 export function lerPreferencias(texto: string | undefined): Preferencias {
   let bruto: unknown
   try { bruto = JSON.parse(decodeURIComponent(texto ?? '')) } catch { return preferenciasPadrao }
   const dados = (bruto && typeof bruto === 'object' ? bruto : {}) as Record<string, unknown>
   return {
-    visual: dados.visual === 'ios' ? 'ios' : 'padrao',
-    acento: acentos.find(({ id }) => id === dados.acento)?.id ?? 'verde',
+    visual: dados.visual === 'padrao' ? 'padrao' : preferenciasPadrao.visual,
+    acento: acentos.find(({ id }) => id === dados.acento)?.id ?? preferenciasPadrao.acento,
     ocultos: Array.isArray(dados.ocultos) ? blocosDoInicio.map(({ id }) => id).filter((id) => dados.ocultos instanceof Array && dados.ocultos.includes(id)) : [],
   }
 }

@@ -52,17 +52,18 @@ export function NavegacaoDoMes({ mes, atual, link, rotulo }: { mes: string; atua
 }
 
 const icones: Record<AbaDoApp, ReactNode> = {
-  inicio: <path d="M4 19V11M10 19V5M16 19v-6M22 19H2" />,
-  assistente: <path d="M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5" />,
+  inicio: <path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z" />,
+  assistente: <path d="M12 2c.9 6 4 9.1 10 10-6 .9-9.1 4-10 10C11.1 16 8 12.9 2 12c6-.9 9.1-4 10-10z" />,
   planilha: <path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14" />,
   ajustes: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></>,
 }
 
 /** Barra de abas fixa no rodapé, ao alcance do polegar. */
-export function MenuDoApp({ base, atual, mes }: { base: string; atual: AbaDoApp; mes?: string }) {
+export function MenuDoApp({ base, atual, mes, simplificado = false }: { base: string; atual: AbaDoApp; mes?: string; simplificado?: boolean }) {
+  const ordem = simplificado ? [abasDoApp[0], abasDoApp[2], abasDoApp[1]] : abasDoApp
   return (
-    <nav className={styles.menu} aria-label="Seções do financeiro">
-      {abasDoApp.map(({ id, nome }) => (
+    <nav className={styles.menu} data-simplificado={simplificado || undefined} aria-label="Seções do financeiro">
+      {ordem.map(({ id, nome }) => (
         <Link key={id} href={enderecoDoApp(base, { aba: id === 'inicio' ? undefined : id, mes })} aria-current={id === atual ? 'page' : undefined}>
           <svg viewBox="0 0 24 24" aria-hidden="true">{icones[id]}</svg>
           <span>{nome}</span>

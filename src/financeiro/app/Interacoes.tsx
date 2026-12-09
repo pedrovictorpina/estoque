@@ -33,16 +33,21 @@ export function Folha({ titulo, aberta, aoFechar, children }: { titulo: string; 
 }
 
 /** "Novo lançamento": botão no topo no computador e botão flutuante no celular. */
-export function NovoLancamento({ loja, vencimentoPadrao }: { loja: number; vencimentoPadrao: string }) {
+export function NovoLancamento({ loja, vencimentoPadrao, atalho }: {
+  loja: number; vencimentoPadrao: string; atalho?: Lancamento['tipo']
+}) {
   const [aberto, setAberto] = useState(false)
+  const rotulo = atalho === 'receber' ? 'Receita' : atalho === 'pagar' ? 'Despesa' : 'Novo lançamento'
   return (
     <>
-      <button className={styles.novo} type="button" onClick={() => setAberto(true)}>
-        <span aria-hidden="true">+</span><span className={styles.textoDoNovo}>Novo lançamento</span>
+      <button className={atalho ? styles.atalho : styles.novo} type="button" aria-label={atalho ? `Adicionar ${rotulo.toLowerCase()}` : undefined} onClick={() => setAberto(true)}>
+        {atalho ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12h8" />{atalho === 'receber' && <path d="M12 8v8" />}</svg>
+          : <span aria-hidden="true">+</span>}
+        <span className={atalho ? undefined : styles.textoDoNovo}>{rotulo}</span>
       </button>
-      <Folha titulo="Novo lançamento" aberta={aberto} aoFechar={() => setAberto(false)}>
+      <Folha titulo={atalho ? `Adicionar ${rotulo.toLowerCase()}` : rotulo} aberta={aberto} aoFechar={() => setAberto(false)}>
         <FormularioLancamento loja={loja} aoConcluir={() => setAberto(false)}
-          inicial={{ tipo: 'pagar', descricao: '', valorCentavos: null, vencimento: vencimentoPadrao, pagoEm: '', observacao: '' }} />
+          inicial={{ tipo: atalho ?? 'pagar', descricao: '', valorCentavos: null, vencimento: vencimentoPadrao, pagoEm: '', observacao: '' }} />
       </Folha>
     </>
   )

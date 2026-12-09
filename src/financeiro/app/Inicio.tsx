@@ -6,6 +6,7 @@ import { curtoDoMes, dataCurta, enderecoDoApp, meioDoMes, NavegacaoDoMes, nomeDo
 import { dadosDoFinanceiro, dadosDoPeriodo, gastosPorDescricao, situacaoDoLancamento, somarMeses, type Lancamento, type Situacao } from './dados'
 import { GraficoFluxo, GraficoGastos, GraficoSaldo } from './Graficos'
 import { AlternarPagamento, MenuDoLancamento, NovoLancamento } from './Interacoes'
+import { AtalhoDoMes, CartoesDoMes, EstadoMeuMes } from './MeuMes'
 import Planejamento from './Planejamento'
 import type { Preferencias } from './preferencias'
 import styles from './aplicativo.module.css'
@@ -63,14 +64,44 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
   let acumulado = 0
   const saldo = pontos.map((ponto) => ({ ...ponto, valor: (acumulado += ponto.entradas - ponto.saidas) }))
   const nomeDoMesAtual = nomeDoMes.format(meioDoMes(mes))
+  const novoVisual = preferencias.visual === 'ios'
+  const atual = mes === hoje.slice(0, 7)
+  const abertas = dados.lancamentos.filter((l) => l.tipo === 'pagar' && !l.pagoEm)
+  const proximas = abertas.filter((l) => situacaoDoLancamento(l, hoje) === 'aberto').slice(0, 3)
   const graficos = [mostrar('fluxo'), mostrar('saldo'), mostrar('gastos')].filter(Boolean).length
 
   return (
-    <>
-      <Topo titulo="Financeiro" empresa={empresa}>
-        <NovoLancamento key={mes} loja={loja} vencimentoPadrao={vencimentoPadrao} />
+    <EstadoMeuMes key={loja}>
+      <Topo titulo={novoVisual ? 'Meu Mês' : 'Financeiro'} empresa={empresa}>
+        {novoVisual
+          ? <Link className={styles.ajustesAtalho} href={enderecoDoApp(base, { aba: 'ajustes', mes })}>Ajustes</Link>
+          : <NovoLancamento key={mes} loja={loja} vencimentoPadrao={vencimentoPadrao} />}
       </Topo>
       <NavegacaoDoMes mes={mes} atual={hoje.slice(0, 7)} link={(novo) => link(novo)} />
+
+      {novoVisual && mostrar('resumo') && <CartoesDoMes mes={mes} atual={atual} planejamento={mostrar('planejamento')}
+        aPagar={abertas.reduce((total, l) => total + l.valorCentavos, 0)} quantidade={abertas.length} mostraContas={mostrar('contas')} resultado={resultado} />}
+
+      {novoVisual && <div className={styles.atalhos} role="group" aria-label="Atalhos de lançamento">
+        <NovoLancamento key={`receita-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="receber" />
+        <NovoLancamento key={`despesa-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="pagar" />
+        {mostrar('planejamento') && <AtalhoDoMes id={atual ? 'meu-mes-previsao' : 'meu-mes-faturas'} foco={atual ? 'meu-mes-saldo' : undefined} className={styles.atalho}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" /><path d="M8 8h8m-8 4h2m4 0h2m-8 4h2m4 0h2" /></svg>
+          <span>Simular</span>
+        </AtalhoDoMes>}
+      </div>}
+
+      {novoVisual && mostrar('contas') && <section className={styles.proximas} id="proximas-contas" tabIndex={-1} aria-labelledby="titulo-proximas">
+        <div className={styles.cabecalhoDaSecao}>
+          <h2 id="titulo-proximas">Próximas contas</h2>
+          <a href={`${link(mes, '')}#contas-do-mes`} className={styles.ajustesAtalho}>Ver todas</a>
+        </div>
+        {proximas.length ? <ul className={styles.contas} role="list">
+          {proximas.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
+        </ul> : <p className={styles.vazio}>Não há contas a vencer no mês selecionado.</p>}
+      </section>}
+
+      {novoVisual && mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
 
       {mostrar('resumo') && (
         <dl className={styles.resumo}>
@@ -84,7 +115,7 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
         </dl>
       )}
 
-      {mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
+      {!novoVisual && mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
 
       {dados.atrasados.length > 0 && (
         <section className={styles.secao} aria-labelledby="contas-atrasadas">
@@ -113,7 +144,7 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
               ))}
             </nav>
           </div>
-          {!visiveis.length ? <p className={styles.vazio}>Nenhuma conta neste mês. Use “Novo lançamento” para registrar uma.</p> : (
+          {!visiveis.length ? <p className={styles.vazio}>Nenhuma conta neste mês. Use {novoVisual ? 'Receita ou Despesa' : 'Novo lançamento'} para registrar uma.</p> : (
             <ul className={styles.contas} role="list">
               {visiveis.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
             </ul>
@@ -122,6 +153,6 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
       )}
 
       <p className={styles.personalizar}><Link href={enderecoDoApp(base, { aba: 'ajustes' })}>Escolher o que aparece no Início</Link></p>
-    </>
+    </EstadoMeuMes>
   )
 }
