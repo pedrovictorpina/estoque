@@ -39,12 +39,20 @@
   min-height: 44px;
   min-width: 0;
   max-width: 100%;
-  padding: 8px 12px;
-  border: 1px solid var(--theme-elevation-250);
+  padding: 8px 16px;
+  border: 1px solid transparent;
   border-radius: var(--ui-raio-controle);
   color: var(--theme-text);
-  background-color: var(--theme-input-bg);
+  background-color: var(--botao-secundario);
   font: inherit;
+  font-weight: 600;
+}
+
+.formulario input[type='file'] {
+  padding-inline: 8px;
+  border-color: var(--campo-borda);
+  background-color: var(--campo-fundo);
+  font-weight: 400;
 }
 
 .formulario select,
@@ -78,10 +86,11 @@
   opacity: .55;
 }
 
-.acoes button:not(:disabled) {
-  cursor: pointer;
-  background-color: var(--theme-elevation-900);
-  color: var(--theme-elevation-50);
+.acoes button:not(:disabled) { cursor: pointer; }
+
+.acoes button:is([type='submit'], [data-principal]):not(:disabled) {
+  background-color: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
 }
 
 .estoque {

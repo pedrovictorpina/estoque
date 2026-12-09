@@ -142,7 +142,7 @@ export default function PainelPlanilhas({ lojas, lojaInicial }: { lojas: Loja[];
                   </ul>
                   {alteracoes > 0 && previa.revisao && (
                     <div className={styles.acoes}>
-                      <button type="button" onClick={() => void enviar('aplicar')} disabled={executando}>Confirmar importação</button>
+                      <button type="button" data-principal onClick={() => void enviar('aplicar')} disabled={executando}>Confirmar importação</button>
                     </div>
                   )}
                 </>

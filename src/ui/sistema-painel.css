@@ -1,0 +1,74 @@
+/* Sistema visual do painel: cor de ação da marca, dois níveis de botão e superfícies suaves.
+   Os módulos próprios usam estes tokens; os componentes nativos do Payload são ajustados abaixo. */
+
+html[data-theme='light'] {
+  --painel-acao: #305746;
+  --painel-texto-na-acao: #fff;
+  --painel-acao-suave: color-mix(in srgb, #305746 12%, transparent);
+  --painel-link: #2b5a45;
+}
+
+html[data-theme='dark'] {
+  --painel-acao: #86cfa9;
+  --painel-texto-na-acao: #04140c;
+  --painel-acao-suave: color-mix(in srgb, #86cfa9 16%, transparent);
+  --painel-link: #9edcbb;
+  /* Bordas de cartão mais discretas; campos mantêm o contraste de --campo-borda. */
+  --theme-elevation-200: #303032;
+  --theme-elevation-250: #3a3a3c;
+}
+
+html[data-theme] {
+  --painel-separador: color-mix(in srgb, var(--theme-text) 12%, transparent);
+  --botao-secundario: color-mix(in srgb, var(--theme-text) 10%, transparent);
+  --botao-secundario-ativo: color-mix(in srgb, var(--theme-text) 16%, transparent);
+  --botao-altura: 44px;
+  --botao-espaco: 16px;
+}
+
+/* Estrutura: barra lateral e cabeçalho separados do conteúdo por linhas finas. */
+html[data-theme] .nav { border-inline-end: 1px solid var(--painel-separador); }
+html[data-theme] .app-header { border-block-end: 1px solid var(--painel-separador); }
+html[data-theme] .nav__link,
+html[data-theme] .nav-group__toggle {
+  min-height: 40px;
+  border-radius: 10px;
+  padding-inline: 10px;
+  margin-inline: -10px;
+}
+html[data-theme] .nav__link:has(.nav__link-indicator) {
+  background: var(--painel-acao-suave);
+  color: var(--theme-text);
+  font-weight: 650;
+}
+html[data-theme] .nav__link-indicator { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme] .nav__link:hover { background: var(--botao-secundario); text-decoration: none; }
+}
+
+/* Botões nativos do Payload nos mesmos dois níveis dos módulos próprios. */
+html[data-theme] .btn--style-primary {
+  --bg-color: var(--painel-acao);
+  --color: var(--painel-texto-na-acao);
+  --hover-bg: color-mix(in srgb, var(--painel-acao) 88%, var(--theme-text));
+  --hover-color: var(--painel-texto-na-acao);
+  background: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
+  box-shadow: none;
+}
+html[data-theme] .btn--style-secondary {
+  --bg-color: var(--botao-secundario);
+  --color: var(--theme-text);
+  --hover-bg: var(--botao-secundario-ativo);
+  --hover-color: var(--theme-text);
+  background: var(--botao-secundario);
+  color: var(--theme-text);
+  box-shadow: none;
+}
+html[data-theme] :is(.btn--style-primary, .btn--style-secondary):not(.btn--size-small) {
+  min-height: var(--botao-altura);
+  padding-inline: var(--botao-espaco);
+  border-radius: var(--ui-raio-controle);
+  font-weight: 600;
+}
+html[data-theme] .btn--style-primary.btn--disabled { opacity: .45; }

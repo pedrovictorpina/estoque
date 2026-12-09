@@ -65,7 +65,7 @@ export default async function PainelClientes({ payload, user, searchParams }: {
           <SeletorPersonalizado id="filtro-configuracao-clientes" rotulo="Configuração" name="cadastro" valorInicial={pendentes ? 'pendentes' : ''}
             opcoes={[{ valor: '', rotulo: 'Todos os clientes' }, { valor: 'pendentes', rotulo: 'Cadastros incompletos' }]} />
         </div>
-        <button className={styles.create} type="submit">Buscar</button>
+        <button className={styles.secundario} type="submit">Buscar</button>
       </form>
       {resultados.length === 0 ? <p>{clientes.length ? 'Nenhum cliente corresponde aos filtros.' : 'Nenhum cliente cadastrado.'}</p> : (
         <ul className={styles.grid} role="list">

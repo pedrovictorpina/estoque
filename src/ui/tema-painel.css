@@ -32,14 +32,10 @@ html[data-theme='light'] {
   --theme-text: var(--ios-claro-texto);
   --theme-border-color: var(--ios-claro-borda);
   --painel-elevada: var(--ios-claro-superficie);
-  --painel-acao: var(--ios-acao-clara);
-  --painel-texto-na-acao: white;
 }
 
 html[data-theme='dark'] {
   --painel-elevada: var(--ios-elevada);
-  --painel-acao: var(--ios-acao-escura);
-  --painel-texto-na-acao: var(--ios-fundo);
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {
@@ -47,6 +43,19 @@ html[data-theme='dark'] {
     --theme-border-color: var(--theme-text);
     --theme-elevation-400: var(--theme-text);
   }
+}
+/* Medidas únicas para campos de texto e seletores próprios do painel. */
+html[data-theme] {
+  --campo-altura: 44px;
+  --campo-espaco: 14px;
+  --campo-fonte: 1rem;
+  --campo-borda: var(--theme-elevation-400);
+  --campo-borda-ativa: var(--theme-text);
+  --campo-fundo: var(--theme-input-bg, var(--theme-elevation-0));
+}
+/* Em telas de toque, 16px evita o zoom automático do iOS ao focar o campo. */
+@media (pointer: coarse) {
+  html[data-theme] { --campo-fonte: max(16px, 1rem); }
 }
 html[data-theme] {
   --font-body: var(--ui-familia);
@@ -59,3 +68,19 @@ html[data-theme] {
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
+
+/* Campos nativos do Payload seguem as mesmas medidas dos campos próprios. */
+html[data-theme] .field-type :is(input:not([type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='range'], .rs__input), textarea),
+html[data-theme] .field-type .rs__control {
+  min-height: var(--campo-altura);
+  border-color: var(--campo-borda);
+  border-radius: var(--ui-raio-controle);
+  background-color: var(--campo-fundo);
+  font-size: var(--campo-fonte);
+}
+html[data-theme] .field-type input:not([type='checkbox'], [type='radio'], [type='color'], [type='file'], [type='range'], .rs__input) {
+  padding-inline: var(--campo-espaco);
+}
+html[data-theme] .field-type textarea { padding: 10px var(--campo-espaco); }
+html[data-theme] .field-type .rs__control { padding-block: 0; }
+html[data-theme] .field-type .rs__indicators { padding-inline-end: 6px; }

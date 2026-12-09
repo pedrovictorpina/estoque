@@ -258,7 +258,7 @@
   box-sizing: border-box;
   min-width: 0;
   min-height: 44px;
-  padding: .5rem .75rem;
+  padding: .5rem .875rem;
   border: 1px solid var(--borda);
   border-radius: var(--ui-raio-controle, .75rem);
   background: var(--superficie);

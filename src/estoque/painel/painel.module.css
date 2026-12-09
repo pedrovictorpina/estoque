@@ -65,14 +65,14 @@
 .painel :is(.filtros, .movimentar) :is(input, select) {
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  border: 1px solid var(--theme-elevation-250);
+  min-height: var(--campo-altura);
+  padding: 0 var(--campo-espaco);
+  border: 1px solid var(--campo-borda);
   border-radius: var(--ui-raio-controle);
-  background: var(--theme-input-bg);
+  background: var(--campo-fundo);
   color: var(--theme-text);
-  padding: 6px 9px;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--campo-fonte);
 }
 
 .painel :is(a, button, input, select):focus-visible {
@@ -89,11 +89,12 @@
   align-items: center;
   justify-content: center;
   justify-self: start;
-  border: 1px solid var(--theme-elevation-250);
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--theme-elevation-50);
+  background: var(--botao-secundario);
   color: var(--theme-text);
-  padding: 6px 12px;
+  padding: 6px 16px;
+  font-weight: 600;
   font: inherit;
   text-align: center;
   text-decoration: none;
@@ -102,8 +103,8 @@
 
 .primario,
 .acoes button[aria-pressed='true'] {
-  background: var(--theme-elevation-900);
-  color: var(--theme-elevation-0);
+  background: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
 }
 
 .painel button:disabled {

@@ -51,16 +51,17 @@
 
 .botao {
   align-items: center;
-  background: var(--theme-elevation-50);
-  border: 1px solid var(--theme-elevation-300);
-  border-radius: 8px;
+  background: var(--botao-secundario);
+  border: 1px solid transparent;
+  border-radius: var(--ui-raio-controle);
   color: var(--theme-text);
   cursor: pointer;
   display: inline-flex;
+  font-weight: 600;
   gap: 8px;
   max-width: 100%;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   text-align: start;
 }
 

@@ -23,17 +23,19 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--theme-elevation-250);
+  min-height: var(--campo-altura);
+  padding: 0 var(--campo-espaco);
+  border: 1px solid var(--campo-borda);
   border-radius: var(--ui-raio-controle);
-  background: var(--theme-input-bg, var(--theme-elevation-0));
+  background: var(--campo-fundo);
   color: var(--theme-text);
   font: inherit;
-  font-size: max(16px, 1rem);
+  font-size: var(--campo-fonte);
 }
 
 .campo textarea {
+  padding-block: 10px;
+  line-height: 1.45;
   resize: vertical;
 }
 
@@ -131,8 +133,8 @@
 .primario,
 .secundario {
   min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--theme-elevation-300);
+  padding: 8px 16px;
+  border: 1px solid transparent;
   border-radius: var(--ui-raio-controle);
   font: inherit;
   font-weight: 600;
@@ -140,13 +142,13 @@
 }
 
 .primario {
-  color: var(--theme-elevation-0);
-  background: var(--theme-elevation-900);
+  background: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
 }
 
 .secundario {
   color: var(--theme-text);
-  background: var(--theme-elevation-0);
+  background: var(--botao-secundario);
 }
 
 .primario:disabled,
