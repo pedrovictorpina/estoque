@@ -22,7 +22,7 @@ Não há lint configurado. Para rodar um teste só: `npx tsx --test --test-force
 
 Os testes (`node:test` via `tsx`) sobem o Payload de verdade contra o banco local e chamam `ensureDemoData` do seed. O seed (`src/scripts/seed-demo.ts`) recusa rodar fora de `ESTOQUE_DEMO_LOCAL=1` + banco `estoque_demo` em localhost:55487 — esse guarda é intencional.
 
-Contas de demonstração: `dev@estoque.test` (todas as lojas), `admin.norte@estoque.test` e `admin.sul@estoque.test`, com a senha de `ESTOQUE_DEMO_PASSWORD`.
+Contas de demonstração: `dev@dev.com` (todas as lojas), `admin.norte@estoque.test` e `admin.sul@estoque.test`, com a senha de `ESTOQUE_DEMO_PASSWORD`.
 
 ## Arquitetura
 

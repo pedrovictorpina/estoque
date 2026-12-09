@@ -24,7 +24,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3018
 - [Casa Sul](http://localhost:3018/loja/casa-sul)
 - [Painel Payload](http://localhost:3018/admin)
 
-Entre no painel com `dev@estoque.test` para gerenciar as duas lojas ou com `admin.norte@estoque.test` / `admin.sul@estoque.test` para gerenciar a loja correspondente. As contas de demonstração usam a senha definida no `.env` no primeiro seed. Rode `npm test` com o banco local disponível para verificar permissões e publicação e `npm run typecheck` para verificar os tipos.
+Entre no painel com `dev@dev.com` para gerenciar as duas lojas ou com `admin.norte@estoque.test` / `admin.sul@estoque.test` para gerenciar a loja correspondente. As contas de demonstração usam a senha definida no `.env` no primeiro seed. Rode `npm test` com o banco local disponível para verificar permissões e publicação e `npm run typecheck` para verificar os tipos.
 
 No painel Dev, abra **Usuários** e selecione **Gerar convite**. Copie o link e compartilhe com o cliente. Cada link vale por 72 horas e permite um cadastro. O cliente escolhe o nome da loja, e-mail e senha, e pode entrar no painel assim que concluir. A loja fica disponível no painel para configuração antes da publicação da vitrine.
 

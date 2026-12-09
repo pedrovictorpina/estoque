@@ -4,7 +4,7 @@ import nextEnv from '@next/env'
 import type { Payload } from 'payload'
 
 export const demoEmails = {
-  dev: 'dev@estoque.test',
+  dev: 'dev@dev.com',
   norte: 'admin.norte@estoque.test',
   sul: 'admin.sul@estoque.test',
 }
