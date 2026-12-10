@@ -11,6 +11,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
+  // Telas de aplicativo: sem pinça nem zoom automático ao tocar num campo, que desalinhavam o menu e a navegação.
+  maximumScale: 1,
+  userScalable: false,
 }
 
 export default function LayoutVitrine({ children }: { children: ReactNode }) {

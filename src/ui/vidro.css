@@ -1,6 +1,9 @@
 /* Liquid Glass do painel: superfícies translúcidas sobre um fundo ambiente em movimento lento.
    Os módulos usam os tokens --vidro-* e --mola/--suave; menos transparência deixa o vidro mais opaco; alto contraste o torna sólido; menos movimento para as animações. */
 
+/* Sem zoom de pinça nem de toque duplo (o iPhone ignora user-scalable=no da meta viewport). */
+html { touch-action: pan-x pan-y; }
+
 html[data-theme] {
   --mola: cubic-bezier(.34, 1.56, .64, 1);
   --suave: cubic-bezier(.22, .8, .24, 1);

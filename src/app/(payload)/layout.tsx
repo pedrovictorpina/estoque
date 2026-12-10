@@ -22,6 +22,9 @@ import { importMap } from './admin/importMap'
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
+  // Telas de aplicativo: sem pinça nem zoom automático ao tocar num campo, que desalinhavam o menu e a navegação.
+  maximumScale: 1,
+  userScalable: false,
 }
 
 const serverFunction: ServerFunctionClient = async (args) => {

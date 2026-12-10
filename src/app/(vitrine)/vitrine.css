@@ -1,3 +1,6 @@
+/* Sem zoom de pinça nem de toque duplo (o iPhone ignora user-scalable=no da meta viewport). */
+html { touch-action: pan-x pan-y; }
+
 .corpo-vitrine {
   margin: 0;
 }
