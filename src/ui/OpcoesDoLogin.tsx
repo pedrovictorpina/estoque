@@ -45,10 +45,7 @@ export default function OpcoesDoLogin() {
         setLembrar(evento.target.checked)
         pedirParaLembrar(evento.target.checked)
       }} />
-      <span>
-        Manter conectado
-        <small>Por 30 dias neste navegador. Não use em computadores compartilhados.</small>
-      </span>
+      <span>Manter conectado</span>
     </label>,
     destino,
   )

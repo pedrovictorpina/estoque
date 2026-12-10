@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 
+import AvisoDeAtualizacao from '@/ui/AvisoDeAtualizacao'
+import VersaoDoSistema from '@/ui/VersaoDoSistema'
 import '@/ui/interface.css'
 import '@/ui/ios-escuro.css'
 import './vitrine.css'
@@ -19,7 +21,11 @@ export const viewport: Viewport = {
 export default function LayoutVitrine({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body className="corpo-vitrine">{children}</body>
+      <body className="corpo-vitrine">
+        {children}
+        <VersaoDoSistema nome="Loja" />
+        <AvisoDeAtualizacao />
+      </body>
     </html>
   )
 }
