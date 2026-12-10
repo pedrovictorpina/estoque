@@ -45,7 +45,8 @@ export default buildConfig({
   collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros, Planos],
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || '' },
+    // Neon: conexão direta (sem -pooler), porque as migrações rodam ao iniciar e o servidor já mantém o próprio pool.
+    pool: { connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '' },
     // Em produção o schema vem das migrações (src/migrations), aplicadas ao iniciar; localmente segue o push do Payload.
     prodMigrations: migrations,
   }),
