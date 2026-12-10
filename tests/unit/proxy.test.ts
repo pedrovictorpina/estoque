@@ -28,6 +28,22 @@ test('a 11ª tentativa do mesmo IP em 1 minuto recebe 429 com Retry-After', asyn
   assert.equal(tentar(ip, 'POST', '/api/convites/resgatar').status, 429, 'o contador é por IP, não por rota')
 })
 
+test('o IP repassado pelo Nuxt só vale com o segredo comum', () => {
+  process.env.SEGREDO_DO_PROXY = 'segredo-de-teste-do-proxy'
+  try {
+    const pelo = (segredo: string) => proxy(new NextRequest('http://127.0.0.1:3018/api/users/login', {
+      method: 'POST', headers: { 'cf-connecting-ip': '192.0.2.50', 'x-ip-do-visitante': '192.0.2.77', 'x-segredo-do-proxy': segredo } }))
+    // Segredo certo: conta o IP do visitante, não o do servidor do Nuxt.
+    for (let i = 0; i < 10; i++) assert.ok(passou(pelo('segredo-de-teste-do-proxy')))
+    assert.equal(pelo('segredo-de-teste-do-proxy').status, 429)
+    // Segredo errado (ou forjado pelo cliente): vale o IP da Cloudflare, que tem a própria conta.
+    assert.ok(passou(pelo('chute')))
+    assert.ok(passou(pelo('segredo-de-teste-do-proxx')))
+  } finally {
+    delete process.env.SEGREDO_DO_PROXY
+  }
+})
+
 test('IPs diferentes não se somam', () => {
   for (let i = 0; i < 10; i++) {
     assert.ok(passou(tentar('198.51.100.1')))

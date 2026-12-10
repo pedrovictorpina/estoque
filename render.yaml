@@ -14,6 +14,10 @@ services:
     startCommand: npm start
     # Publica só depois de o CI do GitHub (.github/workflows/ci.yml) passar no commit.
     autoDeployTrigger: checksPass
+    # O app Nuxt (web/) é outro serviço: mudança só nele não refaz o Payload.
+    buildFilter:
+      ignoredPaths:
+        - web/**
     envVars:
       # Em execução, use a conexão -pooler do Neon (com ?sslmode=require) em DATABASE_URL e a direta (sem -pooler)
       # em DATABASE_URL_DIRETA, usada só pelo `payload migrate` do build. Não defina DATABASE_URL_UNPOOLED aqui:
@@ -35,4 +39,35 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false # opcional: sem ela, o assistente do financeiro aparece como "não ativado"
-      # NEXT_PUBLIC_SERVER_URL só é preciso com domínio próprio (https://seu-dominio); sem ele vale o endereço .onrender.com.
+      # Endereço público do site, que com o Nuxt na frente é o dele (https://estoque-web….onrender.com ou o domínio próprio).
+      # Vai para os links de convite e de primeiro acesso e para o CSRF; é lida no build: mudar exige publicar de novo.
+      # Sem ela, vale o endereço .onrender.com deste serviço.
+      - key: NEXT_PUBLIC_SERVER_URL
+        sync: false
+      # Mesmo valor do NUXT_SEGREDO_DO_PROXY do Nuxt: com ele, o limite de login confia no IP do visitante repassado.
+      - key: SEGREDO_DO_PROXY
+        fromService:
+          type: web
+          name: estoque-web
+          envVarKey: NUXT_SEGREDO_DO_PROXY
+
+  # Site público em Nuxt (web/): atende o domínio e repassa /api, /admin e as imagens da loja ao Payload acima.
+  - type: web
+    name: estoque-web
+    runtime: node
+    region: virginia
+    plan: free
+    # Sem rootDir: o build lê a versão do package.json da raiz. Só refaz quando muda o web/ ou a versão.
+    buildCommand: cd web && npm ci && npm run build
+    startCommand: node web/.output/server/index.mjs
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - web/**
+        - package.json
+    envVars:
+      # Endereço público do serviço do Payload (estoque).
+      - key: NUXT_PAYLOAD_URL
+        value: https://estoque-c6tv.onrender.com
+      - key: NUXT_SEGREDO_DO_PROXY
+        generateValue: true

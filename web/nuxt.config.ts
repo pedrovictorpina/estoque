@@ -12,6 +12,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // NUXT_PAYLOAD_URL: endereço do serviço do Payload, visto do servidor do Nuxt.
     payloadUrl: 'http://127.0.0.1:3018',
+    // NUXT_SEGREDO_DO_PROXY: o mesmo SEGREDO_DO_PROXY do Payload; com ele, o limite de login vê o IP do visitante.
+    segredoDoProxy: '',
     public: { versao: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version },
   },
   app: {

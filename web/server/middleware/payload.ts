@@ -5,5 +5,9 @@ const doPayload = /^\/(?:api|admin|_next|cadastro)(?:[/?]|$)|^\/loja\/[^/]+\/(?:
 export default defineEventHandler((event) => {
   const caminho = event.path
   if (!doPayload.test(caminho)) return
-  return proxyRequest(event, new URL(caminho, useRuntimeConfig(event).payloadUrl).href)
+  const { payloadUrl, segredoDoProxy } = useRuntimeConfig(event)
+  // O Payload limita o login por IP: sem isto, todos os visitantes chegariam com o IP do servidor do Nuxt.
+  const ip = getRequestHeader(event, 'cf-connecting-ip') ?? getRequestIP(event, { xForwardedFor: true })
+  const headers = segredoDoProxy && ip ? { 'x-ip-do-visitante': ip, 'x-segredo-do-proxy': segredoDoProxy } : undefined
+  return proxyRequest(event, new URL(caminho, payloadUrl).href, { headers })
 })

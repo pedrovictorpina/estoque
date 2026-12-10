@@ -55,7 +55,8 @@ export default buildConfig({
     },
   },
   collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros, Planos],
-  csrf: inviteOrigins(serverURL),
+  // Com o Nuxt na frente, NEXT_PUBLIC_SERVER_URL é o endereço dele; o do próprio serviço continua aceito.
+  csrf: [...new Set([...inviteOrigins(serverURL), ...inviteOrigins(process.env.RENDER_EXTERNAL_URL)])],
   db: postgresAdapter({
     // No Render, DATABASE_URL pode ser a conexão -pooler do Neon: as migrações rodam no build, pela direta (ver render.yaml).
     pool: { connectionString: conexaoDoBanco },
