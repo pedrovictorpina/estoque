@@ -1,0 +1,26 @@
+# Blueprint do Render: no painel do Render, New > Blueprint e escolha este repositório.
+# O banco fica no Neon (fora do Render); crie o projeto lá na mesma região (AWS us-east-1, N. Virginia).
+services:
+  - type: web
+    name: estoque
+    runtime: node
+    region: virginia
+    # O disco persistente (fotos e logos) exige um plano pago; Starter é o menor.
+    plan: starter
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    autoDeployTrigger: commit
+    disk:
+      name: midia
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        sync: false # string de conexão do Neon (com ?sslmode=require), pedida ao criar o Blueprint
+      - key: PAYLOAD_SECRET
+        generateValue: true
+      - key: PRODUCT_MEDIA_DIR
+        value: /var/data/fotos-produtos
+      - key: ANTHROPIC_API_KEY
+        sync: false # opcional: sem ela, o assistente do financeiro aparece como "não ativado"
+      # NEXT_PUBLIC_SERVER_URL só é preciso com domínio próprio (https://seu-dominio); sem ele vale o endereço .onrender.com.

@@ -17,6 +17,8 @@ npm test                                           # testes de integração; exi
 npm run generate:types                             # após alterar collections → atualiza src/payload-types.ts
 npm run generate:importmap                         # após adicionar/renomear componentes referenciados por caminho no config
 npm run estoque:inicializar                        # bancos com produtos antigos: saldo inicial + SKUs ausentes (idempotente)
+npx payload migrate:create <nome>                   # após alterar collections: migração para produção (commit junto)
+npm run dev:criar -- voce@empresa.com              # cria o Dev num banco novo (produção), com DATABASE_URL e PAYLOAD_SECRET de lá
 ```
 
 Não há lint configurado. Para rodar um teste só: `npx tsx --test --test-force-exit --test-name-pattern "<trecho do nome>" tests/lojas.int.test.ts`.
@@ -47,6 +49,7 @@ Contas de demonstração: `dev@dev.com` (todas as lojas), `admin.norte@estoque.t
 - **Liquid Glass** (`src/ui/vidro.css` + `LuzDoVidro.tsx`): tokens `--vidro-*`, molas `--mola`/`--suave`, fundo ambiente em `.template-default::before`, classe global `.vidro` e brilho que segue o ponteiro em `[data-luz]`. Keyframes ficam dentro de cada CSS Module. Com "reduzir transparência" (no Windows, Efeitos de transparência desligado) o vidro fica mais opaco; alto contraste e cores forçadas recebem superfícies sólidas; com "reduzir movimento" nada anima.
 - **Carregamento em skeleton** (`src/ui/Esqueleto.tsx`): `admin/loading.tsx` escolhe o formato pela rota (início, módulo, lista, app do financeiro) e desenha o menu do Dev quando o `html` tem `data-menu-dev` (marcado pelo `MenuDoPainel`); a vitrine usa o formato `pagina`. O overlay de carregamento e o shimmer do Payload viram skeleton por CSS em `vidro.css`, e a barra de progresso do topo some. Novos carregamentos usam o `Esqueleto`, não spinner nem texto.
 - **Início do Dev** (`src/clientes/InicioDoDev.tsx`, dados em `inicio-dados.ts`): resumo do negócio, "Precisam de atenção" dos dois módulos, atividade recente ; a busca rápida ⌘K/Ctrl+K (`BuscaRapida.tsx`) fica no menu. `dadosDoInicio` lê sem filtro de acesso: só depois de `isDev`.
+- **Produção** (`render.yaml`, Render + Neon, ver README): localmente o Payload usa push; em produção (`NODE_ENV=production`) o schema vem só de `src/migrations` (`prodMigrations`, aplicadas ao iniciar). Toda mudança de collection precisa de `payload migrate:create`. Fotos no disco do Render (`PRODUCT_MEDIA_DIR=/var/data/fotos-produtos`). Sem `NEXT_PUBLIC_SERVER_URL`, vale `RENDER_EXTERNAL_URL`. O `/admin/create-first-user` é bloqueado (hook `beforeValidate` de users): o primeiro Dev sai de `npm run dev:criar`.
 - `src/payload-types.ts` é gerado — não edite à mão.
 
 Roadmap (pedidos, reserva, checkout) em `docs/superpowers/plans/2026-11-21-loja-estoque.md`.

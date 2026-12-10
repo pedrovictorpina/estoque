@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { centavosDoPrecoColado, formatarPreco } from '../../lojas/moeda'
-import { preverFaturas, type Parcela } from './planejamento'
+import { preverFaturas, type Parcela } from './previsoes'
 import styles from './aplicativo.module.css'
 
 export function lerValor(texto: string) {

@@ -62,5 +62,5 @@ Ficam pendentes o ambiente Render/Neon, contas reais, MFA e auditoria do Dev, hi
 ### 4. Homologar no Render e no Neon
 
 - [ ] Prepare o plano de migração e apresente as alterações de esquema para aprovação antes de executar. Valide em banco de homologação, com dados fictícios.
-- [ ] Configure um Web Service Node no Render. Use `npm ci` e `npm run build` no build e `npm start` na inicialização. Defina `DATABASE_URL`, `PAYLOAD_SECRET` e `NEXT_PUBLIC_SERVER_URL` no serviço. [Render](https://render.com/docs/deploy-nextjs-app) · [Neon](https://neon.com/docs/connect/connect-from-any-app)
+- [x] Configure um Web Service Node no Render (pronto no `render.yaml`, migração inicial em `src/migrations` e `npm run dev:criar`; falta criar as contas no Render e no Neon). Use `npm ci` e `npm run build` no build e `npm start` na inicialização. Defina `DATABASE_URL`, `PAYLOAD_SECRET` e `NEXT_PUBLIC_SERVER_URL` no serviço. [Render](https://render.com/docs/deploy-nextjs-app) · [Neon](https://neon.com/docs/connect/connect-from-any-app)
 - [ ] Antes de aceitar clientes reais, defina autenticação reforçada e auditoria para o Dev, a proteção complementar no banco e o armazenamento de imagens. Reexecute o teste com duas lojas e credenciais de homologação.

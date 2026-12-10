@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { formatarPreco } from '../../lojas/moeda'
 import type { Lancamento } from './dados'
-import { preverCaixa, preverFaturas } from './planejamento'
+import { preverCaixa, preverFaturas } from './previsoes'
 import { lerValor, useMeuMes } from './MeuMes'
 import comuns from './aplicativo.module.css'
 import styles from './planejamento.module.css'

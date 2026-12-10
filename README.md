@@ -34,6 +34,25 @@ O Dev pode definir e renovar o prazo de uma conta na ficha em **Usuários**. A d
 
 Em **Lojas → Dados da loja** é possível enviar um logotipo quadrado, ajustar as cores e escolher o tema. Abra **Ver prévia da vitrine** para experimentar as cores em claro e escuro antes de salvar. O menu do cliente no painel Dev também abre a prévia. Em **Produtos**, cadastre nome, descrição, preço em reais, saldo e até oito fotos. O ambiente local guarda logo e fotos em `.local/fotos-produtos`. Em uma hospedagem, a pasta configurada em `PRODUCT_MEDIA_DIR` precisa sobreviver a reinícios.
 
+## Publicar no Render com o banco no Neon
+
+O `render.yaml` descreve o serviço. As fotos e os logos ficam num disco persistente do Render, montado em `/var/data`; por isso o plano mínimo é o Starter.
+
+1. No [Neon](https://console.neon.tech), crie um projeto na região AWS US East (N. Virginia), a mesma do serviço no Render. Copie a string de conexão do Postgres; ela termina em `?sslmode=require`.
+2. No [Render](https://dashboard.render.com), escolha **New → Blueprint** e selecione este repositório. Cole a string do Neon em `DATABASE_URL`. A `ANTHROPIC_API_KEY` é opcional e liga o assistente do financeiro. O `PAYLOAD_SECRET` é gerado pelo Render.
+3. Aguarde a primeira publicação. Ao iniciar, o servidor aplica as migrações de `src/migrations` e cria as tabelas no Neon.
+4. Crie a sua conta Dev pelo seu computador, apontando para o Neon. O cadastro de primeiro usuário pela web é bloqueado de propósito. No PowerShell, com o `PAYLOAD_SECRET` copiado do Render (Environment do serviço):
+
+   ```powershell
+   $env:DATABASE_URL = '<string do Neon>'; $env:PAYLOAD_SECRET = '<PAYLOAD_SECRET do Render>'; npm run dev:criar -- voce@empresa.com
+   ```
+
+   O terminal mostra uma senha inicial. Entre em `https://<seu-servico>.onrender.com/admin` e crie a sua senha.
+
+Sem domínio próprio, os links de convite e de primeiro acesso usam o endereço `.onrender.com` do serviço. Com domínio próprio, defina `NEXT_PUBLIC_SERVER_URL=https://seu-dominio` no Render e publique de novo.
+
+Depois de alterar collections, gere a migração com `npx payload migrate:create <nome>` e faça commit dela junto: em produção o banco só muda por migração.
+
 ## Estoque, planilhas e relatórios
 
 Em **Estoque**, selecione uma loja ou consulte o consolidado das lojas vinculadas. Entradas, saídas e ajustes registram o responsável e o motivo. O indicador de estoque baixo considera de uma a cinco unidades.

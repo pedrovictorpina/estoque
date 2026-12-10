@@ -11,10 +11,12 @@ import { inviteOrigins } from './convites/server'
 import { MovimentacoesEstoque } from './estoque/collection'
 import { LancamentosFinanceiros } from './financeiro/collection'
 import { Categorias, FotosProdutos, isDev, Products, Tenants, Users } from './lojas/collections'
+import { migrations } from './migrations'
 import { textosDoPainel } from './painel-idioma'
 import { Planos } from './planos/collection'
 
-const serverURL = process.env.NEXT_PUBLIC_SERVER_URL
+// No Render, sem domínio próprio, vale o endereço .onrender.com do serviço.
+const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || process.env.RENDER_EXTERNAL_URL
 
 export default buildConfig({
   admin: {
@@ -44,6 +46,8 @@ export default buildConfig({
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
+    // Em produção o schema vem das migrações (src/migrations), aplicadas ao iniciar; localmente segue o push do Payload.
+    prodMigrations: migrations,
   }),
   i18n: {
     fallbackLanguage: 'pt',

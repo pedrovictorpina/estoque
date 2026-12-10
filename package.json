@@ -13,6 +13,7 @@
     "generate:importmap": "payload generate:importmap",
     "generate:types": "payload generate:types",
     "typecheck": "tsc --noEmit",
+    "dev:criar": "tsx src/scripts/criar-dev.ts",
     "seed:demo": "tsx src/scripts/seed-demo.ts",
     "seed:financeiro": "tsx src/scripts/seed-financeiro.ts",
     "estoque:inicializar": "tsx src/scripts/inicializar-estoque.ts",
