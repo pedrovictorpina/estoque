@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename } from 'node:path'
 import type { Payload, PayloadRequest } from 'payload'
 import sharp from 'sharp'
 
-import { pastaDasFotos, tiposDeFoto } from '../../lojas/fotos-storage'
+import { lerFoto, tiposDeFoto } from '../../lojas/fotos-storage'
 import { obterRelatorio } from './dados'
 import { formatarDia } from './periodo'
 
@@ -28,7 +27,8 @@ async function marca(payload: Payload, user: PayloadRequest['user'], lojaId?: nu
   if (dono !== loja.id || !foto?.filename || basename(foto.filename) !== foto.filename || !foto.mimeType || !tiposDeFoto.includes(foto.mimeType)) return { cor }
 
   try {
-    const dados = await readFile(join(pastaDasFotos(), foto.filename))
+    const dados = await lerFoto(foto.filename)
+    if (!dados) return { cor }
     const logo = await sharp(dados).resize(64, 64, { fit: 'contain', background: '#ffffff' }).png().toBuffer()
     return { cor, logo: logo.toString('base64') }
   } catch {

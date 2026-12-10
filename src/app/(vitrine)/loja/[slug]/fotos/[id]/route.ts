@@ -1,9 +1,8 @@
 import config from '@payload-config'
-import { readFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename } from 'node:path'
 import { getPayload } from 'payload'
 
-import { pastaDasFotos, tiposDeFoto } from '@/lojas/fotos-storage'
+import { lerFoto, tiposDeFoto } from '@/lojas/fotos-storage'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params
@@ -32,13 +31,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     return naoEncontrada()
   }
 
-  try {
-    const imagem = await readFile(join(pastaDasFotos(), foto.filename))
-    return new Response(new Uint8Array(imagem), {
-      headers: { 'Content-Type': foto.mimeType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
-    })
-  } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return naoEncontrada()
-    throw error
-  }
+  const imagem = await lerFoto(foto.filename)
+  if (!imagem) return naoEncontrada()
+  return new Response(new Uint8Array(imagem), {
+    headers: { 'Content-Type': foto.mimeType, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
+  })
 }

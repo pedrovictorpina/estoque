@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { pt } from '@payloadcms/translations/languages/pt'
 import { resolve } from 'node:path'
 import { buildConfig } from 'payload'
@@ -11,6 +12,7 @@ import { inviteOrigins } from './convites/server'
 import { MovimentacoesEstoque } from './estoque/collection'
 import { LancamentosFinanceiros } from './financeiro/collection'
 import { Categorias, FotosProdutos, isDev, Products, Tenants, Users } from './lojas/collections'
+import { bucketDasFotos } from './lojas/fotos-storage'
 import { migrations } from './migrations'
 import { textosDoPainel } from './painel-idioma'
 import { Planos } from './planos/collection'
@@ -63,6 +65,14 @@ export default buildConfig({
     outputFile: resolve('src/payload-types.ts'),
   },
   plugins: [
+    // Com o bucket do Neon (variáveis AWS_* do `neon env pull`), as fotos saem do disco; sem ele, ficam em PRODUCT_MEDIA_DIR.
+    s3Storage({
+      enabled: Boolean(bucketDasFotos),
+      alwaysInsertFields: true, // a coluna _objectKey existe com ou sem bucket: o schema e as migrações não mudam por ambiente
+      collections: { 'fotos-produtos': true },
+      bucket: bucketDasFotos ?? '',
+      config: { forcePathStyle: true },
+    }),
     multiTenantPlugin({
       collections: {
         'lancamentos-financeiros': {},

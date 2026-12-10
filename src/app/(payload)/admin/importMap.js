@@ -36,6 +36,7 @@ import { default as default_717c4af1eff811d22fc6b22235e729dd } from '../../../fi
 import { default as default_c4223622c3865093b4c9e084f60b3da7 } from '../../../clientes/NovoCliente'
 import { default as default_eca7435d32e6bf4db0809d2096ddd953 } from '../../../acessos/primeiro-acesso/PrimeiroAcesso'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
@@ -76,5 +77,6 @@ export const importMap = {
   "/financeiro/app/AplicativoFinanceiro#default": default_717c4af1eff811d22fc6b22235e729dd,
   "/clientes/NovoCliente#default": default_c4223622c3865093b4c9e084f60b3da7,
   "/acessos/primeiro-acesso/PrimeiroAcesso#default": default_eca7435d32e6bf4db0809d2096ddd953,
-  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
+  "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

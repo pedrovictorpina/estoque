@@ -3,6 +3,8 @@ import { defineConfig } from "@neon/config/v1";
 export default defineConfig({
   // Declare your Neon services here
   auth: false,
+  // Fotos e logos das lojas (privado: o app serve cada arquivo conferindo a loja).
+  buckets: { "fotos-produtos": {} },
   // Branch policy: per-branch tuning
   branch: (branch) => {
     if (branch.isDefault) {

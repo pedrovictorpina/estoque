@@ -32,14 +32,14 @@ O endereço do convite vem de `NEXT_PUBLIC_SERVER_URL`. Para compartilhar com cl
 
 O Dev pode definir e renovar o prazo de uma conta na ficha em **Usuários**. A data vale até o fim do dia no horário de Brasília. O histórico registra o operador, as datas e o motivo informado. A vitrine segue o estado de publicação da loja.
 
-Em **Lojas → Dados da loja** é possível enviar um logotipo quadrado, ajustar as cores e escolher o tema. Abra **Ver prévia da vitrine** para experimentar as cores em claro e escuro antes de salvar. O menu do cliente no painel Dev também abre a prévia. Em **Produtos**, cadastre nome, descrição, preço em reais, saldo e até oito fotos. O ambiente local guarda logo e fotos em `.local/fotos-produtos`. Em uma hospedagem, a pasta configurada em `PRODUCT_MEDIA_DIR` precisa sobreviver a reinícios.
+Em **Lojas → Dados da loja** é possível enviar um logotipo quadrado, ajustar as cores e escolher o tema. Abra **Ver prévia da vitrine** para experimentar as cores em claro e escuro antes de salvar. O menu do cliente no painel Dev também abre a prévia. Em **Produtos**, cadastre nome, descrição, preço em reais, saldo e até oito fotos. O ambiente local guarda logo e fotos em `.local/fotos-produtos` (ou na pasta de `PRODUCT_MEDIA_DIR`). Com as variáveis `AWS_*` do bucket do Neon, elas vão para o bucket `fotos-produtos`.
 
 ## Publicar no Render com o banco no Neon
 
-O `render.yaml` descreve o serviço. As fotos e os logos ficam num disco persistente do Render, montado em `/var/data`; por isso o plano mínimo é o Starter.
+O `render.yaml` descreve o serviço no plano gratuito. As fotos e os logos ficam no bucket `fotos-produtos` do Neon, declarado no `neon.ts`, porque o plano gratuito do Render não tem disco. No gratuito, o serviço dorme após 15 minutos sem acesso, e a primeira visita depois disso demora cerca de um minuto.
 
-1. No [Neon](https://console.neon.tech), crie um projeto na região AWS US East (N. Virginia), a mesma do serviço no Render. Copie a string de conexão do Postgres; ela termina em `?sslmode=require`.
-2. No [Render](https://dashboard.render.com), escolha **New → Blueprint** e selecione este repositório. Cole a string do Neon em `DATABASE_URL`. A `ANTHROPIC_API_KEY` é opcional e liga o assistente do financeiro. O `PAYLOAD_SECRET` é gerado pelo Render.
+1. No [Neon](https://console.neon.tech), crie um projeto na região AWS US East (N. Virginia), a mesma do serviço no Render. Ligue o repositório (`neon link`), crie o bucket (`neon deploy --no-env-pull`) e baixe as variáveis para um arquivo à parte: `neon env pull --file .env.neon`.
+2. No [Render](https://dashboard.render.com), escolha **New → Blueprint** e selecione este repositório. Em `DATABASE_URL`, cole o valor de `DATABASE_URL_UNPOOLED` do `.env.neon` (conexão direta, sem `-pooler`). Cole também os quatro `AWS_*` do mesmo arquivo. A `ANTHROPIC_API_KEY` é opcional e liga o assistente do financeiro. O `PAYLOAD_SECRET` é gerado pelo Render.
 3. Aguarde a primeira publicação. Ao iniciar, o servidor aplica as migrações de `src/migrations` e cria as tabelas no Neon.
 4. Crie a sua conta Dev pelo seu computador, apontando para o Neon. O cadastro de primeiro usuário pela web é bloqueado de propósito. No PowerShell, com o `PAYLOAD_SECRET` copiado do Render (Environment do serviço):
 

@@ -1,9 +1,8 @@
 import config from '@payload-config'
-import { readFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename } from 'node:path'
 import { getPayload } from 'payload'
 
-import { pastaDasFotos, tiposDeFoto } from './fotos-storage'
+import { lerFoto, tiposDeFoto } from './fotos-storage'
 
 /** Serve o logotipo (sempre quadrado) ou a imagem de fundo de uma loja com vitrine ativa. */
 export async function responderImagemDaLoja(slug: string, campo: 'logo' | 'imagemDeFundo') {
@@ -27,13 +26,9 @@ export async function responderImagemDaLoja(slug: string, campo: 'logo' | 'image
     return naoEncontrado()
   }
 
-  try {
-    const imagem = await readFile(join(pastaDasFotos(), foto.filename))
-    return new Response(new Uint8Array(imagem), {
-      headers: { 'Cache-Control': 'no-store', 'Content-Type': foto.mimeType, 'X-Content-Type-Options': 'nosniff' },
-    })
-  } catch (error) {
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT') return naoEncontrado()
-    throw error
-  }
+  const imagem = await lerFoto(foto.filename)
+  if (!imagem) return naoEncontrado()
+  return new Response(new Uint8Array(imagem), {
+    headers: { 'Cache-Control': 'no-store', 'Content-Type': foto.mimeType, 'X-Content-Type-Options': 'nosniff' },
+  })
 }

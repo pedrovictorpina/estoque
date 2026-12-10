@@ -5,22 +5,25 @@ services:
     name: estoque
     runtime: node
     region: virginia
-    # O disco persistente (fotos e logos) exige um plano pago; Starter é o menor.
-    plan: starter
+    # Gratuito: dorme após 15 min sem acesso. As fotos ficam no bucket do Neon, não em disco.
+    plan: free
     buildCommand: npm ci && npm run build
     startCommand: npm start
     autoDeployTrigger: commit
-    disk:
-      name: midia
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: DATABASE_URL
         sync: false # string de conexão do Neon (com ?sslmode=require), pedida ao criar o Blueprint
       - key: PAYLOAD_SECRET
         generateValue: true
-      - key: PRODUCT_MEDIA_DIR
-        value: /var/data/fotos-produtos
+      # Bucket de fotos do Neon: copie os quatro valores do .env.neon (neon env pull).
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false # opcional: sem ela, o assistente do financeiro aparece como "não ativado"
       # NEXT_PUBLIC_SERVER_URL só é preciso com domínio próprio (https://seu-dominio); sem ele vale o endereço .onrender.com.
