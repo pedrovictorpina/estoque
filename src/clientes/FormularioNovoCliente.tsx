@@ -11,8 +11,8 @@ import { MensagemDeAcesso } from './CompartilharPrimeiroAcesso'
 import { mensagemDePrimeiroAcesso } from './senha-inicial'
 
 type Modulo = 'estoque' | 'financeiro'
-type Props = { origem: Modulo; planosEstoque: PlanoResumo[]; planosFinanceiro: PlanoResumo[] }
-type Cadastro = { loja: number; nome: string; modulos: Modulo[]; mensagem?: string }
+type Props = { origem: Modulo; planosEstoque: PlanoResumo[]; planosFinanceiro: PlanoResumo[]; conta?: { id: number; email: string } }
+type Cadastro = { loja: number; nome: string; modulos: Modulo[]; mensagem?: string; liberada?: string }
 
 const modulos: { valor: Modulo; titulo: string; descricao: string }[] = [
   { valor: 'estoque', titulo: 'Loja e estoque', descricao: 'Vitrine, produtos, categorias e controle de estoque.' },
@@ -20,13 +20,13 @@ const modulos: { valor: Modulo; titulo: string; descricao: string }[] = [
 ]
 
 /** Cadastro de cliente novo em um passo: empresa, módulos com plano e valor e o login com senha inicial. */
-export default function FormularioNovoCliente({ origem, planosEstoque, planosFinanceiro }: Props) {
+export default function FormularioNovoCliente({ origem, planosEstoque, planosFinanceiro, conta }: Props) {
   const base = useId()
   const [nome, setNome] = useState('')
   const [usa, setUsa] = useState<Record<Modulo, boolean>>({ estoque: origem === 'estoque', financeiro: origem === 'financeiro' })
   const [endereco, setEndereco] = useState('')
   const [ate, setAte] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(conta?.email ?? '')
   const [cobranca, setCobranca] = useState<Record<Modulo, EstadoDaCobranca>>({
     estoque: estadoInicial({ plano: planosEstoque[0]?.id }),
     financeiro: estadoInicial({ plano: planosFinanceiro[0]?.id }),
@@ -52,7 +52,7 @@ export default function FormularioNovoCliente({ origem, planosEstoque, planosFin
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           nome,
-          email,
+          ...(conta ? { conta: conta.id } : { email }),
           estoque: usa.estoque ? { slug: endereco, cobranca: cobrancaDoEstado(cobranca.estoque) } : null,
           financeiro: usa.financeiro ? { ate, cobranca: cobrancaDoEstado(cobranca.financeiro) } : null,
         }),
@@ -63,7 +63,7 @@ export default function FormularioNovoCliente({ origem, planosEstoque, planosFin
       const modulo = usa[origem] ? origem : escolhidos[0]
       const caminho = modulo === 'financeiro' ? `/admin/financeiro/lojas/${dados.loja}` : '/admin'
       setCadastro({
-        loja: dados.loja, nome: dados.nome, modulos: escolhidos,
+        loja: dados.loja, nome: dados.nome, modulos: escolhidos, liberada: dados.liberada,
         mensagem: dados.senha && mensagemDePrimeiroAcesso({ loja: dados.nome, modulo, link: `${window.location.origin}${caminho}`, email: dados.email, senha: dados.senha }),
       })
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -78,7 +78,9 @@ export default function FormularioNovoCliente({ origem, planosEstoque, planosFin
     return (
       <section className={styles.conta} aria-labelledby={`${base}-pronto`}>
         <h2 id={`${base}-pronto`} className={styles.subtitulo}>{cadastro.nome} foi cadastrado</h2>
-        {cadastro.mensagem
+        {cadastro.liberada
+          ? <p className={styles.ajuda}>Acesso liberado: {cadastro.liberada} já pode entrar com a senha que criou no convite.</p>
+          : cadastro.mensagem
           ? <MensagemDeAcesso titulo={`Primeiro acesso: ${cadastro.nome}`} mensagem={cadastro.mensagem} />
           : <p className={styles.ajuda}>Sem e-mail, o cliente ainda não tem login. Crie nas opções do cliente, em Primeiro acesso.</p>}
         <div className={styles.acoes}>
@@ -147,9 +149,11 @@ export default function FormularioNovoCliente({ origem, planosEstoque, planosFin
       <section className={styles.conta} aria-labelledby={`${base}-login`}>
         <h2 id={`${base}-login`} className={styles.subtitulo}>Login do cliente</h2>
         <div className={proprios.campo}>
-          <label htmlFor={`${base}-email`}>E-mail <small>(opcional)</small></label>
-          <input id={`${base}-email`} className={styles.endereco} type="email" autoComplete="off" placeholder="cliente@empresa.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <small className={styles.ajuda}>Com e-mail, geramos a senha inicial e a mensagem de primeiro acesso para você enviar. O cliente cria a senha dele ao entrar.</small>
+          <label htmlFor={`${base}-email`}>E-mail {!conta && <small>(opcional)</small>}</label>
+          <input id={`${base}-email`} className={styles.endereco} type="email" autoComplete="off" placeholder="cliente@empresa.com" value={email} readOnly={Boolean(conta)} onChange={(e) => setEmail(e.target.value)} />
+          <small className={styles.ajuda}>{conta
+            ? 'Conta criada pelo convite. Ao cadastrar, ela passa a acessar esta empresa com a senha que o cliente já escolheu.'
+            : 'Com e-mail, geramos a senha inicial e a mensagem de primeiro acesso para você enviar. O cliente cria a senha dele ao entrar.'}</small>
         </div>
       </section>
 

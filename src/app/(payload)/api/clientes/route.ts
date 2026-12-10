@@ -5,6 +5,7 @@ import { createLocalReq, getPayload, ValidationError, type Payload, type Payload
 import { dataCivilValida } from '@/acessos/datas'
 import { AcessoError } from '@/acessos/server'
 import { gerarSenha } from '@/clientes/senha-inicial'
+import { contasAguardando } from '@/clientes/contas'
 import { isDev } from '@/lojas/collections'
 import { tiposDeValor, type TipoDeValor } from '@/planos/cobranca'
 
@@ -66,7 +67,11 @@ export async function POST(request: Request) {
     if (!estoque && !financeiro) throw new AcessoError(400, 'Escolha pelo menos um módulo: loja e estoque ou financeiro.')
     const ate = typeof financeiro?.ate === 'string' ? financeiro.ate.trim() : ''
     if (ate && !dataCivilValida(ate)) throw new AcessoError(400, 'Informe uma data válida para o prazo do financeiro.')
-    const email = typeof corpo.email === 'string' ? corpo.email.trim().toLowerCase() : ''
+    // Conta criada pelo convite (sem empresa): ganha acesso a esta empresa e mantém a senha que o cliente escolheu.
+    const contaId = inteiro(corpo.conta)
+    const conta = contaId ? (await contasAguardando(req)).find(({ id }) => id === contaId) : undefined
+    if (contaId && !conta) throw new AcessoError(400, 'Esta conta já foi liberada ou não existe mais.')
+    const email = conta ? '' : typeof corpo.email === 'string' ? corpo.email.trim().toLowerCase() : ''
     if (email && !emailValido(email)) throw new AcessoError(400, 'Informe um e-mail válido ou deixe o campo vazio.')
     if (email) {
       const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true, req, where: { email: { equals: email } } })
@@ -97,8 +102,11 @@ export async function POST(request: Request) {
         data: { email, password: senha, role: 'admin', trocarSenha: true, tenants: [{ tenant: loja.id }] },
       })
     }
+    if (conta) {
+      await payload.update({ collection: 'users', id: conta.id, depth: 0, overrideAccess: false, req, data: { tenants: [{ tenant: loja.id }] } })
+    }
     await payload.db.commitTransaction(transacao)
-    return resposta({ loja: loja.id, nome: loja.nome, ...(email ? { email, senha } : {}) }, 201)
+    return resposta({ loja: loja.id, nome: loja.nome, ...(email ? { email, senha } : {}), ...(conta ? { liberada: conta.email } : {}) }, 201)
   } catch (error) {
     if (transacao != null) await payload.db.rollbackTransaction(transacao)
     if (error instanceof AcessoError) return resposta({ message: error.message }, error.status)

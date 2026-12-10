@@ -3,6 +3,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { isDev } from '../lojas/collections'
 import { planosDoModulo, planosPorId } from '../planos/servidor'
+import { contasAguardando } from './contas'
 import FormularioNovoCliente from './FormularioNovoCliente'
 import { Voltar } from './GradeDeClientes'
 import { ModeloDoPainel, parametroDaBusca } from './ModeloDoPainel'
@@ -15,6 +16,11 @@ export default async function NovoCliente(props: AdminViewServerProps) {
   if (!isDev(req.user)) notFound()
   const planos = await planosPorId(req.payload, req)
   const modulo = parametroDaBusca(props, 'modulo') === 'estoque' ? 'estoque' : 'financeiro'
+  // ?conta=<id>: liberar uma conta criada pelo convite, que ainda não tem empresa.
+  const contaId = Number(parametroDaBusca(props, 'conta'))
+  const conta = Number.isSafeInteger(contaId) && contaId > 0
+    ? (await contasAguardando(req)).find(({ id }) => id === contaId)
+    : undefined
 
   return (
     <ModeloDoPainel props={props}>
@@ -22,10 +28,10 @@ export default async function NovoCliente(props: AdminViewServerProps) {
       <header className={styles.cabecalho}>
         <div>
           <h1>Novo cliente</h1>
-          <p>Cadastre a empresa, escolha o que ela usa e já envie o primeiro acesso.</p>
+          <p>{conta ? `Libere o acesso de ${conta.email}: cadastre a empresa e escolha o que ela usa.` : 'Cadastre a empresa, escolha o que ela usa e já envie o primeiro acesso.'}</p>
         </div>
       </header>
-      <FormularioNovoCliente origem={modulo} planosEstoque={planosDoModulo(planos, 'estoque')} planosFinanceiro={planosDoModulo(planos, 'financeiro')} />
+      <FormularioNovoCliente conta={conta && { id: conta.id, email: conta.email }} origem={modulo} planosEstoque={planosDoModulo(planos, 'estoque')} planosFinanceiro={planosDoModulo(planos, 'financeiro')} />
     </ModeloDoPainel>
   )
 }

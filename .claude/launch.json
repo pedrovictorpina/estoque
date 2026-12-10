@@ -4,7 +4,25 @@
     {
       "name": "estoque",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--", "--hostname", "127.0.0.1", "--port", "3018"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--hostname",
+        "127.0.0.1",
+        "--port",
+        "3018"
+      ],
+      "port": 3018,
+      "url": "http://localhost:3018"
+    },
+    {
+      "name": "estoque-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:prod"
+      ],
       "port": 3018,
       "url": "http://localhost:3018"
     }

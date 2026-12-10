@@ -8,7 +8,7 @@ import { usaLoja } from '../lojas/modulos'
 import { etapasDaLoja, lojasComProdutoPublicado } from '../lojas/preparacao'
 import { valorMensal, type Cobranca } from '../planos/cobranca'
 import { planosPorId } from '../planos/servidor'
-import { lojasComContas } from './contas'
+import { contasAguardando, lojasComContas } from './contas'
 
 export type Gravidade = 'alta' | 'media' | 'baixa'
 export type Pendencia = { chave: string; nome: string; motivo: string; href: string; gravidade: Gravidade; modulo: 'Estoque' | 'Financeiro' | 'Conta' }
@@ -30,7 +30,7 @@ const idDaLoja = (tenant: unknown) => (typeof tenant === 'object' && tenant ? (t
 /** Tudo o que o Início do Dev mostra, em uma ida ao banco por coleção. Lê sem filtro de acesso: só chame depois de isDev(user). */
 export async function dadosDoInicio(payload: Payload, user: PayloadRequest['user'], agora = new Date()) {
   const req = await createLocalReq({ user: user ?? undefined }, payload)
-  const [clientes, planos] = await Promise.all([lojasComContas(req), planosPorId(payload, req)])
+  const [clientes, planos, aguardando] = await Promise.all([lojasComContas(req), planosPorId(payload, req), contasAguardando(req)])
   const ids = clientes.map(({ loja }) => loja.id)
   const recentes = { depth: 0, limit: 8, sort: '-createdAt', overrideAccess: true, req, pagination: false } as const
 
@@ -70,7 +70,10 @@ export async function dadosDoInicio(payload: Payload, user: PayloadRequest['user
     esgotados,
   }
 
-  const pendencias: Pendencia[] = comFinanceiro.flatMap(({ loja, conta, situacao }) => {
+  const contasNovas: Pendencia[] = aguardando.map(({ id, email }) => ({
+    chave: `conta-${id}`, nome: email, motivo: 'Conta do convite aguardando liberação', href: `/admin/clientes/novo?conta=${id}`, gravidade: 'media', modulo: 'Conta',
+  }))
+  const pendencias: Pendencia[] = [...contasNovas, ...comFinanceiro.flatMap(({ loja, conta, situacao }) => {
     const nome = loja.nome
     const href = opcoesDoCliente(loja)
     const acesso = conta ? situacaoDoAcesso(estadoDoAcesso(conta), agora) : undefined
@@ -85,7 +88,7 @@ export async function dadosDoInicio(payload: Payload, user: PayloadRequest['user
       faltando.length > 0 && { motivo: `Vitrine sem ${faltando.join(', ')}`, href: `/admin/estoque/clientes/${loja.id}`, gravidade: 'baixa', modulo: 'Estoque' },
     ].filter((item): item is Omit<Pendencia, 'chave' | 'nome'> => Boolean(item))
     return itens.map((item) => ({ ...item, nome, chave: `${loja.id}-${item.motivo}` }))
-  }).sort((a, b) => ordemDaGravidade[a.gravidade] - ordemDaGravidade[b.gravidade] || a.nome.localeCompare(b.nome, 'pt-BR'))
+  })].sort((a, b) => ordemDaGravidade[a.gravidade] - ordemDaGravidade[b.gravidade] || a.nome.localeCompare(b.nome, 'pt-BR'))
 
   const nomeDaLoja = new Map(clientes.map(({ loja }) => [loja.id, loja]))
   const lojaDaConta = new Map(clientes.flatMap(({ loja, conta }) => conta ? [[conta.id, loja] as const] : []))
@@ -117,7 +120,7 @@ export async function dadosDoInicio(payload: Payload, user: PayloadRequest['user
     }),
     ...convites.docs.map((c) => ({
       chave: `c${c.id}`, tipo: 'convite' as const, quando: c.redeemedAt ?? c.createdAt,
-      titulo: c.redeemedAt ? 'Convite usado: cliente novo cadastrado' : c.revokedAt ? 'Convite cancelado' : 'Convite gerado',
+      titulo: c.redeemedAt ? 'Convite usado: conta aguardando liberação' : c.revokedAt ? 'Convite cancelado' : 'Convite gerado',
       detalhe: 'Link de cadastro de uso único',
     })),
   ].sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, 8)

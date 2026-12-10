@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:prod": "node src/scripts/dev-prod.mjs",
     "build": "next build",
     "start": "next start",
     "generate:importmap": "payload generate:importmap",

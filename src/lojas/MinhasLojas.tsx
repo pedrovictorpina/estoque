@@ -7,6 +7,19 @@ import styles from './painel-clientes.module.css'
 
 export default async function MinhasLojas({ payload, user }: { payload: Payload; user: PayloadRequest['user'] }) {
   if (user?.collection !== 'users' || user.role !== 'admin') return null
+  // Conta criada pelo convite: sem empresa vinculada, não lê nada até o Dev liberar em Novo cliente.
+  if (!user.tenants?.length) {
+    return (
+      <section className={styles.section} aria-labelledby="minhas-lojas-titulo">
+        <header className={styles.header}>
+          <div>
+            <h1 id="minhas-lojas-titulo">Sua conta está pronta</h1>
+            <p className={styles.descricao}>Quem convidou você ainda vai liberar as ferramentas da sua empresa. Assim que isso acontecer, elas aparecem aqui.</p>
+          </div>
+        </header>
+      </section>
+    )
+  }
 
   const { docs: lojas } = await payload.find({
     collection: 'tenants', depth: 0, pagination: false, overrideAccess: false, user, sort: 'nome',

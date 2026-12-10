@@ -17,6 +17,9 @@ import { migrations } from './migrations'
 import { textosDoPainel } from './painel-idioma'
 import { Planos } from './planos/collection'
 
+const conexaoDoBanco = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || ''
+const bancoLocal = /@(localhost|127\.0\.0\.1)[:/]/.test(conexaoDoBanco)
+
 // No Render, sem domínio próprio, vale o endereço .onrender.com do serviço.
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || process.env.RENDER_EXTERNAL_URL
 
@@ -48,8 +51,10 @@ export default buildConfig({
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
     // Neon: conexão direta (sem -pooler), porque as migrações rodam ao iniciar e o servidor já mantém o próprio pool.
-    pool: { connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '' },
-    // Em produção o schema vem das migrações (src/migrations), aplicadas ao iniciar; localmente segue o push do Payload.
+    pool: { connectionString: conexaoDoBanco },
+    // O push do Payload altera o schema sem migração: só no banco local, nunca no Neon (ex.: npm run dev:prod).
+    push: bancoLocal,
+    // Em produção o schema vem das migrações (src/migrations), aplicadas ao iniciar.
     prodMigrations: migrations,
   }),
   i18n: {

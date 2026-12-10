@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const input = await readRegistration(request)
     const payload = await getPayload({ config })
     await redeemInvite(payload, input)
-    return inviteResponse({ message: 'Sua conta e sua loja foram criadas.' }, 201)
+    return inviteResponse({ message: 'Sua conta foi criada. O acesso será liberado por quem convidou você.' }, 201)
   } catch (error) {
     return inviteFailure(error)
   }

@@ -371,20 +371,17 @@ test('a vitrine pagina produtos publicados sem misturar lojas', async (t) => {
   assert.equal((await buscarVitrine(loja.slug, 2, 10, { categoria: String(categoria.id) }))?.produtos.length, 2)
 })
 
-test('convite do Dev cria uma conta com a própria loja uma única vez', async (t) => {
+test('convite do Dev cria uma conta sem loja nem permissão uma única vez', async (t) => {
   const { InviteError, issueInvite, redeemInvite } = await import('../src/convites/server')
   const dev = await login(demoEmails.dev)
   const norte = await login(demoEmails.norte)
   const id = randomUUID()
   const email = `convite-${id}@estoque.test`
-  const storeName = `Loja ${id}`
   const tokens: string[] = []
 
   t.after(async () => {
     const { docs: clientes } = await payload.find({ collection: 'users', where: { email: { equals: email } } })
     for (const cliente of clientes) await payload.delete({ collection: 'users', id: cliente.id })
-    const { docs: lojas } = await payload.find({ collection: 'tenants', where: { nome: { equals: storeName } } })
-    for (const loja of lojas) await payload.delete({ collection: 'tenants', id: loja.id })
     const tokenHashes = tokens.map((token) => createHash('sha256').update(token).digest('hex'))
     if (tokenHashes.length) await payload.delete({ collection: 'convites', where: { tokenHash: { in: tokenHashes } } })
   })
@@ -398,7 +395,7 @@ test('convite do Dev cria uma conta com a própria loja uma única vez', async (
   assert.ok(token)
   tokens.push(token)
 
-  const cadastro = { token, email, password, passwordConfirmation: password, storeName }
+  const cadastro = { token, email, password, passwordConfirmation: password }
   await assert.rejects(redeemInvite(payload, { ...cadastro, passwordConfirmation: 'senha diferente' }), InviteError)
   await assert.rejects(redeemInvite(payload, { ...cadastro, email: demoEmails.norte }), { status: 409 })
   const resgates = await Promise.allSettled([redeemInvite(payload, cadastro), redeemInvite(payload, cadastro)])
@@ -409,8 +406,9 @@ test('convite do Dev cria uma conta com a própria loja uma única vez', async (
 
   const admin = await login(email)
   assert.equal(admin.role, 'admin')
-  const { docs: lojas } = await payload.find({ collection: 'tenants', overrideAccess: false, user: admin })
-  assert.deepEqual(lojas.map(({ nome, vitrineAtiva }) => ({ nome, vitrineAtiva })), [{ nome: storeName, vitrineAtiva: false }])
+  assert.deepEqual(admin.tenants ?? [], [])
+  await assert.rejects(payload.count({ collection: 'tenants', overrideAccess: false, user: admin }), { name: 'Forbidden' })
+  await assert.rejects(payload.count({ collection: 'products', overrideAccess: false, user: admin }), { name: 'Forbidden' })
 })
 
 test('prazo inclui o último dia em Brasília e renovação mantém o dia possível', () => {
@@ -475,7 +473,7 @@ test('só o Dev pode acompanhar e revogar um convite pendente', async (t) => {
   const revogado = convites.find((convite) => convite.id === id)
   assert.ok(revogado)
   assert.ok(!('token' in revogado) && !('tokenHash' in revogado))
-  await assert.rejects(redeemInvite(payload, { token, email: 'revogado@estoque.test', password, passwordConfirmation: password, storeName: 'Loja' }), { status: 410 })
+  await assert.rejects(redeemInvite(payload, { token, email: 'revogado@estoque.test', password, passwordConfirmation: password }), { status: 410 })
 })
 
 test('a máscara em reais preserva o valor inteiro em centavos', () => {
@@ -800,6 +798,37 @@ test('novo cliente: o Dev cadastra empresa, módulos e login de uma vez; erro no
   // Plano de outro módulo é recusado pelos campos da loja e a transação desfaz a empresa.
   assert.equal((await enviar({ nome: repetido, estoque: { cobranca: { planoContratado: plano('financeiro') } } })).status, 400)
   assert.equal((await payload.count({ collection: 'tenants', where: { nome: { equals: repetido } } })).totalDocs, 0)
+})
+
+test('conta do convite: o Dev a vê em Precisam de atenção e libera em Novo cliente, sem trocar a senha', async (t) => {
+  const { POST } = await import('../src/app/(payload)/api/clientes/route')
+  const { dadosDoInicio } = await import('../src/clientes/inicio-dados')
+  const dev = await login(demoEmails.dev)
+  const { token } = await payload.login({ collection: 'users', data: { email: demoEmails.dev, password } })
+  const email = `aguardando-${randomUUID().slice(0, 8)}@estoque.test`
+  const nome = `Liberado ${randomUUID().slice(0, 6)}`
+  const conta = await payload.create({ collection: 'users', overrideAccess: true, data: { email, password, role: 'admin', tenants: [] } })
+  t.after(async () => {
+    await payload.delete({ collection: 'users', id: conta.id })
+    await payload.delete({ collection: 'tenants', where: { nome: { equals: nome } } })
+  })
+
+  const { pendencias } = await dadosDoInicio(payload, dev)
+  assert.ok(pendencias.some(({ nome: quem, href }) => quem === email && href === `/admin/clientes/novo?conta=${conta.id}`))
+
+  const enviar = (corpo: object) => POST(new Request('http://127.0.0.1/api/clientes', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `JWT ${token}` }, body: JSON.stringify(corpo),
+  }))
+  const resposta = await enviar({ nome, conta: conta.id, financeiro: { cobranca: { tipoDeValor: 'cortesia' } } })
+  const dados = await resposta.json()
+  assert.equal(resposta.status, 201, dados.message)
+  assert.equal(dados.liberada, email)
+  assert.equal(dados.senha, undefined)
+  const liberada = await login(email)
+  assert.deepEqual(liberada.tenants?.map(({ tenant }) => typeof tenant === 'object' ? tenant.id : tenant), [dados.loja])
+  assert.equal(liberada.trocarSenha, false)
+  // Já liberada, a mesma conta não serve para outra empresa.
+  assert.equal((await enviar({ nome: `${nome} 2`, conta: conta.id, financeiro: {} })).status, 400)
 })
 
 test('primeiro acesso: só o Dev marca a senha inicial e o cliente só sai dela criando a própria', async (t) => {

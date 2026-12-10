@@ -26,7 +26,7 @@ npm run dev -- --hostname 127.0.0.1 --port 3018
 
 Entre no painel com `dev@dev.com` para gerenciar as duas lojas ou com `admin.norte@estoque.test` / `admin.sul@estoque.test` para gerenciar a loja correspondente. As contas de demonstração usam a senha definida no `.env` no primeiro seed. Rode `npm test` com o banco local disponível para verificar permissões e publicação e `npm run typecheck` para verificar os tipos.
 
-No painel Dev, abra **Usuários** e selecione **Gerar convite**. Copie o link e compartilhe com o cliente. Cada link vale por 72 horas e permite um cadastro. O cliente escolhe o nome da loja, e-mail e senha, e pode entrar no painel assim que concluir. A loja fica disponível no painel para configuração antes da publicação da vitrine.
+No painel Dev, abra **Usuários** e selecione **Gerar convite**. Copie o link e compartilhe com o cliente. Cada link vale por 72 horas e permite um cadastro. O cliente cria só o login (e-mail e senha), sem acesso a nada. A conta aparece no Início do Dev, em **Precisam de atenção**; abra-a para cair em **Novo cliente** já com o e-mail, cadastre a empresa e escolha os módulos (loja e estoque, financeiro ou os dois). O cliente entra com a senha que escolheu.
 
 O endereço do convite vem de `NEXT_PUBLIC_SERVER_URL`. Para compartilhar com clientes externos, use a URL HTTPS da aplicação publicada.
 
@@ -48,6 +48,8 @@ O `render.yaml` descreve o serviço no plano gratuito. As fotos e os logos ficam
    ```
 
    O terminal mostra uma senha inicial. Entre em `https://<seu-servico>.onrender.com/admin` e crie a sua senha.
+
+Para abrir o projeto local contra o banco e as fotos de produção, rode `npm run dev:prod` (usa o `.env.neon`, porta 3018). Tudo o que você alterar ali vale para os clientes. Nesse modo o Payload não altera o schema do banco; mudanças de collection chegam a produção só pelas migrações. Os testes e o seed continuam no banco local.
 
 Sem domínio próprio, os links de convite e de primeiro acesso usam o endereço `.onrender.com` do serviço. Com domínio próprio, defina `NEXT_PUBLIC_SERVER_URL=https://seu-dominio` no Render e publique de novo.
 

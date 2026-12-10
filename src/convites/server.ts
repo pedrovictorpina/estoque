@@ -107,7 +107,7 @@ export async function revokeInvite(payload: Payload, user: PayloadRequest['user'
 
 function parseRegistration(input: unknown) {
   if (!input || typeof input !== 'object') throw new InviteError(400, 'Preencha os dados do cadastro.')
-  const { token, email, password, passwordConfirmation, storeName } = input as Record<string, unknown>
+  const { token, email, password, passwordConfirmation } = input as Record<string, unknown>
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
     throw new InviteError(400, 'Este link de convite é inválido.')
   }
@@ -119,21 +119,12 @@ function parseRegistration(input: unknown) {
     throw new InviteError(400, 'Use uma senha com 8 a 128 caracteres.')
   }
   if (password !== passwordConfirmation) throw new InviteError(400, 'As senhas precisam ser iguais.')
-  const name = typeof storeName === 'string' ? storeName.trim() : ''
-  if (!name || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name)) {
-    throw new InviteError(400, 'Informe o nome da loja com até 100 caracteres.')
-  }
-  return { token, address, password, name }
+  return { token, address, password }
 }
 
-function storefrontSlug(name: string) {
-  const prefix = name.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 67).replace(/-$/g, '')
-  return `${prefix || 'loja'}-${randomBytes(6).toString('hex')}`
-}
-
+/** Cria só a conta, sem loja nem módulo: o Dev libera o acesso depois, em Novo cliente (ver contasAguardando). */
 export async function redeemInvite(payload: Payload, input: unknown): Promise<void> {
-  const { token, address, password, name } = parseRegistration(input)
+  const { token, address, password } = parseRegistration(input)
   if (payload.db.name !== 'postgres') throw new Error('O cadastro por convite exige PostgreSQL.')
   const transactionID = await payload.db.beginTransaction()
   if (transactionID == null) throw new Error('O cadastro por convite exige transações.')
@@ -160,13 +151,9 @@ export async function redeemInvite(payload: Payload, input: unknown): Promise<vo
     })
     if (existing.length) throw new InviteError(409, 'Já existe uma conta com este e-mail.')
 
-    const tenant = await payload.create({
-      collection: 'tenants', depth: 0, overrideAccess: true, req,
-      data: { nome: name, slug: storefrontSlug(name), cor: '#155e53', tema: 'automatico', vitrineAtiva: false },
-    })
     await payload.create({
       collection: 'users', depth: 0, overrideAccess: true, req,
-      data: { email: address, password, role: 'admin', tenants: [{ tenant: tenant.id }] },
+      data: { email: address, password, role: 'admin', tenants: [] },
     })
     await payload.db.commitTransaction(transactionID)
   } catch (error) {
@@ -174,9 +161,6 @@ export async function redeemInvite(payload: Payload, input: unknown): Promise<vo
     if (error instanceof ValidationError) {
       if (error.data?.errors.some(({ path }) => path === 'email')) {
         throw new InviteError(409, 'Não foi possível cadastrar este e-mail. Confira o endereço informado.')
-      }
-      if (error.data?.errors.some(({ path }) => path === 'slug')) {
-        throw new InviteError(409, 'Não foi possível reservar o endereço da loja. Tente novamente.')
       }
       throw new InviteError(400, 'Confira os dados informados e tente novamente.')
     }

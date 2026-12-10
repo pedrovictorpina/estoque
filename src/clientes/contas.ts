@@ -22,4 +22,13 @@ export async function lojasComContas(req: PayloadRequest) {
   }))
 }
 
+/** Contas criadas pelo convite que ainda não têm empresa: entram sem ver nada até o Dev liberar em Novo cliente. */
+export async function contasAguardando(req: PayloadRequest) {
+  const { docs } = await req.payload.find({
+    collection: 'users', depth: 0, pagination: false, sort: 'createdAt', overrideAccess: true, req,
+    select: { email: true, tenants: true, createdAt: true }, where: { role: { equals: 'admin' } },
+  })
+  return docs.filter(({ tenants }) => !tenants?.length).map(({ id, email, createdAt }) => ({ id, email, createdAt }))
+}
+
 export const normalizarBusca = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
