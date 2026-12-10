@@ -1,5 +1,9 @@
 /* App financeiro do cliente. Dois estilos (Padrão: cartões sólidos e menu fixo;
    iOS 27: vidro translúcido e menu flutuante) e seis cores de destaque. */
+
+/* O app tem a própria navegação (abas, "Início" e Sair em Ajustes): o cabeçalho do Payload some aqui. */
+:global(html[data-theme] .template-default):has(.app) :global(.app-header) { display: none; }
+
 .app {
   --app-cartao: var(--theme-elevation-50);
   --app-cartao-forte: var(--painel-elevada, var(--theme-elevation-0));
