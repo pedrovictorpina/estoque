@@ -6,6 +6,10 @@ html[data-theme='light'] {
   --painel-texto-na-acao: #fff;
   --painel-acao-suave: color-mix(in srgb, #305746 12%, transparent);
   --painel-link: #2b5a45;
+  /* Status com 4,5:1 sobre o fundo e as superfícies (as cores do Payload ficam abaixo disso). */
+  --painel-erro: #c42b1c;
+  --painel-alerta: #9a5b00;
+  --painel-ok: #18794e;
 }
 
 html[data-theme='dark'] {
@@ -13,6 +17,9 @@ html[data-theme='dark'] {
   --painel-texto-na-acao: #04140c;
   --painel-acao-suave: color-mix(in srgb, #86cfa9 16%, transparent);
   --painel-link: #9edcbb;
+  --painel-erro: #ff6961;
+  --painel-alerta: #ffb340;
+  --painel-ok: #4cd98a;
   /* Bordas de cartão mais discretas; campos mantêm o contraste de --campo-borda. */
   --theme-elevation-200: #303032;
   --theme-elevation-250: #3a3a3c;
@@ -66,3 +73,6 @@ html[data-theme] .step-nav__home { width: auto; height: auto; }
 @media (hover: hover) and (pointer: fine) {
   html[data-theme] .step-nav__home:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
+
+/* Painel do cliente sem widgets (ver admin.dashboard no payload.config): sem o aviso de painel vazio. */
+html[data-theme] .modular-dashboard__empty { display: none; }

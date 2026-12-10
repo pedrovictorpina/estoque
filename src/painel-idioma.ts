@@ -15,6 +15,7 @@ export const textosDoPainel = {
     logoutUser: 'Sair',
   },
   dashboard: {
+    noItems: '',
     discardMessage: 'A disposição do painel tem alterações ainda não salvas. Deseja descartá-las?',
     failedToResetLayout: 'Não foi possível restaurar a disposição do painel.',
     failedToSaveLayout: 'Não foi possível salvar a disposição do painel.',
@@ -27,6 +28,9 @@ export const textosDoPainel = {
   },
   general: {
     adminTheme: 'Tema do painel',
+    createNew: 'Adicionar',
+    payloadSettings: 'Preferências do painel',
+    selectValue: 'Selecione',
     backToDashboard: 'Voltar ao painel',
     clear: 'Limpar',
     dashboard: 'Painel',

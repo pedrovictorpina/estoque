@@ -97,8 +97,8 @@
   background: var(--botao-secundario);
   color: var(--theme-text);
   padding: 6px 16px;
-  font-weight: 600;
   font: inherit;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -201,7 +201,7 @@
 .ajuste { background: #5668b4; }
 
 .erro {
-  color: var(--theme-error-700);
+  color: var(--painel-erro);
 }
 .saldoProduto {
   display: grid;
@@ -219,7 +219,7 @@
   border: 1px solid var(--theme-elevation-250);
   border-radius: 999px;
 }
-.saldoProduto small[data-alerta='true'] { border-color: var(--theme-warning-500, var(--theme-elevation-400)); }
+.saldoProduto small[data-alerta='true'] { border-color: var(--painel-alerta, var(--theme-elevation-400)); }
 
 @media (max-width: 600px) {
   .painel { gap: 24px; }

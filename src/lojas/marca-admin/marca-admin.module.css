@@ -89,7 +89,7 @@
 }
 
 .erro {
-  color: var(--theme-error-600);
+  color: var(--painel-erro);
 }
 
 .corPersonalizada {

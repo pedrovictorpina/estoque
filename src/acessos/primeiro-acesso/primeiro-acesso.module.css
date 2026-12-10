@@ -30,8 +30,8 @@
 /* Rótulo que envolve o campo (TrocarSenhaNaConta): empilha e ocupa a largura. */
 .formulario label:has(input) { display: grid; gap: 6px; }
 .formulario label input { width: 100%; box-sizing: border-box; }
-.formulario input[aria-invalid='true'] { border-color: var(--theme-error-500); }
-.aviso, .erro { color: var(--theme-error-500, var(--theme-text)); font-size: .875rem; }
+.formulario input[aria-invalid='true'] { border-color: var(--painel-erro); }
+.aviso, .erro { color: var(--painel-erro, var(--theme-text)); font-size: .875rem; }
 .primario {
   min-height: 48px;
   margin-top: 10px;

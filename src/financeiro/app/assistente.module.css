@@ -51,7 +51,7 @@
   background: var(--app-cartao, var(--theme-elevation-50));
   backdrop-filter: var(--app-desfoque, none);
 }
-.mensagem[data-erro] { border-color: var(--theme-error-500, var(--theme-elevation-400)); }
+.mensagem[data-erro] { border-color: var(--painel-erro, var(--theme-elevation-400)); }
 /* Resposta a caminho: balão em skeleton com três linhas que brilham. */
 .pensando { display: grid; width: min(280px, 75%); gap: 8px; }
 .pensando span[aria-hidden] { height: 12px; border-radius: 999px; background: linear-gradient(100deg, var(--osso) 30%, var(--osso-brilho) 50%, var(--osso) 70%) 0 0 / 200vw 100% fixed; animation: brilho 1.6s linear infinite; }
@@ -66,7 +66,7 @@
 .propostas li { display: grid; gap: 2px; padding: 10px 12px; font-size: .875rem; }
 .propostas li + li { border-top: 1px solid var(--theme-elevation-200); }
 .propostas li span { color: var(--theme-elevation-700); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.propostas li[data-acao='excluir'] strong { color: var(--theme-error-500, var(--theme-text)); }
+.propostas li[data-acao='excluir'] strong { color: var(--painel-erro, var(--theme-text)); }
 .propostas[data-estado='aplicada'] ul, .propostas[data-estado='descartada'] ul { opacity: .6; }
 .botoesDaProposta { display: flex; flex-wrap: wrap; gap: 8px; }
 .situacao { color: var(--theme-elevation-700); font-size: .8125rem; font-weight: 600; }

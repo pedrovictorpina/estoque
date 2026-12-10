@@ -9,5 +9,5 @@ export default function PerfilNoCabecalho() {
   const { user } = useAuth<User>()
   if (!user || (user.role !== 'dev' && user.role !== 'admin')) return null
 
-  return <span className={styles.perfil}>Perfil {user.role === 'dev' ? 'Dev' : 'Dono da loja'}</span>
+  return <span className={styles.perfil}>{user.role === 'dev' ? 'Perfil Dev' : 'Dono da loja'}</span>
 }

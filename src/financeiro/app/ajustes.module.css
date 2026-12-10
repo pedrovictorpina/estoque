@@ -139,7 +139,7 @@ div.linha, p.linha { cursor: default; }
 .formulario label > button { inset-block: auto 0; }
 .formulario button { justify-self: start; }
 .pendente { padding: 10px 12px; border-radius: var(--ui-raio-controle); background: var(--painel-acao-suave); font-size: .875rem; overflow-wrap: anywhere; }
-.sair { justify-content: center; color: var(--theme-error-500, var(--theme-text)); font-weight: 600; text-decoration: none; }
+.sair { justify-content: center; color: var(--painel-erro, var(--theme-text)); font-weight: 600; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
   :is(.expansivel summary, .sair):hover { background: color-mix(in srgb, var(--theme-text) 5%, transparent); }
 }

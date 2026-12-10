@@ -168,8 +168,8 @@
   white-space: nowrap;
 }
 .selo[data-tom='ok'] { border-color: var(--painel-acao); background: var(--painel-acao-suave); }
-.selo[data-tom='alerta'] { border-color: var(--theme-warning-500, var(--theme-elevation-400)); }
-.selo[data-tom='erro'] { border-color: var(--theme-error-500, var(--theme-elevation-400)); }
+.selo[data-tom='alerta'] { border-color: var(--painel-alerta, var(--theme-elevation-400)); }
+.selo[data-tom='erro'] { border-color: var(--painel-erro, var(--theme-elevation-400)); }
 .detalhe { color: var(--theme-elevation-650); font-size: .875rem; }
 .seta {
   width: 8px;
@@ -326,7 +326,7 @@
   -webkit-backdrop-filter: var(--vidro-desfoque);
   backdrop-filter: var(--vidro-desfoque);
 }
-.indicadores > div[data-tom='alerta'] { border-color: var(--theme-warning-500, var(--theme-elevation-400)); }
+.indicadores > div[data-tom='alerta'] { border-color: var(--painel-alerta, var(--theme-elevation-400)); }
 .indicadores dt, .indicadores small { color: var(--theme-elevation-650); font-size: .8125rem; }
 .indicadores dd { font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .secao { display: grid; gap: 12px; }
@@ -407,7 +407,7 @@
 }
 .campoComBotao { display: flex; flex-wrap: wrap; gap: 8px; }
 .campoComBotao .endereco { flex: 1 1 240px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.erroDaConta { color: var(--theme-error-500, var(--theme-text)); font-size: .875rem; }
+.erroDaConta { color: var(--painel-erro, var(--theme-text)); font-size: .875rem; }
 .conta :is(button, a, input):focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
 
 /* Liquid Glass: entrada em cascata, mola ao tocar e abas em cápsula (tokens em src/ui/vidro.css). */

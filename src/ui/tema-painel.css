@@ -49,7 +49,8 @@ html[data-theme] {
   --campo-altura: 44px;
   --campo-espaco: 14px;
   --campo-fonte: 1rem;
-  --campo-borda: var(--theme-elevation-400);
+  /* elevation-500: 3,95:1 no branco (a 400 dá 2,81, abaixo dos 3:1 de componente). */
+  --campo-borda: var(--theme-elevation-500);
   --campo-borda-ativa: var(--theme-text);
   --campo-fundo: var(--theme-input-bg, var(--theme-elevation-0));
 }

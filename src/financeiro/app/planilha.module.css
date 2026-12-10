@@ -66,7 +66,7 @@
 .tabela tbody th a::first-letter, .grupo th::first-letter { text-transform: uppercase; }
 .tabela tbody th a:hover { text-decoration: underline; }
 .tabela tfoot :is(th, td) { border-bottom: 0; background: var(--botao-secundario); font-weight: 700; }
-.tabela [data-sinal='negativo'] { color: var(--theme-error-500, var(--theme-text)); }
+.tabela [data-sinal='negativo'] { color: var(--painel-erro, var(--theme-text)); }
 .tabela td[data-tipo='receber'] { color: var(--painel-link, var(--theme-text)); }
 .tabela tbody tr:not(.grupo):hover { background: color-mix(in srgb, var(--theme-text) 4%, transparent); }
 .grupo :is(th, td) {
@@ -85,7 +85,7 @@
   font-weight: 600;
 }
 .situacao[data-situacao='pago'] { border-color: var(--painel-acao); background: var(--painel-acao-suave); }
-.situacao[data-situacao='atrasado'] { border-color: var(--theme-error-500, var(--theme-elevation-400)); color: var(--theme-error-500, var(--theme-text)); }
+.situacao[data-situacao='atrasado'] { border-color: var(--painel-erro, var(--theme-elevation-400)); color: var(--painel-erro, var(--theme-text)); }
 
 @media (max-width: 640px) {
   .controles { align-items: stretch; flex-direction: column; gap: 8px; }

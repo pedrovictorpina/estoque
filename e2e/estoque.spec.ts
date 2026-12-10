@@ -4,10 +4,13 @@ import { contas, entrar } from './apoio'
 
 test('o Admin registra uma entrada no painel de estoque e o saldo muda', async ({ page }) => {
   await entrar(page, contas.norte)
-  // O id da loja vem da própria REST, com a sessão do Admin.
-  const resposta = await page.request.get('/api/tenants?where[slug][equals]=atelie-norte&depth=0')
-  expect(resposta.ok()).toBe(true)
-  const { docs: [loja] } = await resposta.json() as { docs: { id: number }[] }
+  // O id da loja vem da própria REST, com a sessão do Admin. O fetch sai da página: o page.request não manda
+  // Origin nem Sec-Fetch-Site, e sem eles o Payload ignora o cookie (proteção de CSRF).
+  const { ok, docs: [loja] } = await page.evaluate(async () => {
+    const resposta = await fetch('/api/tenants?where[slug][equals]=atelie-norte&depth=0', { credentials: 'same-origin' })
+    return { ok: resposta.ok, docs: resposta.ok ? (await resposta.json() as { docs: { id: number }[] }).docs : [] }
+  })
+  expect(ok).toBe(true)
   expect(loja).toBeTruthy()
 
   await page.goto(`/admin/estoque?loja=${loja.id}`)

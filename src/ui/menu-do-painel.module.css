@@ -85,7 +85,8 @@
   padding: 0 6px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: #e5484d;
+  /* Fixo nos dois temas: branco por cima dá 5,6:1. */
+  background: #c42b1c;
   color: #fff;
   font-size: .6875rem;
   font-weight: 700;

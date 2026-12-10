@@ -26,6 +26,13 @@ const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || process.env.RENDER_EXTER
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // O padrão do Payload ("MMMM do yyyy, h:mm a") sai como "dezembro 10º 2026, 12:58 PM".
+    dateFormat: "d 'de' MMMM 'de' yyyy, HH:mm",
+    // Os cartões de coleções só servem ao Dev; o cliente usa o MinhasLojas.
+    dashboard: {
+      widgets: [],
+      defaultLayout: ({ req }) => (isDev(req.user) ? [{ widgetSlug: 'collections', width: 'full' }] : []),
+    },
     components: {
       beforeLogin: ['/ui/MarcaDoPainel#CabecalhoDoLogin', '/ui/OpcoesDoLogin'],
       graphics: { Logo: '/ui/MarcaDoPainel#LogoDoPainel', Icon: '/ui/MarcaDoPainel#IconeDoPainel' },

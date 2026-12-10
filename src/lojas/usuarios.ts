@@ -131,6 +131,8 @@ export const Users: CollectionConfig = {
     {
       ...lojasDoUsuario,
       label: 'Lojas vinculadas à conta',
+      // O cliente já vê as lojas no bloco "Lojas vinculadas" acima e não pode mudar este campo.
+      admin: { ...lojasDoUsuario.admin, condition: (_dados, _irmaos, { user }) => isDev(user) },
       labels: { singular: 'Loja', plural: 'Lojas' },
       fields: lojasDoUsuario.fields.map((field) =>
         field.type === 'relationship' ? { ...field, label: 'Loja' } : field,

@@ -112,5 +112,5 @@
 }
 
 .erro {
-  color: var(--theme-error-700);
+  color: var(--painel-erro);
 }
