@@ -41,8 +41,8 @@ export default function Planejamento({ hoje, mes, lancamentos }: { hoje: string;
   }
 
   return (
-    <section className={styles.grade} aria-label="Planejamento do Meu Mês">
-      <details id="meu-mes-previsao" className={comuns.cartao} open>
+    <section className={styles.grade} aria-label="Planejamento do mês">
+      <details id="meu-mes-previsao" className={comuns.cartao}>
         <summary>Se eu gastar isso hoje?</summary>
         {!atual ? <p>Volte ao mês atual para simular um gasto de hoje.</p> : <>
           <p>Informe o saldo disponível agora. Usamos as contas abertas desta loja para prever se vai faltar dinheiro antes da próxima entrada.</p>

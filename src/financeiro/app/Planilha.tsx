@@ -46,7 +46,7 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
       <section className={styles.bloco} aria-labelledby="totais-por-mes">
         <h2 id="totais-por-mes">Totais por mês</h2>
         <div className={styles.rolagem} tabIndex={0} role="region" aria-labelledby="totais-por-mes">
-          <table className={styles.tabela}>
+          <table className={styles.tabela} data-totais>
             <thead>
               <tr><th scope="col">Mês</th><th scope="col">Entradas</th><th scope="col">Saídas</th><th scope="col">Resultado</th><th scope="col">Acumulado</th><th scope="col">Em aberto</th></tr>
             </thead>
@@ -54,23 +54,23 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
               {linhas.map((l) => (
                 <tr key={l.mes}>
                   <th scope="row"><Link href={enderecoDoApp(base, { mes: l.mes })}>{nomeDoMes.format(meioDoMes(l.mes))}</Link></th>
-                  <td>{formatarPreco(l.entradas)}</td>
-                  <td>{formatarPreco(l.saidas)}</td>
-                  <td data-sinal={l.resultado < 0 ? 'negativo' : undefined}>{moeda(l.resultado)}</td>
-                  <td data-sinal={l.acumulado < 0 ? 'negativo' : undefined}>{moeda(l.acumulado)}</td>
-                  <td>{formatarPreco(l.emAberto)}</td>
+                  <td data-rotulo="Entradas">{formatarPreco(l.entradas)}</td>
+                  <td data-rotulo="Saídas">{formatarPreco(l.saidas)}</td>
+                  <td data-rotulo="Resultado" data-destaque data-sinal={l.resultado < 0 ? 'negativo' : undefined}>{moeda(l.resultado)}</td>
+                  <td data-rotulo="Acumulado" data-sinal={l.acumulado < 0 ? 'negativo' : undefined}>{moeda(l.acumulado)}</td>
+                  <td data-rotulo="Em aberto">{formatarPreco(l.emAberto)}</td>
                 </tr>
               ))}
             </tbody>
             {periodo > 1 && (
               <tfoot>
                 <tr>
-                  <th scope="row">Total</th>
-                  <td>{formatarPreco(total.entradas)}</td>
-                  <td>{formatarPreco(total.saidas)}</td>
-                  <td data-sinal={total.entradas - total.saidas < 0 ? 'negativo' : undefined}>{moeda(total.entradas - total.saidas)}</td>
-                  <td />
-                  <td>{formatarPreco(total.emAberto)}</td>
+                  <th scope="row">Total do período</th>
+                  <td data-rotulo="Entradas">{formatarPreco(total.entradas)}</td>
+                  <td data-rotulo="Saídas">{formatarPreco(total.saidas)}</td>
+                  <td data-rotulo="Resultado" data-destaque data-sinal={total.entradas - total.saidas < 0 ? 'negativo' : undefined}>{moeda(total.entradas - total.saidas)}</td>
+                  <td data-vazio />
+                  <td data-rotulo="Em aberto">{formatarPreco(total.emAberto)}</td>
                 </tr>
               </tfoot>
             )}
@@ -96,12 +96,12 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
                     const situacao = situacaoDoLancamento(lancamento, hoje)
                     return (
                       <tr key={lancamento.id}>
-                        <td>{dataCurta.format(new Date(lancamento.vencimento))}</td>
+                        <td data-campo="vencimento">{dataCurta.format(new Date(lancamento.vencimento))}</td>
                         <th scope="row">{lancamento.descricao}</th>
-                        <td>{lancamento.tipo === 'receber' ? 'Entrada' : 'Saída'}</td>
-                        <td data-tipo={lancamento.tipo}>{lancamento.tipo === 'receber' ? '+' : '−'} {formatarPreco(lancamento.valorCentavos)}</td>
-                        <td><span className={styles.situacao} data-situacao={situacao}>{rotuloDaSituacao[situacao]}</span></td>
-                        <td>{lancamento.pagoEm ? dataCurta.format(new Date(lancamento.pagoEm)) : '—'}</td>
+                        <td data-campo="tipo">{lancamento.tipo === 'receber' ? 'Entrada' : 'Saída'}</td>
+                        <td data-campo="valor" data-tipo={lancamento.tipo}>{lancamento.tipo === 'receber' ? '+' : '−'} {formatarPreco(lancamento.valorCentavos)}</td>
+                        <td data-campo="situacao"><span className={styles.situacao} data-situacao={situacao}>{rotuloDaSituacao[situacao]}</span></td>
+                        <td data-campo="baixa">{lancamento.pagoEm ? dataCurta.format(new Date(lancamento.pagoEm)) : '—'}</td>
                       </tr>
                     )
                   })}

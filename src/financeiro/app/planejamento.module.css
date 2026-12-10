@@ -1,6 +1,9 @@
-.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1rem;margin:1rem 0}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1rem}
 .grade details{min-width:0}
-.grade summary{font-size:1.05rem;font-weight:700;cursor:pointer;padding:.25rem 0}
+.grade summary{display:flex;min-height:44px;align-items:center;gap:8px;font-size:1.05rem;font-weight:700;cursor:pointer}
+.grade details[open]>:not(summary){animation:abrir .3s var(--suave,ease)}
+@keyframes abrir{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.grade details[open]>:not(summary){animation:none}}
 .grade p,.grade small{margin:.6rem 0;line-height:1.45}
 .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.75rem 0}
 .campos label{display:grid;gap:.35rem;font-size:.875rem}

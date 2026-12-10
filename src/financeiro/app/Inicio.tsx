@@ -72,38 +72,41 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
 
   return (
     <EstadoMeuMes key={loja}>
-      <Topo titulo={novoVisual ? 'Meu Mês' : 'Financeiro'} empresa={empresa}>
-        {novoVisual
-          ? <Link className={styles.ajustesAtalho} href={enderecoDoApp(base, { aba: 'ajustes', mes })}>Ajustes</Link>
-          : <NovoLancamento key={mes} loja={loja} vencimentoPadrao={vencimentoPadrao} />}
+      <Topo titulo="Financeiro" empresa={empresa}>
+        {!novoVisual && <NovoLancamento key={mes} loja={loja} vencimentoPadrao={vencimentoPadrao} />}
       </Topo>
       <NavegacaoDoMes mes={mes} atual={hoje.slice(0, 7)} link={(novo) => link(novo)} />
 
-      {novoVisual && mostrar('resumo') && <CartoesDoMes mes={mes} atual={atual} planejamento={mostrar('planejamento')}
-        aPagar={abertas.reduce((total, l) => total + l.valorCentavos, 0)} quantidade={abertas.length} mostraContas={mostrar('contas')} resultado={resultado} />}
-
-      {novoVisual && <div className={styles.atalhos} role="group" aria-label="Atalhos de lançamento">
-        <NovoLancamento key={`receita-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="receber" />
-        <NovoLancamento key={`despesa-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="pagar" />
-        {mostrar('planejamento') && <AtalhoDoMes id={atual ? 'meu-mes-previsao' : 'meu-mes-faturas'} foco={atual ? 'meu-mes-saldo' : undefined} className={styles.atalho}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" /><path d="M8 8h8m-8 4h2m4 0h2m-8 4h2m4 0h2" /></svg>
-          <span>Simular</span>
-        </AtalhoDoMes>}
-      </div>}
-
-      {novoVisual && mostrar('contas') && <section className={styles.proximas} id="proximas-contas" tabIndex={-1} aria-labelledby="titulo-proximas">
-        <div className={styles.cabecalhoDaSecao}>
-          <h2 id="titulo-proximas">Próximas contas</h2>
-          <a href={`${link(mes, '')}#contas-do-mes`} className={styles.ajustesAtalho}>Ver todas</a>
+      {novoVisual && (
+        <div className={styles.painelDoMes}>
+          <div className={styles.colunaDoMes}>
+            {mostrar('resumo') && <CartoesDoMes mes={mes} atual={atual} planejamento={mostrar('planejamento')}
+              aPagar={abertas.reduce((total, l) => total + l.valorCentavos, 0)} quantidade={abertas.length} mostraContas={mostrar('contas')} resultado={resultado} />}
+            <div className={styles.atalhos} role="group" aria-label="Atalhos de lançamento">
+              <NovoLancamento key={`receita-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="receber" />
+              <NovoLancamento key={`despesa-${mes}`} loja={loja} vencimentoPadrao={vencimentoPadrao} atalho="pagar" />
+              {mostrar('planejamento') && <AtalhoDoMes id={atual ? 'meu-mes-previsao' : 'meu-mes-faturas'} foco={atual ? 'meu-mes-saldo' : undefined} className={styles.atalho}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" /><path d="M8 8h8m-8 4h2m4 0h2m-8 4h2m4 0h2" /></svg>
+                <span>Simular</span>
+              </AtalhoDoMes>}
+            </div>
+          </div>
+          {mostrar('contas') && <section className={styles.proximas} id="proximas-contas" tabIndex={-1} aria-labelledby="titulo-proximas">
+            <div className={styles.cabecalhoDaSecao}>
+              <h2 id="titulo-proximas">Próximas contas</h2>
+              <a href={`${link(mes, '')}#contas-do-mes`} className={styles.ajustesAtalho}>Ver todas</a>
+            </div>
+            {proximas.length ? <ul className={styles.contas} role="list">
+              {proximas.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
+            </ul> : <p className={styles.vazio}>Não há contas a vencer no mês selecionado.</p>}
+          </section>}
         </div>
-        {proximas.length ? <ul className={styles.contas} role="list">
-          {proximas.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
-        </ul> : <p className={styles.vazio}>Não há contas a vencer no mês selecionado.</p>}
-      </section>}
+      )}
 
       {novoVisual && mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
 
-      {mostrar('resumo') && (
+      {/* No Padrão 2 os cartões empilhados já fazem o resumo. */}
+      {!novoVisual && mostrar('resumo') && (
         <dl className={styles.resumo}>
           <div data-destaque={resultado < 0 ? 'negativo' : 'positivo'} className={styles.principal}>
             <dt>Resultado previsto</dt><dd>{comSinal(resultado)}</dd><small>Entradas menos saídas de {nomeDoMesAtual}</small>

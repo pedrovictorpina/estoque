@@ -2,7 +2,7 @@
 
 import { useTheme, type Theme } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 
 import { acentos, blocosDoInicio, cookieDasPreferencias, type Preferencias } from './preferencias'
 import comuns from './aplicativo.module.css'
@@ -19,51 +19,51 @@ async function enviarConta(corpo: object) {
   return dados
 }
 
-function Opcoes<T extends string>({ nome, legenda, valor, opcoes, aoMudar }: {
-  nome: string
-  legenda: string
-  valor: T
-  opcoes: { id: T; nome: string; detalhe?: string }[]
-  aoMudar: (valor: T) => void
-}) {
-  return (
-    <fieldset className={styles.opcoes}>
-      <legend>{legenda}</legend>
-      {opcoes.map((opcao) => (
-        <label key={opcao.id}>
-          <input type="radio" name={nome} checked={valor === opcao.id} onChange={() => aoMudar(opcao.id)} />
-          <span><strong>{opcao.nome}</strong>{opcao.detalhe && <small>{opcao.detalhe}</small>}</span>
-        </label>
-      ))}
-    </fieldset>
-  )
-}
+const temas: { id: Preferencias['visual']; nome: string }[] = [
+  { id: 'padrao', nome: 'Padrão' },
+  { id: 'ios', nome: 'Apple' },
+  { id: 'meu-mes', nome: 'Padrão 2' },
+]
+const modos = [{ id: 'auto', nome: 'Automático' }, { id: 'light', nome: 'Claro' }, { id: 'dark', nome: 'Escuro' }] as const
 
 function Aparencia({ preferencias, salvar }: { preferencias: Preferencias; salvar: (mudanca: Partial<Preferencias>) => void }) {
   const { theme, autoMode, setTheme } = useTheme()
   // O provedor do Payload aceita 'auto', mas sua declaração só lista claro e escuro.
-  const aplicarTema = setTheme as (tema: Theme | 'auto') => void
+  const aplicarModo = setTheme as (tema: Theme | 'auto') => void
+  const modo = autoMode ? 'auto' : theme
   return (
     <section className={styles.grupo} aria-labelledby="ajustes-aparencia">
       <h2 id="ajustes-aparencia">Aparência</h2>
-      <Opcoes nome="tema" legenda="Tema" valor={autoMode ? 'auto' : theme} aoMudar={aplicarTema} opcoes={[
-        { id: 'auto', nome: 'Automático' }, { id: 'light', nome: 'Claro' }, { id: 'dark', nome: 'Escuro' },
-      ]} />
-      <Opcoes nome="visual" legenda="Estilo" valor={preferencias.visual} aoMudar={(visual) => salvar({ visual })} opcoes={[
-        { id: 'padrao', nome: 'Padrão', detalhe: 'Cartões sólidos e menu fixo' },
-        { id: 'ios', nome: 'iOS 27', detalhe: 'Vidro translúcido e menu flutuante' },
-        { id: 'meu-mes', nome: 'Meu Mês', detalhe: 'Cartões empilhados, atalhos e menu flutuante' },
-      ]} />
-      <fieldset className={styles.cores}>
-        <legend>Cor de destaque</legend>
-        {acentos.map(({ id, nome }) => (
-          <label key={id} className={comuns.acento} data-acento={id}>
-            <input type="radio" name="acento" checked={preferencias.acento === id} onChange={() => salvar({ acento: id })} />
-            <span className={styles.amostra} aria-hidden="true" />
-            <span>{nome}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div className={styles.cartao}>
+        <label className={styles.linha}>
+          <span>Tema</span>
+          <select className={styles.lista} value={preferencias.visual} onChange={(e) => salvar({ visual: e.target.value as Preferencias['visual'] })}>
+            {temas.map(({ id, nome }) => <option key={id} value={id}>{nome}</option>)}
+          </select>
+        </label>
+        <div className={styles.linha}>
+          <span id="ajustes-modo">Claro ou escuro</span>
+          <div className={styles.segmentos} role="radiogroup" aria-labelledby="ajustes-modo">
+            {modos.map(({ id, nome }) => (
+              <label key={id}>
+                <input type="radio" name="modo" checked={modo === id} onChange={() => aplicarModo(id)} />
+                <span>{nome}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        <div className={`${styles.linha} ${styles.linhaDasCores}`}>
+          <span id="ajustes-cor">Cor de destaque</span>
+          <div className={styles.cores} role="radiogroup" aria-labelledby="ajustes-cor">
+            {acentos.map(({ id, nome }) => (
+              <label key={id} className={comuns.acento} data-acento={id} title={nome}>
+                <input type="radio" name="acento" checked={preferencias.acento === id} onChange={() => salvar({ acento: id })} aria-label={nome} />
+                <span className={styles.amostra} aria-hidden="true" />
+              </label>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   )
 }
@@ -72,14 +72,14 @@ function BlocosDoInicio({ preferencias, salvar }: { preferencias: Preferencias; 
   return (
     <section className={styles.grupo} aria-labelledby="ajustes-inicio">
       <h2 id="ajustes-inicio">O que aparece no Início</h2>
-      <ul className={styles.chaves} role="list">
+      <ul className={styles.cartao} role="list">
         {blocosDoInicio.map(({ id, nome }) => {
           const visivel = !preferencias.ocultos.includes(id)
           return (
             <li key={id}>
-              <label>
+              <label className={styles.linha}>
                 <span>{nome}</span>
-                <input type="checkbox" role="switch" checked={visivel}
+                <input className={styles.chave} type="checkbox" role="switch" checked={visivel}
                   onChange={() => salvar({ ocultos: visivel ? [...preferencias.ocultos, id] : preferencias.ocultos.filter((oculto) => oculto !== id) })} />
               </label>
             </li>
@@ -88,6 +88,20 @@ function BlocosDoInicio({ preferencias, salvar }: { preferencias: Preferencias; 
       </ul>
       <p className={styles.nota}>Contas em atraso sempre aparecem. As escolhas valem para este aparelho.</p>
     </section>
+  )
+}
+
+/** Linha que abre um formulário no lugar, como nos Ajustes do iPhone. */
+function Expansivel({ titulo, detalhe, children }: { titulo: string; detalhe?: string; children: ReactNode }) {
+  return (
+    <details className={styles.expansivel}>
+      <summary className={styles.linha}>
+        <span>{titulo}</span>
+        {detalhe && <small>{detalhe}</small>}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </summary>
+      {children}
+    </details>
   )
 }
 
@@ -114,8 +128,7 @@ function TrocarSenha() {
     </label>
   )
   return (
-    <form className={styles.formulario} onSubmit={enviar} aria-labelledby="ajustes-senha">
-      <h3 id="ajustes-senha">Alterar senha</h3>
+    <form className={styles.formulario} onSubmit={enviar} aria-label="Alterar senha">
       {campo('atual', 'Senha atual', 'current-password')}
       {campo('nova', 'Nova senha', 'new-password')}
       {campo('repetir', 'Repita a nova senha', 'new-password')}
@@ -126,7 +139,7 @@ function TrocarSenha() {
   )
 }
 
-function PedirEmail({ email, pedido }: { email: string; pedido?: string | null }) {
+function PedirEmail({ pedido }: { pedido?: string | null }) {
   const [novo, setNovo] = useState('')
   const [solicitado, setSolicitado] = useState(pedido ?? '')
   const [estado, setEstado] = useState<{ erro?: string; ocupado?: boolean }>({})
@@ -143,9 +156,7 @@ function PedirEmail({ email, pedido }: { email: string; pedido?: string | null }
     }
   }
   return (
-    <form className={styles.formulario} onSubmit={enviar} aria-labelledby="ajustes-email">
-      <h3 id="ajustes-email">E-mail de acesso</h3>
-      <p className={styles.atual}>{email}</p>
+    <form className={styles.formulario} onSubmit={enviar} aria-label="Trocar e-mail">
       {solicitado && <p className={styles.pendente} role="status">Pedido enviado: trocar para <strong>{solicitado}</strong>. O suporte confirma a troca.</p>}
       <label>Novo e-mail
         <input type="email" required autoComplete="email" value={novo} onChange={(e) => setNovo(e.target.value)} />
@@ -172,13 +183,15 @@ export default function Ajustes({ inicial, conta }: { inicial: Preferencias; con
       <BlocosDoInicio preferencias={preferencias} salvar={salvar} />
       <section className={styles.grupo} aria-labelledby="ajustes-conta">
         <h2 id="ajustes-conta">Conta</h2>
-        {conta ? (
-          <div className={styles.conta}>
-            <PedirEmail email={conta.email} pedido={conta.emailSolicitado} />
-            <TrocarSenha />
-          </div>
-        ) : <p className={styles.nota}>Vendo como o cliente: a conta dele é gerenciada nas opções do cliente.</p>}
-        <a className={styles.sair} href="/admin/logout">Sair da conta</a>
+        <div className={styles.cartao}>
+          {conta ? (
+            <>
+              <Expansivel titulo="E-mail" detalhe={conta.email}><PedirEmail pedido={conta.emailSolicitado} /></Expansivel>
+              <Expansivel titulo="Alterar senha"><TrocarSenha /></Expansivel>
+            </>
+          ) : <p className={`${styles.linha} ${styles.nota}`}>Vendo como o cliente: a conta dele é gerenciada nas opções do cliente.</p>}
+          <a className={`${styles.linha} ${styles.sair}`} href="/admin/logout">Sair da conta</a>
+        </div>
       </section>
     </div>
   )

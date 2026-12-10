@@ -1,4 +1,5 @@
-/* Aba Planilha: tabelas densas, números alinhados, cabeçalho fixo ao rolar. */
+/* Aba Planilha. Computador: tabelas com respiro, números alinhados e cabeçalho fixo ao rolar.
+   Celular: sem rolagem lateral; cada mês vira um cartão e cada lançamento uma linha de duas camadas. */
 .controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .periodos {
   display: inline-flex;
@@ -27,7 +28,7 @@
 .vazio { color: var(--theme-elevation-650); }
 
 .rolagem {
-  max-height: min(70vh, 720px);
+  max-height: max(360px, calc(100dvh - 160px));
   overflow: auto;
   border: 1px solid var(--app-borda, var(--theme-elevation-200));
   border-radius: var(--app-raio, var(--ui-raio-painel));
@@ -40,17 +41,17 @@
   min-width: 640px;
   border-collapse: separate;
   border-spacing: 0;
-  font-size: .875rem;
+  font-size: .9375rem;
   font-variant-numeric: tabular-nums;
 }
 .tabela :is(th, td) {
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--theme-elevation-150);
   text-align: right;
   white-space: nowrap;
 }
-.tabela :is(th, td):first-child, .tabela[data-detalhada] :is(th, td):nth-child(2) { text-align: left; }
-.tabela[data-detalhada] :is(th, td):nth-child(2) { width: 100%; max-width: 360px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.tabela :is(th, td):first-child, .tabela[data-detalhada] tr:not(.grupo) > :is(th, td):nth-child(2) { text-align: left; }
+.tabela[data-detalhada] tr:not(.grupo) > :is(th, td):nth-child(2) { width: 100%; max-width: 360px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .tabela thead th {
   position: sticky;
   top: 0;
@@ -61,7 +62,7 @@
   font-weight: 600;
 }
 .tabela tbody th { font-weight: 600; }
-.tabela tbody th a { color: var(--theme-text); text-decoration: none; }
+.tabela tbody th a { display: inline-block; color: var(--theme-text); text-decoration: none; }
 .tabela tbody th a::first-letter, .grupo th::first-letter { text-transform: uppercase; }
 .tabela tbody th a:hover { text-decoration: underline; }
 .tabela tfoot :is(th, td) { border-bottom: 0; background: var(--botao-secundario); font-weight: 700; }
@@ -70,10 +71,11 @@
 .tabela tbody tr:not(.grupo):hover { background: color-mix(in srgb, var(--theme-text) 4%, transparent); }
 .grupo :is(th, td) {
   position: sticky;
-  top: 37px;
+  top: 41px;
   background: color-mix(in srgb, var(--painel-acao) 10%, var(--painel-elevada, var(--theme-elevation-0)));
   font-weight: 700;
 }
+.tabela .grupo td { text-align: right; }
 .situacao {
   display: inline-block;
   padding: 1px 8px;
@@ -86,8 +88,58 @@
 .situacao[data-situacao='atrasado'] { border-color: var(--theme-error-500, var(--theme-elevation-400)); color: var(--theme-error-500, var(--theme-text)); }
 
 @media (max-width: 640px) {
-  .controles { align-items: stretch; flex-direction: column; }
+  .controles { align-items: stretch; flex-direction: column; gap: 8px; }
+  .controles nav:first-child { justify-content: space-between; }
   .periodos { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .periodos a { justify-content: center; padding: 0 6px; }
-  .tabela :is(th, td) { padding: 9px 10px; }
+  .periodos a { justify-content: center; min-height: 40px; padding: 0 6px; }
+
+  /* A página rola, não a tabela: nada de rolagem dentro de rolagem. */
+  .rolagem { max-height: none; overflow: visible; }
+  .tabela { display: block; min-width: 0; font-size: .875rem; }
+  .tabela thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabela :is(tbody, tfoot) { display: block; }
+  .tabela tr { display: grid; border-bottom: 1px solid var(--theme-elevation-150); }
+  .tabela :is(tbody, tfoot):last-child tr:last-child { border-bottom: 0; }
+  .tabela :is(th, td),
+  .tabela[data-detalhada] tr:not(.grupo) > :is(th, td):nth-child(2) { width: auto; max-width: none; padding: 0; border: 0; overflow: visible; text-align: left; white-space: normal; }
+  .tabela tbody tr:not(.grupo):hover { background: none; }
+
+  /* Totais por mês: mês e resultado no alto; entradas, saídas, acumulado e em aberto embaixo, com rótulo. */
+  .tabela[data-totais] tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px; }
+  .tabela[data-totais] tr > th { grid-column: 1; grid-row: 1; align-self: center; font-size: 1rem; }
+  .tabela[data-totais] td[data-destaque] { grid-column: 2; grid-row: 1; align-self: center; font-size: 1.0625rem; font-weight: 700; text-align: right; }
+  .tabela[data-totais] td[data-rotulo]:not([data-destaque]) { display: grid; gap: 1px; font-weight: 600; }
+  .tabela[data-totais] td[data-rotulo]:not([data-destaque])::before { content: attr(data-rotulo); color: var(--theme-elevation-650); font-size: .75rem; font-weight: 500; }
+  .tabela[data-totais] td[data-vazio] { display: none; }
+  .tabela tfoot tr { background: var(--botao-secundario); }
+  .tabela tfoot :is(th, td) { background: none; }
+
+  /* Lançamentos: descrição e valor em cima; data, tipo e situação embaixo. */
+  .tabela[data-detalhada] tr:not(.grupo) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'descricao descricao valor' 'vencimento tipo situacao';
+    align-items: center;
+    gap: 4px 6px;
+    padding: 12px 16px;
+  }
+  .tabela[data-detalhada] tr:not(.grupo) > th { grid-area: descricao; font-size: .9375rem; font-weight: 600; }
+  .tabela[data-detalhada] [data-campo='valor'] { grid-area: valor; font-weight: 650; text-align: right; white-space: nowrap; }
+  .tabela[data-detalhada] [data-campo='vencimento'] { grid-area: vencimento; color: var(--theme-elevation-650); font-size: .8125rem; }
+  .tabela[data-detalhada] [data-campo='tipo'] { grid-area: tipo; color: var(--theme-elevation-650); font-size: .8125rem; }
+  .tabela[data-detalhada] [data-campo='tipo']::before { content: '· '; }
+  .tabela[data-detalhada] [data-campo='situacao'] { grid-area: situacao; text-align: right; }
+  .tabela[data-detalhada] [data-campo='baixa'] { display: none; }
+
+  /* Mês do grupo: faixa que fica presa no alto da tela enquanto os lançamentos dele passam. */
+  .tabela .grupo {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--painel-acao) 12%, var(--painel-elevada, var(--theme-elevation-0)));
+  }
+  .tabela .grupo :is(th, td) { position: static; background: none; }
+  .tabela .grupo td { text-align: right; white-space: nowrap; }
 }

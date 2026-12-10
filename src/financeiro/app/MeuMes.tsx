@@ -49,7 +49,7 @@ export function CartoesDoMes({ mes, atual, planejamento, aPagar, quantidade, mos
   const frente = atual && planejamento
     ? <><span>Saldo disponível</span><strong>{valor == null ? 'Informar saldo' : formatarPreco(valor)}</strong><small>{valor == null ? 'Digite o valor para simular o mês' : 'Saldo informado por você'}</small></>
     : <><span>Resultado previsto do mês</span><strong>{formatarPreco(resultado)}</strong><small>Entradas menos saídas</small></>
-  return <section className={styles.carteira} aria-label="Resumo do Meu Mês">
+  return <section className={styles.carteira} aria-label="Resumo do mês">
     {planejamento && <AtalhoDoMes id="meu-mes-faturas" className={styles.faixaFatura}>
       <span>Próxima fatura <small>(simulação)</small></span><strong>{fatura ? formatarPreco(fatura.total) : 'Não simulada'}</strong>
     </AtalhoDoMes>}

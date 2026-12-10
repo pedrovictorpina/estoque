@@ -25,10 +25,16 @@ export function enderecoDoApp(base: string, parametros: Record<string, string | 
   return busca.size ? `${base}?${busca}` : base
 }
 
+/** Volta no pé do menu lateral: só o Dev tem (para as opções do cliente). O cliente fica dentro do financeiro. */
+export type Retorno = { href: string; texto: string }
+
+const SetaVoltar = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+
+/** Topo compacto: título e empresa; no computador a empresa fica só no menu lateral. */
 export function Topo({ titulo, empresa, children }: { titulo: string; empresa: string; children?: ReactNode }) {
   return (
     <header className={styles.topo}>
-      <div>
+      <div className={styles.tituloDoTopo}>
         <h1>{titulo}</h1>
         <p>{empresa}</p>
       </div>
@@ -58,19 +64,27 @@ const icones: Record<AbaDoApp, ReactNode> = {
   ajustes: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></>,
 }
 
-/** Barra de abas fixa no rodapé, ao alcance do polegar. */
-export function MenuDoApp({ base, atual, mes, simplificado = false }: { base: string; atual: AbaDoApp; mes?: string; simplificado?: boolean }) {
-  const ordem = simplificado ? [abasDoApp[0], abasDoApp[2], abasDoApp[1]] : abasDoApp
+/** Celular e tablet: barra de abas presa no rodapé, ao alcance do polegar. Computador: menu lateral com a empresa no alto e a volta no pé. */
+export function MenuDoApp({ base, atual, mes, empresa, voltar }: {
+  base: string
+  atual: AbaDoApp
+  mes?: string
+  empresa: string
+  voltar?: Retorno
+}) {
   return (
-    <nav className={styles.menu} data-simplificado={simplificado || undefined} aria-label="Seções do financeiro">
-      {ordem.map(({ id, nome }) => (
+    <nav className={styles.menu} aria-label="Seções do financeiro">
+      <div className={styles.identidade}>
+        <span className={styles.monograma} aria-hidden="true">{empresa.trim().charAt(0).toUpperCase()}</span>
+        <span><strong>{empresa}</strong><small>Financeiro</small></span>
+      </div>
+      {abasDoApp.map(({ id, nome }) => (
         <Link key={id} href={enderecoDoApp(base, { aba: id === 'inicio' ? undefined : id, mes })} aria-current={id === atual ? 'page' : undefined}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">{simplificado && id === 'inicio' ? <path d="m3 11 9-8 9 8v9h-6v-6H9v6H3z" />
-              : simplificado && id === 'assistente' ? <path d="M12 2c.9 6 4 9.1 10 10-6 .9-9.1 4-10 10C11.1 16 8 12.9 2 12c6-.9 9.1-4 10-10z" />
-                : icones[id]}</svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{icones[id]}</svg>
           <span>{nome}</span>
         </Link>
       ))}
+      {voltar && <Link className={styles.voltarDoMenu} href={voltar.href}><SetaVoltar /><span>{voltar.texto}</span></Link>}
     </nav>
   )
 }

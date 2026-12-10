@@ -1,8 +1,9 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
-import Esqueleto, { EsqueletoDoMenu, type TipoDeEsqueleto } from '@/ui/Esqueleto'
+import Esqueleto, { EsqueletoDoApp, EsqueletoDoMenu, type TipoDeEsqueleto } from '@/ui/Esqueleto'
+import { esqueletoDaAba } from '@/financeiro/app/esqueletos'
 import styles from '@/ui/esqueleto.module.css'
 
 /** Formato do skeleton pela rota, para a página carregada ocupar o mesmo lugar. */
@@ -16,11 +17,15 @@ function formatoDaRota(caminho: string): [TipoDeEsqueleto, string] {
 }
 
 export default function CarregandoPainel() {
-  const [tipo, mensagem] = formatoDaRota(usePathname())
+  const caminho = usePathname()
+  const aba = useSearchParams().get('aba')
+  const [tipo, mensagem] = formatoDaRota(caminho)
   return (
     <div className={`${styles.painel} fundo-ambiente`}>
       <EsqueletoDoMenu />
-      <main className={styles.pagina}><Esqueleto tipo={tipo} mensagem={mensagem} /></main>
+      <main className={styles.pagina}>
+        {tipo === 'app' ? <EsqueletoDoApp tipo={esqueletoDaAba(aba)} mensagem={mensagem} /> : <Esqueleto tipo={tipo} mensagem={mensagem} />}
+      </main>
     </div>
   )
 }

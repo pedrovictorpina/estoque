@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import type { Payload, PayloadRequest } from 'payload'
 
 import { lojasComModulo, usaLoja } from './modulos'
@@ -30,6 +31,9 @@ export default async function MinhasLojas({ payload, user }: { payload: Payload;
   const comFinanceiro = await lojasComModulo(payload, user, 'financeiro')
   const usaFinanceiro = (id: number) => comFinanceiro === 'todas' || comFinanceiro.includes(id)
   const linkDoFinanceiro = (id: number) => `/admin/financeiro/lojas/${id}`
+  // Cliente só do financeiro, com uma empresa: o painel é o próprio app, sem outra tela para onde voltar.
+  const soFinanceiro = lojas.filter((loja) => usaFinanceiro(loja.id))
+  if (!comLoja.length && lojas.length === 1 && soFinanceiro.length === 1) redirect(linkDoFinanceiro(soFinanceiro[0].id))
 
   return (
     <section className={styles.section} aria-labelledby="minhas-lojas-titulo">

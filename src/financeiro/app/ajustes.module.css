@@ -1,66 +1,87 @@
-/* Aba Ajustes: grupos como as listas de Ajustes do iPhone. */
-.ajustes { display: grid; gap: 28px; max-width: 760px; }
-.grupo { display: grid; gap: 12px; }
-.grupo h2 { font-size: 1.125rem; }
-.nota { color: var(--theme-elevation-650); font-size: .8125rem; }
+/* Aba Ajustes: listas agrupadas como os Ajustes do iPhone, compactas no celular. */
+.ajustes { display: grid; gap: 22px; max-width: 640px; }
+.grupo { display: grid; gap: 6px; }
+.grupo h2 { padding-inline: 14px; color: var(--theme-elevation-650); font-size: .8125rem; font-weight: 600; letter-spacing: 0; }
+.nota { padding-inline: 14px; color: var(--theme-elevation-650); font-size: .8125rem; }
 
-.opcoes, .cores { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
-.opcoes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); }
-.opcoes legend, .cores legend { margin-bottom: 8px; font-size: .875rem; font-weight: 600; }
-.opcoes label {
-  display: flex;
-  min-height: 56px;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid var(--app-borda, var(--theme-elevation-200));
-  border-radius: var(--app-raio-controle, var(--ui-raio-controle));
-  background: var(--app-cartao, var(--theme-elevation-50));
-  cursor: pointer;
-}
-.opcoes label:has(input:checked) { border-color: var(--painel-acao); box-shadow: inset 0 0 0 1px var(--painel-acao); }
-.opcoes input { flex: none; width: 18px; height: 18px; accent-color: var(--painel-acao); }
-.opcoes span { display: grid; gap: 2px; }
-.opcoes small { color: var(--theme-elevation-650); font-size: .75rem; }
-.opcoes label:has(input:focus-visible), .cores label:has(input:focus-visible), .chaves label:has(input:focus-visible) { outline: 2px solid var(--theme-text); outline-offset: 2px; }
-
-.cores { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-.cores label {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  min-height: 72px;
-  padding: 8px 4px;
-  border-radius: var(--app-raio-controle, var(--ui-raio-controle));
-  font-size: .8125rem;
-  cursor: pointer;
-}
-.cores input { position: absolute; opacity: 0; pointer-events: none; }
-.amostra {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--painel-acao);
-  box-shadow: 0 0 0 2px var(--app-cartao, var(--theme-elevation-0)), 0 0 0 3px transparent;
-}
-.cores label:has(input:checked) .amostra { box-shadow: 0 0 0 3px var(--theme-elevation-0), 0 0 0 5px var(--painel-acao); }
-.cores label:has(input:checked) { font-weight: 700; }
-
-.chaves {
+/* Cartão com linhas separadas por um fio que começa depois da margem. */
+.cartao {
   display: grid;
   margin: 0;
-  padding: 0 14px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--app-borda, var(--theme-elevation-200));
   border-radius: var(--app-raio, var(--ui-raio-painel));
   background: var(--app-cartao, var(--theme-elevation-50));
+  -webkit-backdrop-filter: var(--app-desfoque, none);
   backdrop-filter: var(--app-desfoque, none);
   list-style: none;
 }
-.chaves li + li { border-top: 1px solid var(--theme-elevation-150); }
-.chaves label { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.cartao > * + * { box-shadow: inset 0 1px 0 var(--theme-elevation-150); }
+.linha {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  color: var(--theme-text);
+  font-size: .9375rem;
+  cursor: pointer;
+}
+div.linha, p.linha { cursor: default; }
+.linha > span:first-child { flex: none; }
+
+/* Tema: lista suspensa nativa, com seta própria. */
+.lista {
+  min-width: 0;
+  max-width: 60%;
+  min-height: 36px;
+  padding: 0 30px 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--botao-secundario) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center / 16px;
+  color: var(--theme-text);
+  font: inherit;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Claro ou escuro: controle segmentado. */
+.segmentos { display: inline-flex; flex: none; padding: 2px; border-radius: 10px; background: var(--botao-secundario); }
+.segmentos label { position: relative; display: grid; }
+.segmentos input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.segmentos span {
+  display: grid;
+  min-height: 32px;
+  place-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: .8125rem;
+  font-weight: 600;
+  transition: background .2s var(--suave, ease), box-shadow .2s var(--suave, ease);
+}
+.segmentos input:checked + span { background: var(--app-cartao-forte, var(--theme-elevation-0)); box-shadow: 0 1px 3px rgb(0 0 0 / .18); }
+
+/* Cor de destaque: amostras numa linha só, com área de toque de 44px. */
+.linhaDasCores { flex-wrap: wrap; }
+.cores { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0; }
+.cores label { position: relative; display: grid; width: 40px; height: 44px; place-items: center; cursor: pointer; }
+.cores input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.amostra {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--painel-acao);
+  transition: box-shadow .2s var(--suave, ease), transform .2s var(--mola, ease);
+}
+.cores label:has(input:checked) .amostra { box-shadow: 0 0 0 2px var(--app-cartao, var(--theme-elevation-0)), 0 0 0 4px var(--painel-acao); transform: scale(.92); }
+
 /* Chave no estilo iOS feita com o próprio checkbox. */
-.chaves input {
+.chave {
   position: relative;
   flex: none;
   width: 51px;
@@ -72,7 +93,7 @@
   appearance: none;
   cursor: pointer;
 }
-.chaves input::after {
+.chave::after {
   content: '';
   position: absolute;
   top: 2px;
@@ -82,27 +103,27 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 4px rgb(0 0 0 / .25);
-  transition: transform .2s;
+  transition: transform .25s var(--mola, ease);
 }
-.chaves input:checked { background: var(--painel-acao); }
-.chaves input:checked::after { transform: translateX(20px); }
+.chave:checked { background: var(--painel-acao); }
+.chave:checked::after { transform: translateX(20px); }
 
-.conta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
-.formulario {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--app-borda, var(--theme-elevation-200));
-  border-radius: var(--app-raio, var(--ui-raio-painel));
-  background: var(--app-cartao, var(--theme-elevation-50));
-  backdrop-filter: var(--app-desfoque, none);
-}
-.formulario h3 { font-size: 1rem; }
-.formulario label { display: grid; gap: 6px; font-size: .875rem; font-weight: 600; }
+.linha:has(input:focus-visible), .lista:focus-visible, .expansivel summary:focus-visible { outline: 2px solid var(--theme-text); outline-offset: -2px; }
+
+/* Linhas que abrem um formulário. */
+.expansivel summary { list-style: none; }
+.expansivel summary::-webkit-details-marker { display: none; }
+.expansivel summary small { flex: 1; min-width: 0; overflow: hidden; color: var(--theme-elevation-650); font-size: .875rem; text-align: end; text-overflow: ellipsis; white-space: nowrap; }
+.expansivel summary svg { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--theme-elevation-500); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--suave, ease); }
+.expansivel[open] summary svg { transform: rotate(90deg); }
+.expansivel[open] .formulario { animation: abrirFormulario .3s var(--suave, ease); }
+@keyframes abrirFormulario { from { opacity: 0; transform: translateY(-6px); } }
+
+.formulario { display: grid; gap: 10px; padding: 2px 14px 14px; }
+.formulario label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 600; }
 .formulario input {
   min-height: var(--campo-altura, 44px);
-  padding: 0 var(--campo-espaco, 14px);
+  padding: 0 var(--campo-espaco, 12px);
   border: 1px solid var(--campo-borda);
   border-radius: var(--app-raio-controle, var(--ui-raio-controle));
   background: var(--campo-fundo);
@@ -111,18 +132,17 @@
   font-size: var(--campo-fonte, 1rem);
   font-weight: 400;
 }
+.formulario .nota { padding: 0; }
+/* O botão de mostrar a senha (senhas-do-painel) fica dentro do campo, que vem abaixo do rótulo. */
+.formulario label > button { inset-block: auto 0; }
 .formulario button { justify-self: start; }
-.atual { font-weight: 600; overflow-wrap: anywhere; }
 .pendente { padding: 10px 12px; border-radius: var(--ui-raio-controle); background: var(--painel-acao-suave); font-size: .875rem; overflow-wrap: anywhere; }
-.sair {
-  display: inline-flex;
-  justify-self: start;
-  min-height: 44px;
-  align-items: center;
-  color: var(--theme-error-500, var(--theme-text));
-  font-weight: 600;
+.sair { justify-content: center; color: var(--theme-error-500, var(--theme-text)); font-weight: 600; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.expansivel summary, .sair):hover { background: color-mix(in srgb, var(--theme-text) 5%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chaves input, .chaves input::after { transition: none; }
+  .chave, .chave::after, .amostra, .segmentos span, .expansivel summary svg { transition: none; }
+  .expansivel[open] .formulario { animation: none; }
 }

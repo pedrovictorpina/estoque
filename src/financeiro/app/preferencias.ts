@@ -3,7 +3,7 @@ export const cookieDasPreferencias = 'financeiro-preferencias'
 
 export const blocosDoInicio = [
   { id: 'resumo', nome: 'Resumo do mês' },
-  { id: 'planejamento', nome: 'Planejamento do Meu Mês' },
+  { id: 'planejamento', nome: 'Planejamento do mês' },
   { id: 'fluxo', nome: 'Entradas e saídas' },
   { id: 'saldo', nome: 'Resultado acumulado' },
   { id: 'gastos', nome: 'Para onde vai o dinheiro' },

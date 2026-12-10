@@ -3,6 +3,11 @@
 
 /* O app tem a própria navegação (abas, "Início" e Sair em Ajustes): o cabeçalho do Payload some aqui. */
 :global(html[data-theme] .template-default):has(.app) :global(.app-header) { display: none; }
+/* Celular e tablet: o rodapé com a versão fica acima da barra de abas, e o topo da página encosta mais no alto. */
+@media (max-width: 899px) {
+  :global(html[data-theme]):has(.app) :global(.versao-do-sistema) { padding-block-end: calc(100px + env(safe-area-inset-bottom)); }
+  :global(*):has(> .app) { padding-block-start: max(10px, env(safe-area-inset-top)); }
+}
 
 .app {
   --app-cartao: var(--theme-elevation-50);
@@ -13,10 +18,19 @@
   --app-desfoque: none;
   --altura-menu: 64px;
   --menu-folga: 0px;
-  display: grid;
-  gap: 24px;
   padding-bottom: calc(var(--altura-menu) + var(--menu-folga) + 24px);
 }
+.area { min-width: 0; }
+.conteudo { display: grid; gap: 24px; min-width: 0; }
+.conteudo[hidden] { display: none; }
+/* Cada tela entra suave. O topo fica de fora (o botão flutuante de novo lançamento é fixed) e o fill é só
+   "backwards": terminada a animação, nenhum transform sobra para virar referência de elementos fixed. */
+@keyframes entrarNaTela { from { opacity: 0; transform: translateY(10px); } }
+.conteudo > :not(.topo) { animation: entrarNaTela .45s var(--suave, ease-out) backwards; }
+.conteudo > :nth-child(3) { animation-delay: .04s; }
+.conteudo > :nth-child(4) { animation-delay: .08s; }
+.conteudo > :nth-child(n + 5) { animation-delay: .12s; }
+@media (prefers-reduced-motion: reduce) { .conteudo > * { animation: none; } }
 .app:is([data-visual='ios'], [data-visual='meu-mes']) {
   --app-cartao: color-mix(in srgb, var(--painel-elevada, var(--theme-elevation-0)) 72%, transparent);
   --app-cartao-forte: color-mix(in srgb, var(--painel-elevada, var(--theme-elevation-0)) 86%, transparent);
@@ -39,6 +53,11 @@
   pointer-events: none;
 }
 .app > .menu { position: fixed; z-index: 30; }
+/* A entrada das páginas (.pagina > * em clientes.module.css) usa transform e filter, que prendem o menu fixo ao app em vez da tela
+   (no Safari do iPhone, mesmo depois da animação). No app, a entrada é só de opacidade. */
+@keyframes aparecerApp { from { opacity: 0; } }
+.app.acento { animation: aparecerApp .35s var(--suave) both; }
+@media (prefers-reduced-motion: reduce) { .app.acento { animation: none; } }
 
 /* Cores de destaque: um par claro/escuro com o texto que vai por cima. */
 .acento[data-acento='verde'] { --acento-claro: #305746; --acento-escuro: #86cfa9; --sobre-claro: #fff; --sobre-escuro: #04140c; }
@@ -60,10 +79,11 @@ html[data-theme='dark'] .acento[data-acento] {
   --painel-acao-suave: color-mix(in srgb, var(--acento-escuro) 16%, transparent);
 }
 
-/* Cabeçalho */
-.topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
-.topo h1 { line-height: 1.1; letter-spacing: -.035em; }
-.topo p { margin-top: 6px; color: var(--theme-elevation-650); }
+/* Cabeçalho: título e empresa; no computador a empresa fica no menu lateral. */
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.tituloDoTopo { min-width: 0; }
+.topo h1 { margin: 0; font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem); line-height: 1.1; letter-spacing: -.035em; }
+.topo p { margin-top: 2px; overflow: hidden; color: var(--theme-elevation-650); font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
 
 .primario,
 .secundario {
@@ -415,9 +435,14 @@ html[data-theme='dark'] .acento[data-acento] {
   font-size: .6875rem;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color .25s var(--suave, ease), color .25s var(--suave, ease);
 }
+.menu a:active svg { transform: scale(.9); }
+.menu svg { transition: transform .2s var(--mola, ease); }
+@media (prefers-reduced-motion: reduce) { .menu a, .menu svg { transition: none; } }
+.identidade, .menu .voltarDoMenu { display: none; }
 .menu svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.menu a[aria-current='page'] { color: var(--painel-link, var(--painel-acao)); }
+.menu a:is([aria-current='page'], [data-indo]) { color: var(--painel-link, var(--painel-acao)); }
 .menu a[aria-current='page'] svg { stroke-width: 2.3; }
 .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu {
   right: max(12px, env(safe-area-inset-right));
@@ -431,8 +456,8 @@ html[data-theme='dark'] .acento[data-acento] {
   box-shadow: 0 14px 40px rgb(0 0 0 / .2), inset 0 1px 0 rgb(255 255 255 / .28);
 }
 .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a { border-radius: 26px; }
-.app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a[aria-current='page'] { background: color-mix(in srgb, var(--painel-acao) 16%, transparent); }
-@media (min-width: 721px) {
+.app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a:is([aria-current='page'], [data-indo]) { background: color-mix(in srgb, var(--painel-acao) 16%, transparent); }
+@media (min-width: 721px) and (max-width: 899px) {
   .menu, .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu {
     right: auto;
     bottom: calc(14px + env(safe-area-inset-bottom));
@@ -448,6 +473,88 @@ html[data-theme='dark'] .acento[data-acento] {
   .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu { border-radius: 32px; }
 }
 
+/* Computador: menu lateral que acompanha a rolagem, com a empresa no alto e a volta no pé. */
+@media (min-width: 900px) {
+  .app {
+    --altura-menu: 0px;
+    --menu-folga: 0px;
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    padding-bottom: 32px;
+  }
+  .app > .menu,
+  .app:is([data-visual='ios'], [data-visual='meu-mes']) > .menu {
+    position: sticky;
+    top: 16px;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    display: flex;
+    width: auto;
+    max-height: calc(100dvh - 32px);
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    overflow-y: auto;
+    border: 1px solid var(--app-borda);
+    border-radius: var(--app-raio);
+    background: var(--app-cartao);
+    box-shadow: none;
+    transform: none;
+    -webkit-backdrop-filter: var(--app-desfoque);
+    backdrop-filter: var(--app-desfoque);
+  }
+  .menu a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--theme-elevation-800);
+    font-size: .9375rem;
+  }
+  .menu svg { width: 22px; height: 22px; flex: none; }
+  .menu a:is([aria-current='page'], [data-indo]) { background: var(--painel-acao-suave); }
+  .app:is([data-visual='ios'], [data-visual='meu-mes']) .menu a { border-radius: 14px; }
+  @media (hover: hover) and (pointer: fine) {
+    .menu a:not([aria-current='page']):hover { background: var(--botao-secundario); color: var(--theme-text); }
+  }
+
+  .identidade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 4px 4px 14px;
+    border-bottom: 1px solid var(--app-borda);
+  }
+  .monograma {
+    display: grid;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--painel-acao);
+    color: var(--painel-texto-na-acao);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  .identidade > span:last-child { display: grid; min-width: 0; }
+  .identidade strong { overflow: hidden; font-size: .9375rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+  .identidade small { color: var(--theme-elevation-650); font-size: .8125rem; }
+
+  .menu .voltarDoMenu { display: flex; margin-top: 18px; color: var(--theme-elevation-650); font-size: .875rem; }
+  .voltarDoMenu svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+  /* A empresa e a volta já estão no menu: o topo fica só com o título e as ações. */
+  .topo p { display: none; }
+}
+
 @media (max-width: 860px) {
   .resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .resumo .principal, .resumo > div:nth-child(4) { grid-column: 1 / -1; }
@@ -455,7 +562,7 @@ html[data-theme='dark'] .acento[data-acento] {
   .cartao[data-largo], .paineis .cartao { grid-column: auto; }
 }
 @media (max-width: 640px) {
-  .app { gap: 20px; }
+  .conteudo { gap: 16px; }
   .resumo > div { padding: 12px 14px; }
   .resumo dd { font-size: 1.125rem; }
   .resumo .principal dd { font-size: 1.75rem; }
@@ -495,8 +602,10 @@ html[data-theme='dark'] .app[data-visual='meu-mes'] {
   font-weight: 650;
   white-space: nowrap;
 }
-.utilitarios { justify-self: start; grid-row: 2; }
-.carteira { display: grid; justify-items: center; width: min(100%, 680px); }
+.painelDoMes { display: grid; gap: 16px; }
+.colunaDoMes { display: grid; gap: 12px; align-content: start; }
+@media (min-width: 1100px) { .painelDoMes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.carteira { display: grid; justify-items: center; width: 100%; }
 .faixaFatura, .faixaContas, .faixaSaldo {
   box-sizing: border-box;
   color: #fff;
@@ -537,7 +646,7 @@ button:is(.faixaFatura, .faixaContas, .faixaSaldo) { cursor: pointer; }
   outline: 2px solid var(--painel-link, var(--theme-text));
   outline-offset: 3px;
 }
-.atalhos { width: min(100%, 680px); display: flex; flex-wrap: wrap; gap: 8px; }
+.atalhos { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
 .atalho {
   display: grid;
   flex: 1 1 75px;
@@ -564,16 +673,26 @@ button:is(.faixaFatura, .faixaContas, .faixaSaldo) { cursor: pointer; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.proximas { width: min(100%, 680px); box-sizing: border-box; background: var(--app-cartao); border: 1px solid var(--app-borda); border-radius: 22px; padding: 12px 16px; }
+.proximas { width: 100%; box-sizing: border-box; background: var(--app-cartao); border: 1px solid var(--app-borda); border-radius: 22px; padding: 12px 16px; }
 .proximas h2 { font-size: 1.15rem; margin: 0; }
 .proximas .contas { border: 0; }
 .app[data-visual='meu-mes'] :is(section[id], details[id]) { scroll-margin-top: 24px; }
-.app[data-visual='meu-mes'] .menu[data-simplificado] {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.app[data-visual='meu-mes'] .menu {
   background: #15151a;
   border-color: #383841;
 }
-.app[data-visual='meu-mes'] .menu[data-simplificado] a { color: #eeedf3; }
-.app[data-visual='meu-mes'] .menu[data-simplificado] a[aria-current='page'] { background: #383049; color: #eadcff; }
-.app[data-visual='meu-mes'] .menu[data-simplificado] a:focus-visible { outline-color: #fff; }
+.app[data-visual='meu-mes'] .menu a { color: #eeedf3; }
+.app[data-visual='meu-mes'] .menu a:is([aria-current='page'], [data-indo]) { background: #383049; color: #eadcff; }
+.app[data-visual='meu-mes'] .menu a:focus-visible { outline-color: #fff; }
 .somenteLeitor { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Meu Mês no computador: o menu lateral escuro leva a empresa em texto claro. */
+@media (min-width: 900px) {
+  .app[data-visual='meu-mes'] .menu .identidade { border-color: #383841; }
+  .app[data-visual='meu-mes'] .menu :is(.identidade strong, .voltarDoMenu) { color: #eeedf3; }
+  .app[data-visual='meu-mes'] .menu .identidade small { color: #a9a6b5; }
+}
+
+/* Enquanto a aba tocada carrega, a anterior perde o destaque. */
+.app .menu:has([data-indo]) a[aria-current='page']:not([data-indo]) { background: transparent; color: var(--theme-elevation-600); }
+.app[data-visual='meu-mes'] .menu:has([data-indo]) a[aria-current='page']:not([data-indo]) { color: #eeedf3; }
