@@ -1,6 +1,6 @@
 {
   "name": "estoque",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,10 @@
     "seed:demo": "tsx src/scripts/seed-demo.ts",
     "seed:financeiro": "tsx src/scripts/seed-financeiro.ts",
     "estoque:inicializar": "tsx src/scripts/inicializar-estoque.ts",
-    "test": "tsx --test --test-force-exit tests/lojas.int.test.ts"
+    "test": "npm run test:unit && npm run test:int",
+    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:int": "tsx --test --test-force-exit --test-concurrency=1 tests/*.int.test.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -37,10 +40,11 @@
     "payload": "3.94.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "sharp": "0.35.4",
+    "sharp": "0.35.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/node": "22.19.9",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",

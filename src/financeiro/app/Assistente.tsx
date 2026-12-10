@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 
 import { formatarPreco } from '../../lojas/moeda'
+import { meioDia } from '../datas'
 import type { Proposta } from './assistente-servidor'
 import { salvarLancamento } from './FormularioLancamento'
 import comuns from './aplicativo.module.css'
@@ -24,7 +25,6 @@ const sugestoes = [
   'Qual foi o meu resultado nos últimos 3 meses?',
 ]
 const dataBr = (dia: string | null) => (dia ? dia.split('-').reverse().join('/') : '')
-const meioDia = (dia: string | null) => (dia ? `${dia}T12:00:00.000Z` : null)
 
 function construtorDeVoz(): (new () => Reconhecimento) | undefined {
   if (typeof window === 'undefined') return undefined
@@ -180,7 +180,8 @@ export default function Assistente({ loja, hoje, configurado }: { loja: number; 
     const mensagem = (sugestao ?? texto).trim()
     if ((!mensagem && !anexos.length) || pensando) return
     voz.current?.stop()
-    const historico = mensagens.map(({ papel, texto: conteudo }) => ({ papel, texto: conteudo }))
+    // O servidor só usa as 20 últimas e corta cada uma em 4000 caracteres; mandar mais só gasta o limite do corpo.
+    const historico = mensagens.slice(-20).map(({ papel, texto: conteudo }) => ({ papel, texto: conteudo.slice(0, 4000) }))
     const enviados = anexos
     setMensagens((atuais) => [...atuais, { papel: 'cliente', texto: mensagem, anexos: enviados.map(({ nome }) => nome) }])
     setTexto('')

@@ -7,12 +7,21 @@ services:
     region: virginia
     # Gratuito: dorme após 15 min sem acesso. As fotos ficam no bucket do Neon, não em disco.
     plan: free
-    buildCommand: npm ci && npm run build
+    # As migrações (src/migrations) rodam aqui, depois de o build passar, e não ao iniciar: o primeiro acesso depois
+    # de o serviço dormir não espera por elas. As variáveis de ambiente valem no build e o Neon é acessível de lá.
+    # Migra pela conexão direta: DATABASE_URL_DIRETA, ou DATABASE_URL enquanto ela ainda for a direta.
+    buildCommand: npm ci && npm run build && DATABASE_URL="${DATABASE_URL_DIRETA:-$DATABASE_URL}" npx payload migrate
     startCommand: npm start
-    autoDeployTrigger: commit
+    # Publica só depois de o CI do GitHub (.github/workflows/ci.yml) passar no commit.
+    autoDeployTrigger: checksPass
     envVars:
+      # Em execução, use a conexão -pooler do Neon (com ?sslmode=require) em DATABASE_URL e a direta (sem -pooler)
+      # em DATABASE_URL_DIRETA, usada só pelo `payload migrate` do build. Não defina DATABASE_URL_UNPOOLED aqui:
+      # o payload.config.ts a prefere e o servidor deixaria de usar o pooler.
       - key: DATABASE_URL
-        sync: false # string de conexão do Neon (com ?sslmode=require), pedida ao criar o Blueprint
+        sync: false
+      - key: DATABASE_URL_DIRETA
+        sync: false # opcional: sem ela, as migrações usam DATABASE_URL
       - key: PAYLOAD_SECRET
         generateValue: true
       # Bucket de fotos do Neon: copie os quatro valores do .env.neon (neon env pull).

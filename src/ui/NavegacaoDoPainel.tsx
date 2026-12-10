@@ -3,7 +3,7 @@ import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 
 import { contasAguardando } from '../clientes/contas'
 import { buscaDoPainel } from '../clientes/inicio-dados'
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
 import MenuDoPainel from './MenuDoPainel'
 
 /** Navegação do Dev: menu lateral no computador e barra de abas no celular. O cliente segue com o cabeçalho e o MinhasLojas. */

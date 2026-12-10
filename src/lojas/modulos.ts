@@ -2,6 +2,7 @@ import { Forbidden, type Access, type CollectionBeforeChangeHook, type Payload, 
 
 import { funcionarioComAcesso } from '../acessos/autenticacao'
 import { financeiroLiberado, type Financeiro } from '../financeiro/assinatura'
+import { isDev } from '../acessos/papeis'
 
 export type Modulo = 'loja' | 'financeiro'
 
@@ -19,8 +20,8 @@ export const usaLoja = (loja: { usaLoja?: boolean | null }) => loja.usaLoja !== 
 
 /** Lojas vinculadas ao usuário que têm o módulo contratado; o Dev usa todas. */
 export async function lojasComModulo(payload: Payload, user: Usuario, modulo: Modulo, req?: PayloadRequest): Promise<number[] | 'todas'> {
+  if (isDev(user)) return 'todas'
   if (user?.collection !== 'users') return []
-  if (user.role === 'dev') return 'todas'
   const ids = idsDasLojas(user)
   if (!ids.length) return []
   const { docs } = await payload.find({

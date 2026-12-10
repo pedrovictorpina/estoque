@@ -4,6 +4,8 @@ import { createLocalReq, getPayload } from 'payload'
 
 import { hojeEmBrasilia } from '@/acessos/datas'
 import { AcessoError } from '@/acessos/server'
+import { ErroHttp } from '@/api/erros'
+import { lerJsonComLimite } from '@/api/corpo'
 import { assistenteConfigurado, conversarComAssistente, type Anexo, type Mensagem } from '@/financeiro/app/assistente-servidor'
 import { lojasComModulo } from '@/lojas/modulos'
 
@@ -12,6 +14,22 @@ type Contexto = { params: Promise<{ loja: string }> }
 const ANEXOS_MAXIMOS = 5
 const TAMANHO_MAXIMO = 5 * 1024 * 1024
 const tamanhoDoBase64 = (dados: string) => Math.floor(dados.length * 3 / 4)
+// 5 anexos de 5 MiB em base64 ocupam 33,3 MiB; o resto cobre mensagem e histórico (20 × 4000 caracteres, ~0,5 MiB no pior caso).
+const CORPO_MAXIMO = 34 * 1024 * 1024
+const PEDIDOS_POR_DIA = 50
+
+// shortcut: contador em memória de um processo (Render tem uma instância; reinicia no deploy), mover para o banco se escalar.
+let cota = { dia: '', usados: new Map<number, number>() }
+
+/** Conta um pedido da loja no dia de Brasília; recusa com 429 quando a cota do dia acabou. */
+function consumirCota(loja: number, hoje: string) {
+  if (cota.dia !== hoje) cota = { dia: hoje, usados: new Map() }
+  const usados = cota.usados.get(loja) ?? 0
+  if (usados >= PEDIDOS_POR_DIA) {
+    throw new AcessoError(429, `Esta empresa já usou os ${PEDIDOS_POR_DIA} pedidos do assistente de hoje. Tente de novo amanhã; enquanto isso, os lançamentos podem ser feitos à mão.`)
+  }
+  cota.usados.set(loja, usados + 1)
+}
 
 function resposta(data: object, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
@@ -59,11 +77,13 @@ export async function POST(request: Request, contexto: Contexto) {
     const empresa = await payload.findByID({ collection: 'tenants', id: loja, depth: 0, overrideAccess: true, req, disableErrors: true, select: { nome: true } })
     if (!empresa) throw new AcessoError(404, 'Empresa não encontrada.')
 
-    const pedido = lerPedido(await request.json().catch(() => null))
-    const resultado = await conversarComAssistente({ req, loja, empresa: empresa.nome, hoje: hojeEmBrasilia(), ...pedido })
+    const pedido = lerPedido(await lerJsonComLimite(request, CORPO_MAXIMO))
+    const hoje = hojeEmBrasilia()
+    consumirCota(loja, hoje)
+    const resultado = await conversarComAssistente({ req, loja, empresa: empresa.nome, hoje, ...pedido })
     return resposta(resultado)
   } catch (erro) {
-    if (erro instanceof AcessoError) return resposta({ error: erro.message }, erro.status)
+    if (erro instanceof ErroHttp) return resposta({ error: erro.message }, erro.status)
     if (erro instanceof Anthropic.RateLimitError) return resposta({ error: 'O assistente está ocupado. Tente de novo em instantes.' }, 429)
     if (erro instanceof Anthropic.AuthenticationError) {
       console.error('Chave do assistente recusada', erro.message)

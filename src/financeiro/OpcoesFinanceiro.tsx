@@ -1,21 +1,23 @@
 import { notFound, redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
+import { hojeEmBrasilia } from '../acessos/datas'
 import CompartilharLink from '../clientes/CompartilharLink'
 import ContaEAcesso from '../clientes/ContaEAcesso'
-import { lojasComContas } from '../clientes/contas'
 import { OpcoesDoCliente } from '../clientes/GradeDeClientes'
 import { idDaRota, ModeloDoPainel } from '../clientes/ModeloDoPainel'
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
+import { clienteDaLoja } from '../clientes/contas'
 import { formatarPreco } from '../lojas/moeda'
 import { idDoPlano, valorMensal } from '../planos/cobranca'
 import EditorDeCobranca from '../planos/EditorDeCobranca'
 import { planosDoModulo, planosPorId } from '../planos/servidor'
 import { situacaoDoFinanceiro, type Financeiro } from './assinatura'
+import { inicioDoDiaBrasilia, meioDia } from './datas'
 import { selosDaSituacao } from './PainelFinanceiro'
 
 const dia = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' })
-const formatarDia = (data?: string | null) => data ? dia.format(new Date(data.length === 10 ? `${data}T12:00:00Z` : data)) : '—'
+const formatarDia = (data?: string | null) => data ? dia.format(new Date(data.length === 10 ? meioDia(data) : data)) : '—'
 
 /** /admin/financeiro/clientes/:id — opções do financeiro de um cliente, só para o Dev. */
 export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
@@ -23,7 +25,7 @@ export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
   if (!req.user) redirect('/admin/login')
   if (!isDev(req.user)) notFound()
   const id = idDaRota(props)
-  const cliente = (await lojasComContas(req)).find(({ loja }) => loja.id === id)
+  const cliente = id ? await clienteDaLoja(req, id) : undefined
   if (!cliente) notFound()
   const { loja, conta, imagem } = cliente
   const financeiro = loja.financeiro as Financeiro | undefined
@@ -35,7 +37,7 @@ export default async function OpcoesFinanceiro(props: AdminViewServerProps) {
   const [{ totalDocs: lancamentos }, { docs: [ultimo] }, { totalDocs: atrasados }] = await Promise.all([
     req.payload.count({ collection: 'lancamentos-financeiros', overrideAccess: true, req, where: onde }),
     req.payload.find({ collection: 'lancamentos-financeiros', depth: 0, limit: 1, pagination: false, sort: '-updatedAt', overrideAccess: true, req, select: { updatedAt: true }, where: onde }),
-    req.payload.count({ collection: 'lancamentos-financeiros', overrideAccess: true, req, where: { ...onde, pagoEm: { exists: false }, vencimento: { less_than: new Date().toISOString() } } }),
+    req.payload.count({ collection: 'lancamentos-financeiros', overrideAccess: true, req, where: { ...onde, pagoEm: { exists: false }, vencimento: { less_than: inicioDoDiaBrasilia(hojeEmBrasilia()) } } }),
   ])
 
   // Quem abrir sem estar conectado passa pelo login e volta direto ao aplicativo.

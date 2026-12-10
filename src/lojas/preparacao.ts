@@ -10,13 +10,13 @@ export function etapasDaLoja(loja: Pick<Tenant, 'id' | 'logo' | 'logoUrl' | 'cor
 }
 
 export async function lojasComProdutoPublicado(payload: Payload, user: PayloadRequest['user'], ids: number[]) {
-  if (!ids.length) return new Set<number>()
-  const { docs } = await payload.find({
-    collection: 'products', depth: 0, pagination: false, overrideAccess: false, user,
-    select: { tenant: true }, where: { tenant: { in: ids }, publicado: { equals: true } },
-  })
-  return new Set(docs.flatMap(({ tenant }) => {
-    const id = typeof tenant === 'object' ? tenant?.id : tenant
-    return id == null ? [] : [id]
+  // shortcut: uma consulta de um produto por loja (as telas listam poucas lojas), trocar por SELECT DISTINCT com o mesmo filtro de acesso se passar de centenas
+  const comProduto = await Promise.all(ids.map(async (id) => {
+    const { docs } = await payload.find({
+      collection: 'products', depth: 0, limit: 1, pagination: false, overrideAccess: false, user,
+      select: {}, where: { tenant: { equals: id }, publicado: { equals: true } },
+    })
+    return docs.length ? [id] : []
   }))
+  return new Set(comProduto.flat())
 }

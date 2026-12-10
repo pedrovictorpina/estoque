@@ -1,12 +1,12 @@
 import { notFound, redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
-import { lojasComContas } from '../../clientes/contas'
+import { clienteDaLoja } from '../../clientes/contas'
 import ContaEAcesso from '../../clientes/ContaEAcesso'
 import { OpcoesDoCliente } from '../../clientes/GradeDeClientes'
 import { idDaRota, ModeloDoPainel } from '../../clientes/ModeloDoPainel'
 import { financeiroLiberado, type Financeiro } from '../../financeiro/assinatura'
-import { isDev } from '../../lojas/collections'
+import { isDev } from '../../acessos/papeis'
 import { formatarPreco } from '../../lojas/moeda'
 import { usaLoja } from '../../lojas/modulos'
 import { idDoPlano, valorMensal, type Cobranca } from '../../planos/cobranca'
@@ -21,7 +21,7 @@ export default async function OpcoesEstoque(props: AdminViewServerProps) {
   if (!req.user) redirect('/admin/login')
   if (!isDev(req.user)) notFound()
   const id = idDaRota(props)
-  const cliente = (await lojasComContas(req)).find(({ loja }) => loja.id === id)
+  const cliente = id ? await clienteDaLoja(req, id) : undefined
   if (!cliente || !usaLoja(cliente.loja)) notFound()
   const { loja, conta, imagem } = cliente
   const cobranca = loja.cobrancaEstoque as Cobranca | undefined

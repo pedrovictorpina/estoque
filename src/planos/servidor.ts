@@ -13,28 +13,24 @@ export const planosSugeridos: Sugestao[] = [
   { modulo: 'financeiro', nome: 'Profissional', precoCentavos: 8990, descricao: 'Com o assistente que organiza por você.', recursos: ['Tudo do Essencial', 'Assistente com IA (lê extratos e propõe lançamentos)', 'Planejamento de 18 meses', 'Suporte prioritário'] },
 ]
 
-/** Cria os planos sugeridos do módulo quando ele ainda não tem nenhum (idempotente).
- * shortcut: duas primeiras visitas ao mesmo tempo podem duplicar os planos; apague o repetido na aba Planos. Use um lock se virar problema. */
-async function garantirPlanosSugeridos(payload: Payload, modulo: ModuloDoPlano) {
-  const { totalDocs } = await payload.count({ collection: 'planos', overrideAccess: true, where: { modulo: { equals: modulo } } })
-  if (totalDocs) return
-  const sugeridos = planosSugeridos.filter((plano) => plano.modulo === modulo)
-  for (const [ordem, { recursos, ...plano }] of sugeridos.entries()) {
-    const criado = await payload.create({ collection: 'planos', overrideAccess: true, data: { ...plano, ordem, recursos: recursos.map((texto) => ({ texto })) } })
-    // Clientes do financeiro com o plano da lista antiga passam a apontar para o plano novo, mantendo o valor que pagam.
-    const antigo = { Essencial: 'essencial', Profissional: 'profissional' }[plano.nome]
-    if (modulo === 'financeiro' && antigo) {
-      await payload.update({
-        collection: 'tenants', overrideAccess: true, data: { financeiro: { planoContratado: criado.id } },
-        where: { 'financeiro.plano': { equals: antigo }, 'financeiro.planoContratado': { exists: false } },
-      })
+/**
+ * Cria os planos sugeridos de cada módulo que ainda não tem nenhum (idempotente). Para seed e migração de bancos novos;
+ * a leitura não cria nada, então planos apagados pelo Dev continuam apagados.
+ * shortcut: duas chamadas ao mesmo tempo podem duplicar os planos; apague o repetido na aba Planos. Use um lock se virar problema.
+ */
+export async function criarPlanosSugeridos(payload: Payload, req?: PayloadRequest) {
+  for (const modulo of ['estoque', 'financeiro'] as const) {
+    const { totalDocs } = await payload.count({ collection: 'planos', overrideAccess: true, req, where: { modulo: { equals: modulo } } })
+    if (totalDocs) continue
+    const sugeridos = planosSugeridos.filter((plano) => plano.modulo === modulo)
+    for (const [ordem, { recursos, ...plano }] of sugeridos.entries()) {
+      await payload.create({ collection: 'planos', overrideAccess: true, req, data: { ...plano, ordem, recursos: recursos.map((texto) => ({ texto })) } })
     }
   }
 }
 
-/** Todos os planos, por id, criando os sugeridos na primeira vez. Leitura interna (preços são do Dev): chame depois de isDev. */
+/** Todos os planos, por id. Leitura interna (preços são do Dev): chame depois de isDev. */
 export async function planosPorId(payload: Payload, req?: PayloadRequest) {
-  await Promise.all([garantirPlanosSugeridos(payload, 'estoque'), garantirPlanosSugeridos(payload, 'financeiro')])
   const { docs } = await payload.find({ collection: 'planos', depth: 0, limit: 200, pagination: false, sort: 'ordem', overrideAccess: true, req })
   return new Map(docs.map((plano) => [plano.id, plano as PlanoResumo]))
 }

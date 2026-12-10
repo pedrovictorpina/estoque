@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Payload, PayloadRequest } from 'payload'
 
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
 import ConviteCliente from '../lojas/ConviteCliente'
 import { formatarPreco } from '../lojas/moeda'
 import { dadosDoInicio, haQuanto, type Atividade, type MesDeReceita, type Pendencia } from './inicio-dados'

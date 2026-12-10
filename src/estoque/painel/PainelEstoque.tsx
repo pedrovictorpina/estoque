@@ -6,7 +6,7 @@ import type { AdminViewServerProps } from 'payload'
 
 import { AvisoVisaoDoCliente, Voltar } from '../../clientes/GradeDeClientes'
 import { ModeloDoPainel } from '../../clientes/ModeloDoPainel'
-import { isDev } from '../../lojas/collections'
+import { isDev } from '../../acessos/papeis'
 import PainelPlanilhas from '../planilhas/PainelPlanilhas'
 import ClientesDoEstoque from './ClientesDoEstoque'
 import { ErroPainelEstoque, obterPainel, obterRelatorio, rotulosMovimento } from './dados'

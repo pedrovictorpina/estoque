@@ -1,8 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { PayloadRequest, Where } from 'payload'
 
+import { somarDias } from '../../acessos/datas'
 import { AcessoError } from '../../acessos/server'
 import { formatarPreco } from '../../lojas/moeda'
+import { inicioDoDiaBrasilia, meioDia } from '../datas'
 import { situacaoDoLancamento, type Lancamento } from './dados'
 
 /** O que o assistente propõe; só vira alteração quando o cliente confirma no app (pela REST, com o access dele). */
@@ -21,7 +23,10 @@ export type Anexo = { nome: string; tipo: string; dados: string }
 export type Mensagem = { papel: 'cliente' | 'assistente'; texto: string }
 
 const MODELO = 'claude-opus-5-5'
-const VOLTAS_MAXIMAS = 8
+// Um pedido típico é buscar, propor e responder; 5 voltas sobram para uma correção. Cada volta reenvia a conversa inteira.
+const VOLTAS_MAXIMAS = 5
+// A resposta é curta; o maior caso é uma lista de propostas (um ano de contas mensais cabe com folga).
+const TOKENS_POR_RESPOSTA = 8000
 const dia = /^\d{4}-\d{2}-\d{2}$/
 const imagens = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'] as const
 
@@ -48,7 +53,7 @@ const ferramentas: Anthropic.Beta.BetaTool[] = [
   },
   {
     name: 'propor_alteracoes',
-    description: 'Propõe criar, editar, excluir, dar baixa (marcar_pago) ou reabrir lançamentos. Nada é gravado agora: o cliente vê a lista e confirma. Em editar, preencha só os campos que mudam e deixe os outros null.',
+    description: 'Propõe criar, editar, excluir, dar baixa (marcar_pago) ou reabrir lançamentos. Nada é gravado agora: o cliente vê a lista e confirma. Envie sempre a lista completa: cada chamada substitui a anterior. Em editar, preencha só os campos que mudam e deixe os outros null.',
     strict: true,
     input_schema: {
       type: 'object',
@@ -91,7 +96,7 @@ function instrucoes(empresa: string, hoje: string) {
 
 function validarDia(texto: unknown, campo: string) {
   if (texto === null) return null
-  if (typeof texto !== 'string' || !dia.test(texto) || Number.isNaN(Date.parse(`${texto}T12:00:00Z`))) throw new Error(`${campo} precisa ser AAAA-MM-DD.`)
+  if (typeof texto !== 'string' || !dia.test(texto) || Number.isNaN(Date.parse(meioDia(texto)))) throw new Error(`${campo} precisa ser AAAA-MM-DD.`)
   return texto
 }
 
@@ -121,14 +126,15 @@ export async function conversarComAssistente({ req, loja, empresa, hoje, histori
     where: { and: [{ tenant: { equals: loja } }, ...where] },
   })).docs as Lancamento[]
 
-  const propostas: Proposta[] = []
+  // Só a última lista válida vale: se o modelo corrige ou repete a proposta, os itens não aparecem em dobro.
+  let propostas: Proposta[] = []
 
   async function executar(nome: string, entrada: Record<string, unknown>): Promise<string> {
     if (nome === 'buscar_lancamentos') {
       const de = validarDia(entrada.de, 'de')
       const ate = validarDia(entrada.ate, 'ate')
       if (!de || !ate) throw new Error('Informe de e ate.')
-      const filtros: Where[] = [{ vencimento: { greater_than_equal: `${de}T00:00:00.000Z`, less_than_equal: `${ate}T23:59:59.999Z` } }]
+      const filtros: Where[] = [{ vencimento: { greater_than_equal: inicioDoDiaBrasilia(de), less_than: inicioDoDiaBrasilia(somarDias(ate, 1)) } }]
       if (typeof entrada.texto === 'string' && entrada.texto.trim()) filtros.push({ descricao: { like: entrada.texto.trim() } })
       if (entrada.tipo === 'receber' || entrada.tipo === 'pagar') filtros.push({ tipo: { equals: entrada.tipo } })
       const itens = await buscar(filtros)
@@ -142,21 +148,23 @@ export async function conversarComAssistente({ req, loja, empresa, hoje, histori
       const lista = Array.isArray(entrada.alteracoes) ? entrada.alteracoes as Proposta[] : []
       const ids = lista.map(({ id }) => id).filter((id): id is number => Number.isSafeInteger(id))
       const existentes = ids.length ? await buscar([{ id: { in: ids } }]) : []
-      for (const item of lista) {
+      // Valida a lista toda antes de guardar: um item inválido descarta a chamada inteira, e o modelo reenvia a lista corrigida.
+      const validas = lista.map((item): Proposta => {
         const atual = existentes.find(({ id }) => id === item.id)
         if (item.acao !== 'criar' && !atual) throw new Error(`O lançamento ${item.id} não existe nesta empresa. Busque de novo.`)
         if (item.acao === 'criar' && (!item.tipo || !item.descricao?.trim() || !item.valorCentavos || !item.vencimento)) throw new Error('Para criar, informe tipo, descrição, valor e vencimento.')
         if (item.valorCentavos !== null && (!Number.isSafeInteger(item.valorCentavos) || item.valorCentavos <= 0)) throw new Error('Valor precisa ser em centavos e maior que zero.')
-        propostas.push({
+        return {
           ...item,
           descricao: item.descricao?.trim().slice(0, 160) ?? null,
           observacao: item.observacao?.trim().slice(0, 500) || null,
           vencimento: validarDia(item.vencimento, 'vencimento'),
           pagoEm: validarDia(item.pagoEm, 'pagoEm'),
           ...(atual && { atual: { descricao: atual.descricao, valorCentavos: atual.valorCentavos, vencimento: atual.vencimento, tipo: atual.tipo } }),
-        })
-      }
-      return `${lista.length} alteração(ões) prontas e aguardando a confirmação do cliente.`
+        }
+      })
+      propostas = validas
+      return `${validas.length} alteração(ões) prontas e aguardando a confirmação do cliente. Esta lista substitui qualquer proposta anterior deste pedido.`
     }
     throw new Error(`Ferramenta desconhecida: ${nome}`)
   }
@@ -171,8 +179,10 @@ export async function conversarComAssistente({ req, loja, empresa, hoje, histori
   for (let volta = 0; volta < VOLTAS_MAXIMAS; volta++) {
     const resposta = await cliente.beta.messages.create({
       model: MODELO,
-      max_tokens: 16000,
+      max_tokens: TOKENS_POR_RESPOSTA,
       betas: ['server-side-fallback-2026-07-01'],
+      // Cache automático até o último bloco: nas voltas seguintes, ferramentas, system, anexos e conversa saem do cache (leitura bem mais barata).
+      cache_control: { type: 'ephemeral' },
       fallbacks: 'default',
       output_config: { effort: 'medium' },
       system: instrucoes(empresa, hoje),

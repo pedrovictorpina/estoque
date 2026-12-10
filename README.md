@@ -39,8 +39,8 @@ Em **Lojas → Dados da loja** é possível enviar um logotipo quadrado, ajustar
 O `render.yaml` descreve o serviço no plano gratuito. As fotos e os logos ficam no bucket `fotos-produtos` do Neon, declarado no `neon.ts`, porque o plano gratuito do Render não tem disco. No gratuito, o serviço dorme após 15 minutos sem acesso, e a primeira visita depois disso demora cerca de um minuto.
 
 1. No [Neon](https://console.neon.tech), crie um projeto na região AWS US East (N. Virginia), a mesma do serviço no Render. Ligue o repositório (`neon link`), crie o bucket (`neon deploy --no-env-pull`) e baixe as variáveis para um arquivo à parte: `neon env pull --file .env.neon`.
-2. No [Render](https://dashboard.render.com), escolha **New → Blueprint** e selecione este repositório. Em `DATABASE_URL`, cole o valor de `DATABASE_URL_UNPOOLED` do `.env.neon` (conexão direta, sem `-pooler`). Cole também os quatro `AWS_*` do mesmo arquivo. A `ANTHROPIC_API_KEY` é opcional e liga o assistente do financeiro. O `PAYLOAD_SECRET` é gerado pelo Render.
-3. Aguarde a primeira publicação. Ao iniciar, o servidor aplica as migrações de `src/migrations` e cria as tabelas no Neon.
+2. No [Render](https://dashboard.render.com), escolha **New → Blueprint** e selecione este repositório. Em `DATABASE_URL`, cole a conexão com `-pooler` do `.env.neon` (`DATABASE_URL`), usada pelo servidor. Em `DATABASE_URL_DIRETA`, cole a `DATABASE_URL_UNPOOLED` (conexão direta, sem `-pooler`), usada só para migrar no build. Cole também os quatro `AWS_*` do mesmo arquivo. A `ANTHROPIC_API_KEY` é opcional e liga o assistente do financeiro. O `PAYLOAD_SECRET` é gerado pelo Render.
+3. Aguarde a primeira publicação. No build, o Render aplica as migrações de `src/migrations` e cria as tabelas no Neon (com os planos sugeridos). Depois disso, cada commit na `main` só é publicado quando o CI do GitHub passa.
 4. Crie a sua conta Dev pelo seu computador, apontando para o Neon. O cadastro de primeiro usuário pela web é bloqueado de propósito. No PowerShell, com o `PAYLOAD_SECRET` copiado do Render (Environment do serviço):
 
    ```powershell

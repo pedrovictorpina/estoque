@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Banco de teste igual ao compose.yaml; o seed só roda com estoque_demo em localhost:55487 e ESTOQUE_DEMO_LOCAL=1.
+env:
+  DATABASE_URL: postgresql://estoque_poc:estoque_local@127.0.0.1:55487/estoque_demo
+  PAYLOAD_SECRET: segredo-de-teste-do-ci-nao-use-em-producao
+  ESTOQUE_DEMO_LOCAL: '1'
+  ESTOQUE_DEMO_PASSWORD: senha-de-teste-do-ci
+  NEXT_PUBLIC_SERVER_URL: http://localhost:3018
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checagens:
+    name: Tipos e unitários
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+  integracao:
+    name: Integração (Payload + PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: estoque_demo
+          POSTGRES_USER: estoque_poc
+          POSTGRES_PASSWORD: estoque_local
+        ports:
+          - 55487:5432
+        options: >-
+          --health-cmd "pg_isready -U estoque_poc -d estoque_demo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Os arquivos dividem o mesmo banco: um de cada vez. A cobertura só é reportada, não barra o build.
+      - name: Testes de integração com cobertura
+        run: >-
+          npx tsx --test --test-force-exit --test-concurrency=1
+          --experimental-test-coverage --test-coverage-include='src/**'
+          tests/*.int.test.ts
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: estoque_demo
+          POSTGRES_USER: estoque_poc
+          POSTGRES_PASSWORD: estoque_local
+        ports:
+          - 55487:5432
+        options: >-
+          --health-cmd "pg_isready -U estoque_poc -d estoque_demo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run seed:demo
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

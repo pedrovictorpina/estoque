@@ -235,7 +235,6 @@ export interface Tenant {
      * Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.
      */
     ate?: string | null;
-    plano?: ('essencial' | 'profissional' | 'personalizado') | null;
     planoContratado?: (number | null) | Plano;
     /**
      * Sem tipo escolhido, vale o valor digitado e, sem ele, o preço do plano.
@@ -269,6 +268,16 @@ export interface FotosProduto {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -595,7 +604,6 @@ export interface TenantsSelect<T extends boolean = true> {
     | {
         ativo?: T;
         ate?: T;
-        plano?: T;
         planoContratado?: T;
         tipoDeValor?: T;
         descontoPercentual?: T;
@@ -652,6 +660,20 @@ export interface FotosProdutosSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -15,7 +15,7 @@
 .boasVindas p { color: var(--theme-elevation-700); }
 .boasVindas ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
 .boasVindas button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--app-borda, var(--theme-elevation-250));
   border-radius: 999px;
@@ -131,7 +131,8 @@
   background: var(--botao-secundario);
   font-size: .8125rem;
 }
-.anexos button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--theme-text); font-size: 1.125rem; cursor: pointer; }
+/* 44px de toque sem engordar o chip: a margem negativa devolve o espaço. */
+.anexos button { width: 44px; height: 44px; margin: -4px -4px -4px 0; border: 0; border-radius: 50%; background: none; color: var(--theme-text); font-size: 1.125rem; cursor: pointer; }
 .privacidade { padding: 0 10px 2px; color: var(--theme-elevation-600); font-size: .6875rem; }
 
 .desligado {

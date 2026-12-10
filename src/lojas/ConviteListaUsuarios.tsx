@@ -1,6 +1,6 @@
 import type { BeforeListServerProps } from 'payload'
 
-import { isDev } from './collections'
+import { isDev } from '../acessos/papeis'
 import ConviteCliente from './ConviteCliente'
 import styles from './convite-cliente.module.css'
 

@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
+import { cache } from 'react'
 
 import type { Product, Tenant } from '@/payload-types'
 
@@ -32,24 +33,25 @@ function produtoPublico({ id, nome, descricao, precoCentavos, estoque, fotos }: 
       if (!foto || typeof foto !== 'object') return []
       const lojaDaFoto = typeof foto.tenant === 'object' ? foto.tenant?.id : foto.tenant
       if (lojaDaFoto !== loja.id) return []
-      return [{ id: foto.id, alt: foto.alt, src: `${caminhoDaLoja}/fotos/${foto.id}`,
-        width: foto.width ?? undefined, height: foto.height ?? undefined }]
+      const src = `${caminhoDaLoja}/fotos/${foto.id}`
+      const larguraDoCartao = foto.sizes?.card?.width
+      return [{ id: foto.id, alt: foto.alt, src,
+        width: foto.width ?? undefined, height: foto.height ?? undefined,
+        // Só fotos com o tamanho cartão gerado entram no srcset; as antigas seguem só com o original.
+        srcSet: larguraDoCartao && foto.width ? `${src}?tamanho=card ${larguraDoCartao}w, ${src} ${foto.width}w` : undefined }]
     }),
   }
 }
 
 export async function buscarProdutoPublico(slug: string, produtoId: string) {
   if (!/^[1-9]\d*$/.test(produtoId) || !Number.isSafeInteger(Number(produtoId))) return null
-  const payload = await getPayload({ config })
-  const { docs: [loja] } = await payload.find({
-    collection: 'tenants', depth: 0, limit: 1, overrideAccess: true, select: camposLoja,
-    where: { slug: { equals: slug }, vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
-  })
+  const loja = await buscarLojaDaVitrine(slug)
   if (!loja) return null
+  const payload = await getPayload({ config })
   const { docs: [produto] } = await payload.find({
     collection: 'products', depth: 1, limit: 1, overrideAccess: true,
     select: { nome: true, descricao: true, precoCentavos: true, estoque: true, fotos: true },
-    populate: { 'fotos-produtos': { alt: true, width: true, height: true, tenant: true } },
+    populate: { 'fotos-produtos': { alt: true, width: true, height: true, tenant: true, sizes: { card: { width: true } } } },
     where: { and: [{ id: { equals: Number(produtoId) } }, { tenant: { equals: loja.id } }, { publicado: { equals: true } }] },
   })
   return produto ? { loja: lojaPublica(loja), produto: produtoPublico(produto, loja) } : null
@@ -72,7 +74,8 @@ export async function listarLojasPublicadas() {
 
 export type FiltrosVitrine = { busca?: string; categoria?: string; ordem?: string }
 
-export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSolicitados = 10, filtros: FiltrosVitrine = {}) {
+/** Loja publicada pelo slug; em `cache()` para o metadata e a página da vitrine lerem uma vez só por pedido. */
+export const buscarLojaDaVitrine = cache(async (slug: string) => {
   const payload = await getPayload({ config })
   const { docs: [loja] } = await payload.find({
     collection: 'tenants',
@@ -82,8 +85,13 @@ export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSol
     select: camposLoja,
     where: { slug: { equals: slug }, vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
   })
+  return loja ?? null
+})
 
+export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSolicitados = 10, filtros: FiltrosVitrine = {}) {
+  const loja = await buscarLojaDaVitrine(slug)
   if (!loja) return null
+  const payload = await getPayload({ config })
 
   const itensPorPagina = [10, 25, 50, 100].includes(itensSolicitados) ? itensSolicitados : 10
   const pagina = Number.isSafeInteger(paginaSolicitada) && paginaSolicitada > 0 ? paginaSolicitada : 1
@@ -94,11 +102,13 @@ export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSol
   if (busca) condicoes.push({ or: [{ nome: { like: busca } }, { descricao: { like: busca } }] })
   if (categoria) condicoes.push({ categoria: { equals: categoria } })
   const filtro: Where = { and: condicoes }
-  const categorias = await payload.find({
-    collection: 'categorias', depth: 0, overrideAccess: true, pagination: false,
-    select: { nome: true }, sort: 'nome', where: { tenant: { equals: loja.id } },
-  })
-  const { totalDocs } = await payload.count({ collection: 'products', overrideAccess: true, where: filtro })
+  const [categorias, { totalDocs }] = await Promise.all([
+    payload.find({
+      collection: 'categorias', depth: 0, overrideAccess: true, pagination: false,
+      select: { nome: true }, sort: 'nome', where: { tenant: { equals: loja.id } },
+    }),
+    payload.count({ collection: 'products', overrideAccess: true, where: filtro }),
+  ])
   const paginaValida = Math.min(pagina, Math.max(1, Math.ceil(totalDocs / itensPorPagina)))
   const consulta = {
     collection: 'products' as const,
@@ -106,7 +116,7 @@ export async function buscarVitrine(slug: string, paginaSolicitada = 1, itensSol
     overrideAccess: true as const,
     limit: itensPorPagina,
     select: { nome: true, descricao: true, precoCentavos: true, estoque: true, fotos: true } as const,
-    populate: { 'fotos-produtos': { alt: true, width: true, height: true, tenant: true } } as const,
+    populate: { 'fotos-produtos': { alt: true, width: true, height: true, tenant: true, sizes: { card: { width: true } } } } as const,
     sort: ordem === 'menor-preco' ? ['precoCentavos', 'nome', 'id'] : ordem === 'maior-preco' ? ['-precoCentavos', 'nome', 'id'] : ['nome', 'id'],
     where: filtro,
   }

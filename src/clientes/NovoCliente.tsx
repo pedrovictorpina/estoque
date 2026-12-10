@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation'
 import type { AdminViewServerProps } from 'payload'
 
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
 import { planosDoModulo, planosPorId } from '../planos/servidor'
 import { contasAguardando } from './contas'
 import FormularioNovoCliente from './FormularioNovoCliente'

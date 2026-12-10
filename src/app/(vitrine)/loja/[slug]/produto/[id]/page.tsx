@@ -44,7 +44,7 @@ export default async function DetalhesDoProduto({ params, searchParams }: Props)
           <section className={estilos.galeria} aria-label={`Fotos de ${produto.nome}`}>
             {produto.fotos.length ? (
               <ul className={estilos.fotos} role="list">
-                {produto.fotos.map((foto) => <li key={foto.id}><ImagemComEsqueleto src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} /></li>)}
+                {produto.fotos.map((foto, posicao) => <li key={foto.id}><ImagemComEsqueleto src={foto.src} alt={foto.alt} width={foto.width} height={foto.height} prioridade={posicao === 0} /></li>)}
               </ul>
             ) : (
               <div className={estilos.semFoto}>

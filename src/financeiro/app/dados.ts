@@ -1,6 +1,7 @@
 import type { PayloadRequest, Where } from 'payload'
 
 import { hojeEmBrasilia } from '../../acessos/datas'
+import { inicioDoDiaBrasilia as inicioDoDia } from '../datas'
 
 export type Lancamento = {
   id: number
@@ -12,9 +13,6 @@ export type Lancamento = {
   observacao?: string | null
 }
 export type Situacao = 'pago' | 'aberto' | 'atrasado'
-
-/** Meia-noite de Brasília (UTC-3) do dia informado, para filtrar datas gravadas em UTC. */
-const inicioDoDia = (dia: string) => `${dia}T03:00:00.000Z`
 
 export function mesValido(mes: string) {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(mes)
@@ -66,7 +64,7 @@ export async function dadosDoFinanceiro(req: PayloadRequest, loja: number, mes: 
   }
 }
 
-export type MesDoPeriodo = { mes: string; entradas: number; saidas: number; emAberto: number; lancamentos: Lancamento[] }
+export type MesDoPeriodo = { mes: string; entradas: number; saidas: number; abertoReceber: number; abertoPagar: number; lancamentos: Lancamento[] }
 
 /** Lançamentos de `quantidade` meses a partir de `inicio`, já separados por mês. */
 export async function dadosDoPeriodo(req: PayloadRequest, loja: number, inicio: string, quantidade: number): Promise<MesDoPeriodo[]> {
@@ -82,7 +80,8 @@ export async function dadosDoPeriodo(req: PayloadRequest, loja: number, inicio: 
       mes,
       entradas: somar(itens, (l) => l.tipo === 'receber'),
       saidas: somar(itens, (l) => l.tipo === 'pagar'),
-      emAberto: somar(itens, (l) => !l.pagoEm),
+      abertoReceber: somar(itens, (l) => l.tipo === 'receber' && !l.pagoEm),
+      abertoPagar: somar(itens, (l) => l.tipo === 'pagar' && !l.pagoEm),
       lancamentos: itens,
     }
   })

@@ -1,14 +1,17 @@
 import Link from 'next/link'
+import { unstable_cache } from 'next/cache'
 
 import { listarLojasPublicadas } from '@/lojas/vitrine'
 
 import estilos from './lojas.module.css'
 import { corDaMarca, fundoDaFachada, Marca } from './marca'
 
+// Dinâmica para o build não abrir o banco (no Render o build não deve depender dele); a lista vem do cache de dados por 60s.
 export const dynamic = 'force-dynamic'
+const lojasEmCache = unstable_cache(listarLojasPublicadas, ['lojas-publicadas'], { revalidate: 60 })
 
 export default async function Lojas() {
-  const lojas = await listarLojasPublicadas()
+  const lojas = await lojasEmCache()
 
   return (
     <div className="vitrine">

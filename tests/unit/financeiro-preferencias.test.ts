@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { lerPreferencias } from '../src/financeiro/app/preferencias'
+import { lerPreferencias } from '../../src/financeiro/app/preferencias'
 
 test('não aplica o novo estilo automaticamente', () => {
   assert.deepEqual(lerPreferencias(undefined), { visual: 'padrao', acento: 'verde', ocultos: [] })

@@ -1,6 +1,6 @@
+import { diaEmBrasilia, meioDia } from '../datas'
 import { somarMeses, type Lancamento } from './dados'
 
-const diaBrasilia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' })
 export type Parcela = { id: number; nome: string; valor: number; quantidade: number; inicio: string }
 
 export function preverCaixa(hoje: string, saldo: number, lancamentos: Lancamento[], gasto = 0) {
@@ -8,7 +8,7 @@ export function preverCaixa(hoje: string, saldo: number, lancamentos: Lancamento
   const eventos = new Map<string, Lancamento[]>()
   for (const item of new Map(lancamentos.map((l) => [l.id, l])).values()) {
     if (item.pagoEm) continue
-    const vencimento = diaBrasilia.format(new Date(item.vencimento))
+    const vencimento = diaEmBrasilia(item.vencimento)
     if (vencimento >= proximoMes || (item.tipo === 'receber' && vencimento < hoje)) continue
     const dia = vencimento < hoje ? hoje : vencimento
     eventos.set(dia, [...(eventos.get(dia) ?? []), item])
@@ -16,7 +16,7 @@ export function preverCaixa(hoje: string, saldo: number, lancamentos: Lancamento
   const dias: { dia: string; saldo: number; eventos: Lancamento[] }[] = []
   let saldoFinal = saldo - gasto
   let porDia = saldoFinal
-  const data = new Date(hoje + 'T12:00:00Z')
+  const data = new Date(meioDia(hoje))
   for (let dia = hoje; dia < proximoMes; data.setUTCDate(data.getUTCDate() + 1), dia = data.toISOString().slice(0, 10)) {
     const contas = eventos.get(dia) ?? []
     for (const item of contas) saldoFinal += item.valorCentavos * (item.tipo === 'receber' ? 1 : -1)

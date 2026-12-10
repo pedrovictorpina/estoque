@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
+import { meioDia } from '../datas'
 import type { Lancamento, Situacao } from './dados'
 import FormularioLancamento, { salvarLancamento } from './FormularioLancamento'
 import styles from './aplicativo.module.css'
@@ -82,7 +83,7 @@ export function AlternarPagamento({ lancamento, situacao, hoje }: { lancamento: 
       <button type="button" className={styles.circulo} data-marcado={pago || undefined} aria-pressed={pago} disabled={ocupado}
         aria-label={pago ? `Reabrir ${lancamento.descricao}` : `Marcar ${lancamento.descricao} como ${verbo}`}
         title={pago ? 'Reabrir' : `Marcar ${verbo}`}
-        onClick={() => executar(() => salvarLancamento(lancamento.id, { pagoEm: pago ? null : `${hoje}T12:00:00.000Z` }))}>
+        onClick={() => executar(() => salvarLancamento(lancamento.id, { pagoEm: pago ? null : meioDia(hoje) }))}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 12.5 3.2 3.2L17 9" /></svg>
       </button>
       {erro && <span className={styles.erroDaLinha} role="alert">{erro}</span>}

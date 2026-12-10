@@ -1,7 +1,8 @@
-import type { CollectionBeforeChangeHook, Field, PayloadRequest } from 'payload'
+import type { CollectionBeforeChangeHook, Field } from 'payload'
 
 import { dataCivilValida, hojeEmBrasilia, somarDias } from '../acessos/datas'
 import { camposDeCobranca, type Cobranca } from '../planos/cobranca'
+import { devOnly } from '../acessos/papeis'
 
 export type Financeiro = Cobranca & {
   ativo?: boolean | null
@@ -10,13 +11,6 @@ export type Financeiro = Cobranca & {
 }
 
 export type SituacaoFinanceiro = 'inativo' | 'ativo' | 'vencendo' | 'expirado'
-
-// shortcut: lista fixa de antes da collection `planos`; fica oculta para não apagar a coluna com dados. Remova numa migração.
-const planosAntigos = [
-  { label: 'Essencial', value: 'essencial' },
-  { label: 'Profissional', value: 'profissional' },
-  { label: 'Personalizado', value: 'personalizado' },
-]
 
 export function situacaoDoFinanceiro(financeiro?: Financeiro | null, agora = new Date()): SituacaoFinanceiro {
   if (!financeiro?.ativo) return 'inativo'
@@ -29,14 +23,12 @@ export function situacaoDoFinanceiro(financeiro?: Financeiro | null, agora = new
 export const financeiroLiberado = (financeiro?: Financeiro | null) =>
   ['ativo', 'vencendo'].includes(situacaoDoFinanceiro(financeiro))
 
-const somenteDev = ({ req }: { req: PayloadRequest }) => req.user?.collection === 'users' && req.user.role === 'dev'
-
 // Só a plataforma vê e altera a assinatura; o cliente apenas usa o financeiro quando liberado.
 export const campoFinanceiro: Field = {
   name: 'financeiro',
   type: 'group',
   label: false,
-  access: { read: somenteDev, create: somenteDev, update: somenteDev },
+  access: { read: devOnly, create: devOnly, update: devOnly },
   fields: [
     {
       name: 'ativo', label: 'Financeiro liberado para esta loja', type: 'checkbox', defaultValue: false,
@@ -46,7 +38,6 @@ export const campoFinanceiro: Field = {
       admin: { description: 'Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.', placeholder: 'AAAA-MM-DD' },
       validate: (value: unknown) => value == null || value === '' || dataCivilValida(value) || 'Informe uma data válida no formato AAAA-MM-DD.',
     },
-    { name: 'plano', label: 'Plano (antigo)', type: 'select', options: planosAntigos, admin: { hidden: true } },
     ...camposDeCobranca('financeiro'),
     {
       name: 'ativadoEm', label: 'Ativado em', type: 'date',

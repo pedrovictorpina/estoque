@@ -11,9 +11,9 @@ import { Convites } from './convites/collection'
 import { inviteOrigins } from './convites/server'
 import { MovimentacoesEstoque } from './estoque/collection'
 import { LancamentosFinanceiros } from './financeiro/collection'
-import { Categorias, FotosProdutos, isDev, Products, Tenants, Users } from './lojas/collections'
+import { Categorias, FotosProdutos, Products, Tenants, Users } from './lojas/collections'
+import { isDev } from './acessos/papeis'
 import { bucketDasFotos } from './lojas/fotos-storage'
-import { migrations } from './migrations'
 import { textosDoPainel } from './painel-idioma'
 import { Planos } from './planos/collection'
 
@@ -50,12 +50,10 @@ export default buildConfig({
   collections: [Users, Tenants, Products, Categorias, FotosProdutos, Convites, HistoricoAcessos, MovimentacoesEstoque, LancamentosFinanceiros, Planos],
   csrf: inviteOrigins(serverURL),
   db: postgresAdapter({
-    // Neon: conexão direta (sem -pooler), porque as migrações rodam ao iniciar e o servidor já mantém o próprio pool.
+    // No Render, DATABASE_URL pode ser a conexão -pooler do Neon: as migrações rodam no build, pela direta (ver render.yaml).
     pool: { connectionString: conexaoDoBanco },
     // O push do Payload altera o schema sem migração: só no banco local, nunca no Neon (ex.: npm run dev:prod).
     push: bancoLocal,
-    // Em produção o schema vem das migrações (src/migrations), aplicadas ao iniciar.
-    prodMigrations: migrations,
   }),
   i18n: {
     fallbackLanguage: 'pt',

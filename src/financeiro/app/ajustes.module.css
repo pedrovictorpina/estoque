@@ -38,7 +38,8 @@ div.linha, p.linha { cursor: default; }
 .lista {
   min-width: 0;
   max-width: 60%;
-  min-height: 36px;
+  min-height: 44px;
+  margin-block: -4px; /* toque de 44px sem aumentar a linha de 48px */
   padding: 0 30px 0 12px;
   border: 0;
   border-radius: 10px;
@@ -53,7 +54,8 @@ div.linha, p.linha { cursor: default; }
 /* Claro ou escuro: controle segmentado. */
 .segmentos { display: inline-flex; flex: none; padding: 2px; border-radius: 10px; background: var(--botao-secundario); }
 .segmentos label { position: relative; display: grid; }
-.segmentos input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+/* O desenho fica com 36px; o input invisível passa da borda para o toque ter 44px. */
+.segmentos input { position: absolute; inset: -6px 0; margin: 0; opacity: 0; cursor: pointer; }
 .segmentos span {
   display: grid;
   min-height: 32px;

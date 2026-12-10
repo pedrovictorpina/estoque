@@ -2,16 +2,13 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { createHash, randomBytes } from 'node:crypto'
 import { ValidationError, type Payload, type PayloadRequest, type Where } from 'payload'
 
-import { isDev } from '../lojas/collections'
+import { ErroHttp } from '../api/erros'
+import { isDev } from '../acessos/papeis'
 import type { ConviteResumo, SituacaoConvite } from './gestao'
 
 const inviteLifetime = 72 * 60 * 60 * 1000
 
-export class InviteError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-  }
-}
+export class InviteError extends ErroHttp {}
 
 function hashToken(token: string) {
   return createHash('sha256').update(token).digest('hex')
@@ -166,13 +163,4 @@ export async function redeemInvite(payload: Payload, input: unknown): Promise<vo
     }
     throw error
   }
-}
-
-export function inviteResponse(data: object, status: number) {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
-}
-
-export function inviteFailure(error: unknown) {
-  if (error instanceof InviteError) return inviteResponse({ message: error.message }, error.status)
-  return inviteResponse({ message: 'Não foi possível concluir a operação. Tente novamente.' }, 500)
 }

@@ -1,12 +1,11 @@
-import { tenantsArrayField } from '@payloadcms/plugin-multi-tenant/fields'
 import { randomUUID } from 'node:crypto'
 
-import { Forbidden, ValidationError, type Access, type CollectionBeforeValidateHook, type CollectionConfig, type Field, type PayloadRequest } from 'payload'
+import { ValidationError, type Access, type CollectionBeforeValidateHook, type CollectionConfig, type Field, type PayloadRequest } from 'payload'
 
 import { pastaDasFotos, tiposDeFoto } from './fotos-storage'
 
-import { filtrarSessoesBloqueadas, funcionarioComAcesso, verificarLogin, verificarRenovacaoDaSessao } from '../acessos/autenticacao'
-import { esquecerAoSair, esquecerAoTrocarSenha, estrategiaAcessoLembrado, lembrarAoEntrar, senhaPropriaCriada } from '../acessos/lembrar-acesso'
+import { funcionarioComAcesso } from '../acessos/autenticacao'
+import { devOnly, isDev } from '../acessos/papeis'
 import { camposDeCobranca } from '../planos/cobranca'
 import { campoFinanceiro, registrarAtivacao } from '../financeiro/assinatura'
 import { acessoDoModulo, exigirModulo, podeCriarNoModulo } from './modulos'
@@ -14,131 +13,12 @@ import { auditarAlteracaoDeProduto, auditarExclusaoDeProduto, definirSkuDoProdut
 
 const colunasProdutos = ['nome', 'sku', 'precoCentavos', 'estoque', 'publicado']
 
-export function isDev(user: PayloadRequest['user']): boolean {
-  return user?.collection === 'users' && user.role === 'dev'
-}
-
-const devOnly = ({ req }: { req: PayloadRequest }): boolean => isDev(req.user)
 const staffOnly: Access = ({ req }) => funcionarioComAcesso(req)
-const ownAccountOrDev: Access = async ({ req }) => {
-  if (isDev(req.user)) return true
-  if (req.user?.collection !== 'users' || !await funcionarioComAcesso(req)) return false
-  return { id: { equals: req.user.id } }
-}
 
 // Produtos, categorias e imagens só existem para clientes com o módulo de loja.
 const acessoDaLoja = { create: podeCriarNoModulo('loja'), read: acessoDoModulo('loja'), update: acessoDoModulo('loja'), delete: acessoDoModulo('loja') }
 const comLoja = (data: Partial<{ usaLoja: boolean | null }> | undefined) => data?.usaLoja !== false
 
-const lojasDoUsuario = tenantsArrayField({ arrayFieldAccess: { create: devOnly, update: devOnly } })
-
-export const Users: CollectionConfig = {
-  slug: 'users',
-  labels: { singular: 'Usuário', plural: 'Usuários' },
-  auth: { useSessions: true, strategies: [estrategiaAcessoLembrado] },
-  forceSelect: { role: true, acessoLimitado: true, acessoSuspenso: true },
-  admin: {
-    useAsTitle: 'email',
-    defaultColumns: ['email', 'createdAt', 'acessoAte'],
-    components: {
-      beforeList: ['/lojas/ConviteListaUsuarios'],
-      beforeListTable: ['/acessos/ui/FiltroDeAcesso'],
-    },
-  },
-  access: {
-    admin: ({ req }) => funcionarioComAcesso(req),
-    create: devOnly,
-    read: ownAccountOrDev,
-    update: ownAccountOrDev,
-    delete: devOnly,
-    unlock: devOnly,
-  },
-  hooks: {
-    beforeLogin: [verificarLogin],
-    afterLogin: [lembrarAoEntrar],
-    afterLogout: [esquecerAoSair],
-    beforeChange: [esquecerAoTrocarSenha, senhaPropriaCriada],
-    afterRead: [filtrarSessoesBloqueadas],
-    refresh: [verificarRenovacaoDaSessao],
-    beforeValidate: [
-      ({ operation, req }) => {
-        // O cadastro público do primeiro usuário do Payload ignora a access rule de create.
-        if (operation === 'create' && req.payloadAPI !== 'local' && !isDev(req.user)) {
-          throw new Forbidden(req.t)
-        }
-      },
-    ],
-  },
-  fields: [
-    {
-      // Resumos dos cookies de "Manter conectado"; nunca expostos pela API.
-      name: 'acessosLembrados', type: 'array', admin: { hidden: true },
-      access: { create: () => false, read: () => false, update: () => false },
-      fields: [
-        { name: 'hash', type: 'text', required: true },
-        { name: 'expiraEm', type: 'date', required: true },
-      ],
-    },
-    {
-      name: 'lojasDoCliente',
-      type: 'ui',
-      admin: { components: { Field: '/lojas/DetalhesPainel#LojasDoCliente' } },
-    },
-    {
-      name: 'controleDeAcesso',
-      type: 'ui',
-      admin: { components: { Field: '/acessos/ui/ControleDeAcesso' } },
-    },
-    {
-      name: 'acessoLimitado', label: 'Limitar acesso ao painel', type: 'checkbox', defaultValue: false,
-      access: { create: () => false, update: () => false, read: devOnly },
-      admin: { condition: () => false },
-    },
-    {
-      name: 'acessoAte', label: 'Acesso até', type: 'text', index: true,
-      access: { create: () => false, update: () => false, read: devOnly },
-      admin: { condition: () => false, components: { Cell: '/acessos/ui/CelulaAcesso' } },
-    },
-    {
-      name: 'acessoSuspenso', label: 'Acesso suspenso', type: 'checkbox', defaultValue: false,
-      access: { create: () => false, update: () => false, read: devOnly },
-      admin: { condition: () => false },
-    },
-    {
-      // Senha inicial criada pelo Dev: o cliente cria a dele no primeiro acesso (/admin/primeiro-acesso).
-      name: 'trocarSenha', label: 'Precisa criar a própria senha', type: 'checkbox', defaultValue: false,
-      // O cliente só desmarca junto com uma senha nova (ver senhaPropriaCriada).
-      access: { create: devOnly, update: ({ req, data, siblingData }) => isDev(req.user) || (siblingData?.trocarSenha === false && Boolean(data?.password)) },
-      admin: { condition: () => false },
-    },
-    {
-      // Pedido de troca de e-mail feito pelo próprio cliente no app financeiro; o Dev confirma.
-      name: 'emailSolicitado', label: 'Novo e-mail pedido pelo cliente', type: 'email',
-      access: { create: () => false, update: devOnly, read: devOnly },
-      admin: { condition: () => false },
-    },
-    {
-      name: 'role',
-      label: 'Papel',
-      type: 'select',
-      required: true,
-      defaultValue: 'admin',
-      options: [
-        { label: 'Admin da loja', value: 'admin' },
-        { label: 'Dev da plataforma', value: 'dev' },
-      ],
-      access: { create: devOnly, update: devOnly },
-    },
-    {
-      ...lojasDoUsuario,
-      label: 'Lojas vinculadas à conta',
-      labels: { singular: 'Loja', plural: 'Lojas' },
-      fields: lojasDoUsuario.fields.map((field) =>
-        field.type === 'relationship' ? { ...field, label: 'Loja' } : field,
-      ),
-    },
-  ],
-}
 
 function validarImagemDaLoja(semLoja: string, invalida: string, quadrada: boolean) {
   return async (value: unknown, { id, req }: { id?: number | string; req: PayloadRequest }) => {
@@ -374,6 +254,8 @@ export const FotosProdutos: CollectionConfig = {
     pasteURL: false,
     formatOptions: { format: 'webp', options: { quality: 82 } },
     resizeOptions: { width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true },
+    // Cartão da grade da vitrine; fotos com menos de 480px de largura não ganham o tamanho e usam o original.
+    imageSizes: [{ name: 'card', width: 480, formatOptions: { format: 'webp', options: { quality: 82 } } }],
   },
   fields: [
     { name: 'alt', type: 'text', label: 'Descrição da imagem', required: true, maxLength: 160 },
@@ -495,3 +377,5 @@ export const Products: CollectionConfig = {
     },
   ],
 }
+
+export { Users } from './usuarios'

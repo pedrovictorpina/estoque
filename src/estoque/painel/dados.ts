@@ -1,15 +1,13 @@
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest, Where } from 'payload'
 
 import { dataCivilValida, hojeEmBrasilia } from '../../acessos/datas'
+import { ErroHttp } from '../../api/erros'
 
 type Usuario = PayloadRequest['user']
 export type FiltrosRelatorio = { loja: string; inicio: string; fim: string }
 
-export class ErroPainelEstoque extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-  }
-}
+export class ErroPainelEstoque extends ErroHttp {}
 
 export const rotulosMovimento = {
   inicial: 'Saldo inicial', entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste',
@@ -65,6 +63,24 @@ export async function obterPainel(payload: Payload, user: Usuario, loja: string)
   }
 }
 
+/**
+ * Último saldo de cada produto (chave `loja:produto`) antes do dia `inicio` de Brasília, calculado no banco.
+ * Sem filtro de acesso: `lojas` precisa vir de lojasDoPainel, que já aplica o mesmo acesso das movimentações.
+ */
+async function saldosDeAbertura(payload: Payload, lojas: number[], inicio: string) {
+  if (payload.db.name !== 'postgres') throw new Error('O relatório de estoque exige PostgreSQL.')
+  const { rows } = await (payload.db as Pick<PostgresAdapter, 'drizzle'>).drizzle.execute<{ tenant_id: number; produto_id: string; saldo_novo: string }>(sql`
+    SELECT DISTINCT ON (tenant_id, produto_id) tenant_id, produto_id, saldo_novo
+    FROM movimentacoes_estoque
+    WHERE tenant_id IN ${lojas}
+      AND ocorrido_em < (${inicio}::date + interval '12 hours') AT TIME ZONE 'UTC'
+      AND (ocorrido_em AT TIME ZONE 'America/Sao_Paulo')::date < ${inicio}::date
+    ORDER BY tenant_id, produto_id, ocorrido_em DESC, id DESC
+  `)
+  // numeric chega como texto do driver.
+  return new Map(rows.map((linha) => [`${linha.tenant_id}:${Number(linha.produto_id)}`, Number(linha.saldo_novo)]))
+}
+
 export async function obterRelatorio(payload: Payload, user: Usuario, { loja, inicio, fim }: FiltrosRelatorio) {
   if (!dataCivilValida(inicio) || !dataCivilValida(fim) || inicio > fim) {
     throw new ErroPainelEstoque(400, 'Informe um período válido com início e fim.')
@@ -78,35 +94,30 @@ export async function obterRelatorio(payload: Payload, user: Usuario, { loja, in
   const limiteUtc = new Date(`${fim}T00:00:00Z`)
   limiteUtc.setUTCHours(36)
   const fimAmplo = limiteUtc.toISOString()
-  const limite: Where = fimAmplo.startsWith('+') ? {} : { ocorridoEm: { less_than: fimAmplo } }
+  // O dia de Brasília começa entre 02h e 03h UTC: o recorte largo pega o período inteiro e o laço descarta o que sobra.
+  const doPeriodo: Where = { ...where, ocorridoEm: { greater_than_equal: `${inicio}T00:00:00.000Z`, ...(fimAmplo.startsWith('+') ? {} : { less_than: fimAmplo }) } }
 
-  // shortcut: agrega o histórico em memória para manter um único recorte coerente, migre para agregações SQL se o volume exigir.
-  const [historico, primeiro] = lojas.length ? await Promise.all([
+  const [abertura, periodo, primeiro] = lojas.length ? await Promise.all([
+    saldosDeAbertura(payload, [...nomes.keys()], inicio),
     payload.find({
       collection: 'movimentacoes-estoque', user, overrideAccess: false, pagination: false, depth: 0,
-      where: { ...where, ...limite },
+      where: doPeriodo,
       sort: ['ocorridoEm', 'id'],
+      select: { tenant: true, produtoId: true, produtoNome: true, sku: true, tipo: true, quantidade: true, saldoAnterior: true, saldoNovo: true, ocorridoEm: true, operador: true, motivo: true },
     }),
     payload.find({
       collection: 'movimentacoes-estoque', user, overrideAccess: false, limit: 1, depth: 0, where,
       sort: ['ocorridoEm', 'id'], select: { ocorridoEm: true },
     }),
-  ]) : [{ docs: [] }, { docs: [] }]
+  ]) : [new Map<string, number>(), { docs: [] }, { docs: [] }]
 
-  const saldosIniciais = new Map<string, number>()
-  const saldosFinais = new Map<string, number>()
+  const saldosFinais = new Map(abertura)
   const movimentos = []
-  for (const { id, tenant, produtoId, produtoNome, sku, tipo, quantidade, saldoAnterior, saldoNovo, ocorridoEm, operador, motivo } of historico.docs) {
+  for (const { id, tenant, produtoId, produtoNome, sku, tipo, quantidade, saldoAnterior, saldoNovo, ocorridoEm, operador, motivo } of periodo.docs) {
     const dia = hojeEmBrasilia(new Date(ocorridoEm))
-    if (dia > fim) continue
+    if (dia > fim || dia < inicio) continue
     const tenantId = idLoja(tenant)
-    const chave = `${tenantId}:${produtoId}`
-    saldosFinais.set(chave, saldoNovo)
-
-    if (dia < inicio) {
-      saldosIniciais.set(chave, saldoNovo)
-      continue
-    }
+    saldosFinais.set(`${tenantId}:${produtoId}`, saldoNovo)
 
     switch (tipo) {
       case 'inicial': resumo.saldoCadastrado += quantidade; break
@@ -118,7 +129,7 @@ export async function obterRelatorio(payload: Payload, user: Usuario, { loja, in
     movimentos.push({ id, loja: nomes.get(tenantId) ?? '', produtoNome, sku, tipo, quantidade, saldoAnterior, saldoNovo, ocorridoEm, operador, motivo })
   }
 
-  resumo.saldoInicial = [...saldosIniciais.values()].reduce((total, saldo) => total + saldo, 0)
+  resumo.saldoInicial = [...abertura.values()].reduce((total, saldo) => total + saldo, 0)
   resumo.saldoFinal = [...saldosFinais.values()].reduce((total, saldo) => total + saldo, 0)
   const coberturaDesde = primeiro.docs[0]?.ocorridoEm ? hojeEmBrasilia(new Date(primeiro.docs[0].ocorridoEm)) : null
   return { ...base, coberturaDesde, movimentos }

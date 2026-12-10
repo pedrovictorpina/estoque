@@ -28,7 +28,10 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
   const intervalo = periodo === 1 ? nomeDoMes.format(meioDoMes(mes)) : `${curtoDoMes(mes)} ${mes.slice(0, 4)} – ${curtoDoMes(fim)} ${fim.slice(0, 4)}`
   let acumulado = 0
   const linhas = meses.map((item) => ({ ...item, resultado: item.entradas - item.saidas, acumulado: (acumulado += item.entradas - item.saidas) }))
-  const total = linhas.reduce((soma, l) => ({ entradas: soma.entradas + l.entradas, saidas: soma.saidas + l.saidas, emAberto: soma.emAberto + l.emAberto }), { entradas: 0, saidas: 0, emAberto: 0 })
+  const total = linhas.reduce((soma, l) => ({
+    entradas: soma.entradas + l.entradas, saidas: soma.saidas + l.saidas,
+    abertoReceber: soma.abertoReceber + l.abertoReceber, abertoPagar: soma.abertoPagar + l.abertoPagar,
+  }), { entradas: 0, saidas: 0, abertoReceber: 0, abertoPagar: 0 })
   const quantidade = linhas.reduce((soma, l) => soma + l.lancamentos.length, 0)
 
   return (
@@ -48,7 +51,7 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
         <div className={styles.rolagem} tabIndex={0} role="region" aria-labelledby="totais-por-mes">
           <table className={styles.tabela} data-totais>
             <thead>
-              <tr><th scope="col">Mês</th><th scope="col">Entradas</th><th scope="col">Saídas</th><th scope="col">Resultado</th><th scope="col">Acumulado</th><th scope="col">Em aberto</th></tr>
+              <tr><th scope="col">Mês</th><th scope="col">Entradas</th><th scope="col">Saídas</th><th scope="col">Resultado</th><th scope="col">Acumulado</th><th scope="col">Falta receber</th><th scope="col">Falta pagar</th></tr>
             </thead>
             <tbody>
               {linhas.map((l) => (
@@ -58,7 +61,8 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
                   <td data-rotulo="Saídas">{formatarPreco(l.saidas)}</td>
                   <td data-rotulo="Resultado" data-destaque data-sinal={l.resultado < 0 ? 'negativo' : undefined}>{moeda(l.resultado)}</td>
                   <td data-rotulo="Acumulado" data-sinal={l.acumulado < 0 ? 'negativo' : undefined}>{moeda(l.acumulado)}</td>
-                  <td data-rotulo="Em aberto">{formatarPreco(l.emAberto)}</td>
+                  <td data-rotulo="Falta receber">{formatarPreco(l.abertoReceber)}</td>
+                  <td data-rotulo="Falta pagar">{formatarPreco(l.abertoPagar)}</td>
                 </tr>
               ))}
             </tbody>
@@ -70,7 +74,8 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
                   <td data-rotulo="Saídas">{formatarPreco(total.saidas)}</td>
                   <td data-rotulo="Resultado" data-destaque data-sinal={total.entradas - total.saidas < 0 ? 'negativo' : undefined}>{moeda(total.entradas - total.saidas)}</td>
                   <td data-vazio />
-                  <td data-rotulo="Em aberto">{formatarPreco(total.emAberto)}</td>
+                  <td data-rotulo="Falta receber">{formatarPreco(total.abertoReceber)}</td>
+                  <td data-rotulo="Falta pagar">{formatarPreco(total.abertoPagar)}</td>
                 </tr>
               </tfoot>
             )}

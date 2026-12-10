@@ -10,7 +10,7 @@ export async function responderImagemDaLoja(slug: string, campo: 'logo' | 'image
   const payload = await getPayload({ config })
   const { docs: [loja] } = await payload.find({
     collection: 'tenants', depth: 0, limit: 1, overrideAccess: true,
-    select: { [campo]: true }, where: { slug: { equals: slug }, vitrineAtiva: { equals: true } },
+    select: { [campo]: true }, where: { slug: { equals: slug }, vitrineAtiva: { equals: true }, usaLoja: { not_equals: false } },
   })
   const fotoId = loja?.[campo]
   if (typeof fotoId !== 'number') return naoEncontrado()
@@ -29,6 +29,6 @@ export async function responderImagemDaLoja(slug: string, campo: 'logo' | 'image
   const imagem = await lerFoto(foto.filename)
   if (!imagem) return naoEncontrado()
   return new Response(new Uint8Array(imagem), {
-    headers: { 'Cache-Control': 'no-store', 'Content-Type': foto.mimeType, 'X-Content-Type-Options': 'nosniff' },
+    headers: { 'Cache-Control': 'public, max-age=300', 'Content-Type': foto.mimeType, 'X-Content-Type-Options': 'nosniff' },
   })
 }

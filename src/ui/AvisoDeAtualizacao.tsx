@@ -5,11 +5,13 @@ import { useEffect, useRef, useState } from 'react'
 import styles from './aviso-de-atualizacao.module.css'
 
 const versaoDestaPagina = process.env.NEXT_PUBLIC_VERSAO
-const intervalo = 60_000
+const intervalo = 5 * 60_000
+// Vitrine pública (início e /loja/...): o visitante não perde nada sem o aviso e cada aba aberta pouparia pedidos.
+const naVitrinePublica = (caminho: string) => caminho === '/' || caminho.startsWith('/loja/')
 // "Depois" adia o aviso; ele volta depois deste tempo se a página continuar desatualizada.
 const adiamento = 5 * 60_000
 
-/** Modal que pede para recarregar quando sai uma versão nova do sistema (painel, vitrine e cadastro). */
+/** Modal que pede para recarregar quando sai uma versão nova do sistema (painel e cadastro; a vitrine pública não consulta). */
 export default function AvisoDeAtualizacao() {
   const dialogo = useRef<HTMLDialogElement>(null)
   const [desatualizada, setDesatualizada] = useState(false)
@@ -18,7 +20,7 @@ export default function AvisoDeAtualizacao() {
   useEffect(() => {
     let ativo = true
     async function conferir() {
-      if (document.visibilityState !== 'visible' || Date.now() < adiadoAte.current) return
+      if (document.visibilityState !== 'visible' || Date.now() < adiadoAte.current || naVitrinePublica(window.location.pathname)) return
       try {
         const resposta = await fetch('/api/versao', { cache: 'no-store' })
         if (!resposta.ok) return
@@ -30,12 +32,10 @@ export default function AvisoDeAtualizacao() {
     }
     const timer = window.setInterval(conferir, intervalo)
     document.addEventListener('visibilitychange', conferir)
-    window.addEventListener('focus', conferir)
     return () => {
       ativo = false
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', conferir)
-      window.removeEventListener('focus', conferir)
     }
   }, [])
 

@@ -1,6 +1,7 @@
 import { LojasDoCliente as LojasDoCliente_eed986bf5a3db80c05a98c277069fef0 } from '../../../lojas/DetalhesPainel'
 import { default as default_927ea6a8f4ff1dedb2623232228cc682 } from '../../../acessos/ui/ControleDeAcesso'
 import { default as default_b7f6df39c6865bbcefcc133087a1e691 } from '../../../acessos/ui/CelulaAcesso'
+import { default as default_f96de8035c1474c2df2f41bf5fe50cbe } from '../../../acessos/TrocarSenhaNaConta'
 import { default as default_a778c73a7e3bd07521a3f0abfeef73c8 } from '../../../lojas/ConviteListaUsuarios'
 import { default as default_d6a8856a476f233e2ea034dc23404ce9 } from '../../../acessos/ui/FiltroDeAcesso'
 import { LinkDaVitrine as LinkDaVitrine_eed986bf5a3db80c05a98c277069fef0 } from '../../../lojas/DetalhesPainel'
@@ -43,6 +44,7 @@ export const importMap = {
   "/lojas/DetalhesPainel#LojasDoCliente": LojasDoCliente_eed986bf5a3db80c05a98c277069fef0,
   "/acessos/ui/ControleDeAcesso#default": default_927ea6a8f4ff1dedb2623232228cc682,
   "/acessos/ui/CelulaAcesso#default": default_b7f6df39c6865bbcefcc133087a1e691,
+  "/acessos/TrocarSenhaNaConta#default": default_f96de8035c1474c2df2f41bf5fe50cbe,
   "/lojas/ConviteListaUsuarios#default": default_a778c73a7e3bd07521a3f0abfeef73c8,
   "/acessos/ui/FiltroDeAcesso#default": default_d6a8856a476f233e2ea034dc23404ce9,
   "/lojas/DetalhesPainel#LinkDaVitrine": LinkDaVitrine_eed986bf5a3db80c05a98c277069fef0,

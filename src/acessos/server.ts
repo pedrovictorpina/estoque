@@ -1,14 +1,11 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload, PayloadRequest } from 'payload'
 
-import { isDev } from '../lojas/collections'
+import { ErroHttp } from '../api/erros'
+import { isDev } from './papeis'
 import { dataCivilValida, estadoDoAcesso, renovarAte, type EstadoAcesso } from './datas'
 
-export class AcessoError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-  }
-}
+export class AcessoError extends ErroHttp {}
 
 function exigirDev(usuario: PayloadRequest['user']) {
   if (!usuario) throw new AcessoError(401, 'Entre no painel para gerenciar acessos.')

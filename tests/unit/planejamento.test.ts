@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { Lancamento } from '../src/financeiro/app/dados'
-import { preverCaixa, preverFaturas } from '../src/financeiro/app/previsoes'
+import type { Lancamento } from '../../src/financeiro/app/dados'
+import { preverCaixa, preverFaturas } from '../../src/financeiro/app/previsoes'
 
 const item = (id: number, tipo: Lancamento['tipo'], valorCentavos: number, vencimento: string, pagoEm?: string) =>
   ({ id, tipo, valorCentavos, vencimento, pagoEm, descricao: String(id) })

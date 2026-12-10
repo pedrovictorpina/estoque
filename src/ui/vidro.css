@@ -108,6 +108,11 @@ html[data-theme] .app-header {
   html[data-theme] :is(.template-default, .fundo-ambiente)::before { display: none; }
 }
 
+/* No celular (toque ou tela estreita) o fundo fica parado: a animação infinita só gastaria bateria. */
+@media (pointer: coarse), (max-width: 767px) {
+  html[data-theme] :is(.template-default, .fundo-ambiente)::before { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-theme] { --mola: linear; --suave: linear; }
   html[data-theme] :is(.template-default, .fundo-ambiente)::before { animation: none; }

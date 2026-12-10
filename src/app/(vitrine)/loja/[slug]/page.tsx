@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { cache } from 'react'
 
 import { formatarPreco } from '@/lojas/moeda'
-import { buscarVitrine } from '@/lojas/vitrine'
+import { buscarLojaDaVitrine, buscarVitrine } from '@/lojas/vitrine'
 import ImagemComEsqueleto from '@/ui/ImagemComEsqueleto'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
 import estilosProduto from '@/lojas/produto-publico.module.css'
@@ -15,7 +14,8 @@ import FiltrosResponsivos from './filtros-responsivos'
 
 export const dynamic = 'force-dynamic'
 
-const obterVitrine = cache(buscarVitrine)
+// Cartões da grade (vitrine.css): duas colunas até 900px; no computador, colunas de cerca de 320px.
+const larguraDoCartao = '(max-width: 900px) 50vw, 320px'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -24,9 +24,9 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const vitrine = await obterVitrine(slug)
+  const loja = await buscarLojaDaVitrine(slug)
 
-  return { title: vitrine?.loja.nome ?? 'Loja indisponível', description: vitrine?.loja.descricao }
+  return { title: loja?.nome ?? 'Loja indisponível', description: loja?.descricao }
 }
 
 export default async function PaginaLoja({ params, searchParams }: Props) {
@@ -34,7 +34,7 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
   const filtros = await searchParams
   const pagina = typeof filtros.pagina === 'string' && /^\d+$/.test(filtros.pagina) ? Number(filtros.pagina) : 1
   const itens = typeof filtros.itens === 'string' && /^\d+$/.test(filtros.itens) ? Number(filtros.itens) : 10
-  const vitrine = await obterVitrine(slug, pagina, itens, {
+  const vitrine = await buscarVitrine(slug, pagina, itens, {
     busca: typeof filtros.busca === 'string' ? filtros.busca : '',
     categoria: typeof filtros.categoria === 'string' ? filtros.categoria : '',
     ordem: typeof filtros.ordem === 'string' ? filtros.ordem : '',
@@ -93,14 +93,15 @@ export default async function PaginaLoja({ params, searchParams }: Props) {
             <p className="vitrine__vazio">{aplicados.busca || aplicados.categoria ? 'Nenhum produto encontrado. Experimente ajustar os filtros.' : 'Esta loja ainda não publicou produtos.'}</p>
           ) : (
             <ul className="vitrine__grade" role="list">
-              {produtos.map((produto) => {
+              {produtos.map((produto, posicao) => {
                 const [principal] = produto.fotos
                 return (
                   <li className="vitrine__produto" key={produto.id}>
                     <Link href={`/loja/${encodeURIComponent(loja.slug)}/produto/${produto.id}?${retorno}`} className={estilosProduto.cardLink}>
                     <div className={estilosProduto.fotoCard}>
                       {principal ? <ImagemComEsqueleto src={principal.src} alt={principal.alt}
-                        width={principal.width} height={principal.height} /> :
+                        width={principal.width} height={principal.height} prioridade={posicao === 0}
+                        srcSet={principal.srcSet} sizes={larguraDoCartao} /> :
                         <div className={estilosProduto.fotoAusente}>Sem foto</div>}
                     </div>
                     <h3>{produto.nome}</h3>

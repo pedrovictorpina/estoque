@@ -48,7 +48,7 @@
 .listaDeAprovacoes a {
   display: inline-flex;
   flex: none;
-  min-height: 36px;
+  min-height: 44px;
   align-items: center;
   padding: 0 16px;
   border-radius: 999px;
@@ -275,7 +275,8 @@ a.linha:focus-visible { outline: 2px solid var(--theme-text); outline-offset: -2
   padding: 0;
   list-style: none;
 }
-.barras li { position: relative; display: grid; height: 100%; align-items: end; outline: none; cursor: default; }
+.barras li { position: relative; display: grid; height: 100%; align-items: end; border-radius: 4px; cursor: default; }
+.barras li:focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
 .barra {
   display: block;
   height: var(--altura);

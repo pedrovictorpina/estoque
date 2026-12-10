@@ -9,7 +9,7 @@
 }
 .periodos a {
   display: inline-flex;
-  min-height: 38px;
+  min-height: 44px;
   align-items: center;
   padding: 0 12px;
   border-radius: 999px;
@@ -91,7 +91,7 @@
   .controles { align-items: stretch; flex-direction: column; gap: 8px; }
   .controles nav:first-child { justify-content: space-between; }
   .periodos { display: grid; grid-template-columns: repeat(4, 1fr); }
-  .periodos a { justify-content: center; min-height: 40px; padding: 0 6px; }
+  .periodos a { justify-content: center; padding: 0 6px; }
 
   /* A página rola, não a tabela: nada de rolagem dentro de rolagem. */
   .rolagem { max-height: none; overflow: visible; }
@@ -104,13 +104,14 @@
   .tabela[data-detalhada] tr:not(.grupo) > :is(th, td):nth-child(2) { width: auto; max-width: none; padding: 0; border: 0; overflow: visible; text-align: left; white-space: normal; }
   .tabela tbody tr:not(.grupo):hover { background: none; }
 
-  /* Totais por mês: mês e resultado no alto; entradas, saídas, acumulado e em aberto embaixo, com rótulo. */
+  /* Totais por mês: mês e resultado no alto; entradas e saídas, acumulado sozinho e o que falta receber e pagar lado a lado. */
   .tabela[data-totais] tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px; }
   .tabela[data-totais] tr > th { grid-column: 1; grid-row: 1; align-self: center; font-size: 1rem; }
   .tabela[data-totais] td[data-destaque] { grid-column: 2; grid-row: 1; align-self: center; font-size: 1.0625rem; font-weight: 700; text-align: right; }
   .tabela[data-totais] td[data-rotulo]:not([data-destaque]) { display: grid; gap: 1px; font-weight: 600; }
   .tabela[data-totais] td[data-rotulo]:not([data-destaque])::before { content: attr(data-rotulo); color: var(--theme-elevation-650); font-size: .75rem; font-weight: 500; }
   .tabela[data-totais] td[data-vazio] { display: none; }
+  .tabela[data-totais] td[data-rotulo='Acumulado'] { grid-column: 1 / -1; }
   .tabela tfoot tr { background: var(--botao-secundario); }
   .tabela tfoot :is(th, td) { background: none; }
 

@@ -3,6 +3,8 @@ import { pathToFileURL } from 'node:url'
 import nextEnv from '@next/env'
 import type { Payload } from 'payload'
 
+import { criarPlanosSugeridos } from '../planos/servidor'
+
 export const demoEmails = {
   dev: 'dev@dev.com',
   norte: 'admin.norte@estoque.test',
@@ -74,6 +76,7 @@ export function loadDemoSettings() {
 }
 
 export async function ensureDemoData(payload: Payload, password: string) {
+  await criarPlanosSugeridos(payload)
   const dev = await payload.find({ collection: 'users', where: { email: { equals: demoEmails.dev } }, limit: 1 })
   if (!dev.docs.length) {
     await payload.create({ collection: 'users', data: { email: demoEmails.dev, password, role: 'dev' } })

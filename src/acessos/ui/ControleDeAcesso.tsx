@@ -1,6 +1,6 @@
 import type { UIFieldServerProps } from 'payload'
 
-import { isDev } from '../../lojas/collections'
+import { isDev } from '../papeis'
 import { estadoDoAcesso } from '../datas'
 import EditorDeAcesso from './EditorDeAcesso'
 

@@ -6,7 +6,7 @@ import { abaDoModulo, CabecalhoDoModulo, Indicadores, PrecisamDeAtencao, Secao, 
 import { lojasComContas, normalizarBusca } from '../clientes/contas'
 import GradeDeClientes, { type CartaoDeCliente, type Selo } from '../clientes/GradeDeClientes'
 import { ModeloDoPainel, parametroDaBusca } from '../clientes/ModeloDoPainel'
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
 import { formatarPreco } from '../lojas/moeda'
 import { lojasComModulo } from '../lojas/modulos'
 import { idDoPlano, resumoDaCobranca, valorMensal, type PlanoResumo } from '../planos/cobranca'

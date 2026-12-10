@@ -1,36 +1,27 @@
-import config from '@payload-config'
-import { APIError, createLocalReq, getPayload } from 'payload'
+import { APIError } from 'payload'
 
+import { resposta, responderFalha } from '@/api/erros'
+import { contextoDaRota } from '@/api/rota'
 import { obterRelatorio } from '@/estoque/painel/dados'
 import { lerFormulario } from '@/estoque/planilhas/arquivo'
 import { ErroPlanilha, maximoArquivo } from '@/estoque/planilhas/contrato'
 import { aplicarImportacao, baixarCatalogo, exigeConta, idDaLoja, preverImportacao } from '@/estoque/planilhas/server'
 import { montarRelatorio, respostaExcel } from '@/estoque/planilhas/workbook'
 
-function resposta(data: object, status = 200) {
-  return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } })
-}
-
 function falha(erro: unknown) {
-  if (erro instanceof ErroPlanilha || erro instanceof APIError && erro.isPublic) {
+  if (erro instanceof APIError && erro.isPublic) {
     return resposta({ message: erro.message }, erro.status)
   }
   if (erro instanceof Error && 'status' in erro && typeof erro.status === 'number' && [400, 401, 403, 404, 409, 413].includes(erro.status)) {
     return resposta({ message: erro.message }, erro.status)
   }
-  return resposta({ message: 'Não foi possível concluir a operação da planilha. Tente novamente.' }, 500)
+  return responderFalha(erro, 'api/estoque/planilha', 'Não foi possível concluir a operação da planilha. Tente novamente.')
 }
 
 async function contexto(request: Request) {
-  const payload = await getPayload({ config })
-  const origem = request.headers.get('origin')
-  if (request.method === 'POST' && origem && !payload.config.csrf.includes(origem)) {
-    throw new ErroPlanilha(403, 'Abra o painel pelo endereço configurado para importar uma planilha.')
-  }
-  const headers = new Headers(request.headers)
-  headers.set('DisableAutologin', 'true')
-  const req = await createLocalReq({ req: { headers, method: request.method } }, payload)
-  const { user } = await payload.auth({ headers, req })
+  const { payload, req, user } = await contextoDaRota(request, {
+    origem: request.method === 'POST' ? 'Abra o painel pelo endereço configurado para importar uma planilha.' : undefined,
+  })
   exigeConta(req, user)
   return { payload, req, user }
 }

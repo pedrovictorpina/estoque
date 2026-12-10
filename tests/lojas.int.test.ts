@@ -4,10 +4,7 @@ import { after, before, test } from 'node:test'
 
 import type { Payload } from 'payload'
 
-import { renovarAte, situacaoDoAcesso } from '../src/acessos/datas'
-import { buscaDoPainel, dadosDoInicio, haQuanto, receitaPorMes } from '../src/clientes/inicio-dados'
-import { limitarRecorte } from '../src/lojas/marca-admin/recorte-logotipo'
-import { centavosDoPrecoColado, centavosDosDigitos, formatarPreco } from '../src/lojas/moeda'
+import { buscaDoPainel, dadosDoInicio } from '../src/clientes/inicio-dados'
 import { valorMensal } from '../src/planos/cobranca'
 import { planosDoModulo, planosPorId } from '../src/planos/servidor'
 import { demoEmails, ensureDemoData, loadDemoSettings } from '../src/scripts/seed-demo'
@@ -34,6 +31,9 @@ async function login(email: string) {
   assert.ok(user)
   return { ...user, collection: 'users' as const }
 }
+
+// Limpeza completa da cobrança: deixar `tipoDeValor` sem o valor de que ele depende faz a validação condicional barrar o próximo teste.
+const semCobranca = { planoContratado: null, tipoDeValor: null, descontoPercentual: null, mensalidadeCentavos: null }
 
 function accessDenied(error: unknown) {
   return typeof error === 'object' && error !== null && 'status' in error && (error.status === 403 || error.status === 404)
@@ -411,15 +411,6 @@ test('convite do Dev cria uma conta sem loja nem permissão uma única vez', asy
   await assert.rejects(payload.count({ collection: 'products', overrideAccess: false, user: admin }), { name: 'Forbidden' })
 })
 
-test('prazo inclui o último dia em Brasília e renovação mantém o dia possível', () => {
-  const estado = { acessoLimitado: true, acessoAte: '2026-11-30', acessoSuspenso: false }
-  assert.equal(situacaoDoAcesso(estado, new Date('2026-12-01T02:59:59Z')), 'vencendo')
-  assert.equal(situacaoDoAcesso(estado, new Date('2026-12-01T03:00:00Z')), 'expirado')
-  assert.equal(situacaoDoAcesso(estado, new Date('2026-11-21T15:00:00Z')), 'ativo')
-  assert.equal(renovarAte({ ...estado, acessoAte: '2027-01-31' }, new Date('2027-01-22T15:00:00Z')), '2027-02-28')
-  assert.equal(renovarAte(estado, new Date('2026-12-03T15:00:00Z')), '2027-01-03')
-})
-
 test('vencimento bloqueia sessão aberta e renovação registra o histórico', async (t) => {
   const { alterarAcesso, listarHistorico } = await import('../src/acessos/server')
   const { createLocalReq } = await import('payload')
@@ -476,14 +467,6 @@ test('só o Dev pode acompanhar e revogar um convite pendente', async (t) => {
   await assert.rejects(redeemInvite(payload, { token, email: 'revogado@estoque.test', password, passwordConfirmation: password }), { status: 410 })
 })
 
-test('a máscara em reais preserva o valor inteiro em centavos', () => {
-  assert.equal(centavosDosDigitos('123456'), 123456)
-  assert.equal(centavosDoPrecoColado('R$ 1.234,56'), 123456)
-  assert.equal(centavosDoPrecoColado('25'), 2500)
-  assert.equal(centavosDoPrecoColado('-5'), null)
-  assert.equal(formatarPreco(123456).replace(/\s/g, ' '), 'R$ 1.234,56')
-})
-
 test('cliente personaliza o endereço apenas de uma loja vinculada', async (t) => {
   const { ValidationError } = await import('payload')
   const dev = await login(demoEmails.dev)
@@ -505,11 +488,6 @@ test('cliente personaliza o endereço apenas de uma loja vinculada', async (t) =
   await assert.rejects(payload.update({ collection: 'tenants', id: loja.id, data: { slug: 'Endereço inválido' }, user: conta, overrideAccess: false }), ValidationError)
   await assert.rejects(payload.update({ collection: 'tenants', id: outra.id, data: { slug: novo }, user: conta, overrideAccess: false }), accessDenied)
   await assert.rejects(payload.update({ collection: 'tenants', id: outra.id, data: { vitrineAtiva: false }, user: conta, overrideAccess: false }), accessDenied)
-})
-
-test('o recorte do logotipo mantém o quadrado dentro da imagem', () => {
-  assert.deepEqual(limitarRecorte(240, 120, { x: 190, y: -5, lado: 150 }), { x: 120, y: 0, lado: 120 })
-  assert.deepEqual(limitarRecorte(100, 250, { x: 60.4, y: 210.7, lado: 75.2 }), { x: 25, y: 175, lado: 75 })
 })
 
 test('fotos de produtos e logotipos respeitam o vínculo da loja', async (t) => {
@@ -646,20 +624,20 @@ test('financeiro só funciona nas lojas liberadas pelo Dev e não mistura lojas'
 
   t.after(async () => {
     await payload.delete({ collection: 'lancamentos-financeiros', where: { tenant: { in: [lojaNorte, lojaSul] } } })
-    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, plano: null, mensalidadeCentavos: null } } })
+    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, ...semCobranca } } })
   })
 
   await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaNorte), overrideAccess: false, user: norte }), accessDenied)
 
   const liberada = await payload.update({
     collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev,
-    data: { financeiro: { ativo: true, plano: 'essencial', mensalidadeCentavos: 4990 } },
+    data: { financeiro: { ativo: true, tipoDeValor: 'personalizado', mensalidadeCentavos: 4990 } },
   })
   assert.ok(liberada.financeiro?.ativadoEm)
 
   const criado = await payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaNorte), overrideAccess: false, user: norte })
   assert.equal(criado.valorCentavos, 1500)
-  await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaSul), overrideAccess: false, user: norte }))
+  await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', data: lancamento(lojaSul), overrideAccess: false, user: norte }), { name: 'ValidationError' })
   await assert.rejects(payload.find({ collection: 'lancamentos-financeiros', overrideAccess: false, user: sul }), accessDenied)
 
   const loja = await payload.findByID({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: norte })
@@ -678,7 +656,7 @@ test('Início do Dev soma a receita e aponta o financeiro encerrado como urgente
   const lojaNorte = lojaDe(await login(demoEmails.norte))
   const lojaSul = lojaDe(await login(demoEmails.sul))
   t.after(async () => {
-    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, plano: null, mensalidadeCentavos: null } } })
+    for (const id of [lojaNorte, lojaSul]) await payload.update({ collection: 'tenants', id, data: { financeiro: { ativo: false, ate: null, ...semCobranca } } })
   })
 
   const antes = await dadosDoInicio(payload, dev)
@@ -693,32 +671,22 @@ test('Início do Dev soma a receita e aponta o financeiro encerrado como urgente
   assert.equal(encerrado?.gravidade, 'alta')
   assert.equal(pendencias[0].gravidade, 'alta', 'urgentes vêm primeiro')
   assert.ok(busca.some(({ href }) => href.endsWith(`/clientes/${lojaSul}`)))
-  assert.equal(haQuanto('2026-12-09T11:55:00Z', new Date('2026-12-09T12:00:00Z')), 'há 5 minutos')
-  assert.equal(haQuanto('2026-12-09T12:00:00Z', new Date('2026-12-09T12:00:10Z')), 'agora')
-
-  const meses = receitaPorMes([
-    { centavos: 1000, desde: '2026-10-15' },
-    { centavos: 500, desde: '2026-01-01', ate: '2026-08-31' },
-    { centavos: 0 },
-  ], '2026-12-09')
-  assert.deepEqual(meses.map(({ mes, centavos }) => [mes, centavos]), [
-    ['2026-07', 500], ['2026-08', 500], ['2026-09', 0], ['2026-10', 1000], ['2026-11', 1000], ['2026-12', 1000],
-  ], 'conta do mês do início até o fim do prazo e ignora quem não paga')
 })
 
 test('planos por módulo: o Dev define plano e valor de cada cliente e só ele vê preços', async (t) => {
+  const { ValidationError } = await import('payload')
   const dev = await login(demoEmails.dev)
   const norte = await login(demoEmails.norte)
   const lojaNorte = typeof norte.tenants?.[0]?.tenant === 'object' ? norte.tenants[0].tenant.id : norte.tenants?.[0]?.tenant as number
   const vazio = { planoContratado: null, tipoDeValor: null, descontoPercentual: null, mensalidadeCentavos: null }
   t.after(async () => {
-    await payload.update({ collection: 'tenants', id: lojaNorte, data: { cobrancaEstoque: vazio, financeiro: { ...vazio, ativo: false, ate: null, plano: null } } })
+    await payload.update({ collection: 'tenants', id: lojaNorte, data: { cobrancaEstoque: vazio, financeiro: { ...vazio, ativo: false, ate: null } } })
   })
 
   const planos = await planosPorId(payload)
   const [basico, intermediario] = planosDoModulo(planos, 'estoque')
   const [essencial] = planosDoModulo(planos, 'financeiro')
-  assert.ok(basico && intermediario && essencial, 'cria os planos sugeridos na primeira leitura')
+  assert.ok(basico && intermediario && essencial, 'o seed cria os planos sugeridos')
   assert.equal(planosDoModulo(await planosPorId(payload), 'estoque').length, planosDoModulo(planos, 'estoque').length, 'não duplica')
 
   // O editor grava só os campos de cobrança: liberação e prazo do financeiro continuam como estavam.
@@ -736,12 +704,10 @@ test('planos por módulo: o Dev define plano e valor de cada cliente e só ele v
   assert.equal(loja.financeiro?.ate, '2099-01-01')
   assert.equal(valorMensal(loja.financeiro, planos), Math.round(essencial.precoCentavos * 0.9))
   assert.equal(valorMensal(loja.cobrancaEstoque, planos), 7500)
-
-  assert.equal(valorMensal({ planoContratado: basico.id, tipoDeValor: 'plano' }, planos), basico.precoCentavos)
-  assert.equal(valorMensal({ planoContratado: basico.id, tipoDeValor: 'cortesia' }, planos), 0)
-  assert.equal(valorMensal({ tipoDeValor: 'plano' }, planos), null, 'sem plano não há preço')
-  assert.equal(valorMensal({ mensalidadeCentavos: 4990 }, planos), 4990, 'cadastros antigos mantêm o valor digitado')
-  await assert.rejects(payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { cobrancaEstoque: { tipoDeValor: 'desconto', descontoPercentual: 150 } } }))
+  // Os casos de valorMensal sem banco ficam em tests/unit/cobranca.test.ts.
+  await assert.rejects(payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { cobrancaEstoque: { tipoDeValor: 'desconto', descontoPercentual: 150 } } }), ValidationError)
+  await assert.rejects(payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { cobrancaEstoque: { tipoDeValor: 'personalizado', mensalidadeCentavos: null } } }), ValidationError)
+  await assert.rejects(payload.update({ collection: 'tenants', id: lojaNorte, overrideAccess: false, user: dev, data: { cobrancaEstoque: { planoContratado: null, tipoDeValor: 'plano' } } }), ValidationError)
 
   // O cliente não vê planos nem a própria cobrança, e não consegue mudá-la.
   await assert.rejects(payload.find({ collection: 'planos', overrideAccess: false, user: norte }), accessDenied)
@@ -847,12 +813,12 @@ test('primeiro acesso: só o Dev marca a senha inicial e o cliente só sai dela 
   // Desmarcar sem senha nova não vale; o cliente também não marca a conta de ninguém.
   await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: proprio, data: { trocarSenha: false } })
   assert.equal((await payload.findByID({ collection: 'users', id: cliente.id })).trocarSenha, true)
-  await assert.rejects(payload.update({ collection: 'users', id: norte.id, overrideAccess: false, user: proprio, data: { trocarSenha: true } }))
+  await assert.rejects(payload.update({ collection: 'users', id: norte.id, overrideAccess: false, user: proprio, data: { trocarSenha: true } }), accessDenied)
 
   await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: proprio, data: { password: 'senha-do-cliente-2' } })
   assert.equal((await payload.findByID({ collection: 'users', id: cliente.id })).trocarSenha, false, 'senha própria encerra o primeiro acesso')
   await payload.login({ collection: 'users', data: { email, password: 'senha-do-cliente-2' } })
-  await assert.rejects(payload.login({ collection: 'users', data: { email, password: 'senha-inicial-1' } }), 'a senha inicial deixa de valer')
+  await assert.rejects(payload.login({ collection: 'users', data: { email, password: 'senha-inicial-1' } }), { status: 401 }, 'a senha inicial deixa de valer')
 
   // O Dev pode gerar uma senha inicial nova, que volta a exigir a troca.
   await payload.update({ collection: 'users', id: cliente.id, overrideAccess: false, user: dev, data: { password: 'senha-inicial-3', trocarSenha: true } })

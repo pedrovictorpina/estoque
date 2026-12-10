@@ -1,6 +1,6 @@
 import type { Access, CollectionConfig } from 'payload'
 
-import { isDev } from '../lojas/collections'
+import { isDev } from '../acessos/papeis'
 
 const somenteDev: Access = ({ req }) => isDev(req.user)
 

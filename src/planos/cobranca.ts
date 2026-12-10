@@ -1,4 +1,5 @@
-import type { Field } from 'payload'
+import type { Field, NumberFieldSingleValidation, RelationshipFieldSingleValidation } from 'payload'
+import { relationship } from 'payload/shared'
 
 export type ModuloDoPlano = 'estoque' | 'financeiro'
 export type TipoDeValor = 'plano' | 'personalizado' | 'desconto' | 'cortesia'
@@ -58,10 +59,15 @@ export function resumoDaCobranca(cobranca: Cobranca | null | undefined, planos: 
 /** Campos de plano e valor de um módulo, usados na ficha do cliente e no editor das opções. */
 export function camposDeCobranca(modulo: ModuloDoPlano): Field[] {
   const tipo = (data: unknown, irmaos: Cobranca) => irmaos?.tipoDeValor
+  // Cada tipo exige o dado de que o valor depende; sem ele a mensalidade some (ou vira R$ 0) na receita.
   return [
     {
       name: 'planoContratado', label: 'Plano', type: 'relationship', relationTo: 'planos',
       filterOptions: { modulo: { equals: modulo } },
+      validate: ((value, opcoes) => {
+        const exigido = ['plano', 'desconto'].includes((opcoes.siblingData as Cobranca)?.tipoDeValor ?? '')
+        return exigido && value == null ? 'Escolha um plano para usar o preço dele.' : relationship(value, opcoes)
+      }) satisfies RelationshipFieldSingleValidation,
     },
     {
       name: 'tipoDeValor', label: 'Tipo do valor', type: 'select', options: tiposDeValor,
@@ -70,12 +76,18 @@ export function camposDeCobranca(modulo: ModuloDoPlano): Field[] {
     {
       name: 'descontoPercentual', label: 'Desconto (%)', type: 'number', min: 1, max: 100,
       admin: { condition: (data, irmaos) => tipo(data, irmaos) === 'desconto' },
-      validate: (value: unknown) => value == null || (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 100) || 'Informe um desconto entre 1% e 100%.',
+      validate: ((value, { siblingData }) => {
+        if (value == null) return (siblingData as Cobranca)?.tipoDeValor === 'desconto' ? 'Informe o desconto, entre 1% e 100%.' : true
+        return (typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 100) || 'Informe um desconto entre 1% e 100%.'
+      }) satisfies NumberFieldSingleValidation,
     },
     {
       name: 'mensalidadeCentavos', label: 'Valor personalizado', type: 'number', min: 0,
       admin: { components: { Field: '/lojas/CampoPreco' }, condition: (data, irmaos) => !tipo(data, irmaos) || tipo(data, irmaos) === 'personalizado' },
-      validate: (value: unknown) => value == null || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) || 'Informe um valor válido.',
+      validate: ((value, { siblingData }) => {
+        if (value == null) return (siblingData as Cobranca)?.tipoDeValor === 'personalizado' ? 'Informe o valor personalizado.' : true
+        return (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) || 'Informe um valor válido.'
+      }) satisfies NumberFieldSingleValidation,
     },
   ]
 }

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { useId, useState, type FormEvent } from 'react'
 
 import { centavosDoPrecoColado, centavosDosDigitos, formatarPreco } from '../../lojas/moeda'
+import { meioDia } from '../datas'
 import styles from './aplicativo.module.css'
 
 export type DadosDoLancamento = {
@@ -15,8 +16,6 @@ export type DadosDoLancamento = {
   pagoEm: string
   observacao: string
 }
-
-const meioDia = (dia: string) => (dia ? `${dia}T12:00:00.000Z` : null)
 
 export async function salvarLancamento(id: number | undefined, corpo: Record<string, unknown>, metodo: 'POST' | 'PATCH' | 'DELETE' = id ? 'PATCH' : 'POST') {
   const resposta = await fetch(`/api/lancamentos-financeiros${id ? `/${id}` : ''}`, {

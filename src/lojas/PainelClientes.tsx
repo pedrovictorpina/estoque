@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Payload, PayloadRequest } from 'payload'
 
-import { isDev } from './collections'
+import { isDev } from '../acessos/papeis'
 import SeletorPersonalizado from '@/ui/SeletorPersonalizado'
 import { imagemDoCliente } from './imagem-do-cliente'
 import { usaLoja } from './modulos'
