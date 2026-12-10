@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
+import { obterFontes } from '@/lojas/fontes'
 import type { Product, Tenant } from '@/payload-types'
 
 const camposLoja = {
@@ -20,6 +21,7 @@ const camposLoja = {
 function lojaPublica({ logo, imagemDeFundo, ...loja }: Pick<Tenant, 'id' | keyof typeof camposLoja>) {
   return {
     ...loja,
+    fontes: obterFontes(loja.fonteDaLoja),
     logoDaLoja: logo ? `/loja/${encodeURIComponent(loja.slug)}/logo` : undefined,
     fundoDaLoja: imagemDeFundo ? `/loja/${encodeURIComponent(loja.slug)}/fundo` : undefined,
   }

@@ -1,0 +1,131 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Marca do Estoque: uma escala de verde só (a revisão de design achou 13 tons espalhados). */
+@theme static {
+  --font-sans: "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  --color-floresta-50: #eef7f2;
+  --color-floresta-100: #d6ede0;
+  --color-floresta-200: #b0dcc5;
+  --color-floresta-300: #86cfa9;
+  --color-floresta-400: #5fb48a;
+  --color-floresta-500: #3f8f6b;
+  --color-floresta-600: #2f6b52;
+  --color-floresta-700: #305746;
+  --color-floresta-800: #1f3b30;
+  --color-floresta-900: #132a21;
+  --color-floresta-950: #0b1a14;
+}
+
+/* Ação e status com 4,5:1 sobre o fundo nos dois temas; os textos fracos do Nuxt UI (zinc-500) não passavam. */
+:root {
+  --ui-primary: var(--color-floresta-700);
+  --ui-error: #c42b1c;
+  --ui-warning: #9a5b00;
+  --ui-success: #18794e;
+  --ui-text: #0f1317;
+  --ui-text-highlighted: #0f1317;
+  --ui-text-muted: #4a5361;
+}
+
+.dark {
+  --ui-primary: var(--color-floresta-300);
+  --ui-error: #ff6961;
+  --ui-warning: #ffb340;
+  --ui-success: #4cd98a;
+  --ui-text: #f2f4f7;
+  --ui-text-highlighted: #f2f4f7;
+  --ui-text-muted: #a7b0bd;
+}
+
+/* Cor de destaque escolhida em Aparência (data-acento no <html>). */
+html[data-acento="azul"] { --ui-primary: #1f5fd1; }
+html[data-acento="laranja"] { --ui-primary: #b4530f; }
+html[data-acento="grafite"] { --ui-primary: #2f3640; }
+html.dark[data-acento="azul"] { --ui-primary: #5b9bff; }
+html.dark[data-acento="laranja"] { --ui-primary: #ff9f4d; }
+html.dark[data-acento="grafite"] { --ui-primary: #d6dce4; }
+
+/* Estilo Vidro (padrão): fundo com cor, superfícies translúcidas, cantos de 24 px. */
+:root { --raio: 1rem; }
+html.estilo-vidro {
+  --raio: 1.5rem;
+  --ui-radius: 0.375rem;
+  --ui-bg: #e9edf2;
+  --ui-border: rgb(15 19 23 / 0.1);
+  --superficie: rgb(255 255 255 / 0.58);
+  --superficie-solida: #f7f8fa;
+  --superficie-borda: rgb(255 255 255 / 0.78);
+  --superficie-sombra: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 10px 30px rgb(22 32 48 / 0.12);
+  --bolha-1: rgb(169 217 194 / 0.7);
+  --bolha-2: rgb(185 207 253 / 0.7);
+  --bolha-3: rgb(255 210 184 / 0.7);
+}
+html.estilo-vidro.dark {
+  --ui-bg: #07090c;
+  --ui-border: rgb(255 255 255 / 0.1);
+  --superficie: rgb(36 40 48 / 0.52);
+  --superficie-solida: #1b1f25;
+  --superficie-borda: rgb(255 255 255 / 0.14);
+  --superficie-sombra: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 10px 30px rgb(0 0 0 / 0.45);
+  --bolha-1: rgb(47 107 82 / 0.45);
+  --bolha-2: rgb(42 79 154 / 0.45);
+  --bolha-3: rgb(138 74 42 / 0.45);
+}
+
+/* Estilo Padrão: sólido, sem transparência, cantos de 16 px. */
+html.estilo-padrao {
+  --ui-radius: 0.25rem;
+  --ui-bg: #f3f4f6;
+  --ui-text-muted: #545c68;
+  --ui-border: #e1e4e8;
+  --superficie: #fff;
+  --superficie-solida: #fff;
+  --superficie-borda: #e1e4e8;
+  --superficie-sombra: none;
+}
+html.estilo-padrao.dark {
+  --ui-bg: #0e1012;
+  --ui-text-muted: #a2aab5;
+  --ui-border: #2a2f35;
+  --superficie: #181b1f;
+  --superficie-solida: #181b1f;
+  --superficie-borda: #2a2f35;
+}
+
+@utility superficie {
+  background-color: var(--superficie);
+  border: 1px solid var(--superficie-borda);
+  box-shadow: var(--superficie-sombra);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+html.estilo-padrao .superficie { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.transp-off .superficie { background-color: var(--superficie-solida); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .superficie { background-color: var(--superficie-solida); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Fundo ambiente do Vidro: três manchas de cor que derivam devagar atrás do vidro. */
+html.estilo-vidro body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(32rem 32rem at 10% 5%, var(--bolha-1), transparent 70%),
+    radial-gradient(28rem 28rem at 95% 45%, var(--bolha-2), transparent 70%),
+    radial-gradient(30rem 30rem at 25% 100%, var(--bolha-3), transparent 70%);
+  animation: deriva 24s cubic-bezier(.22, 1, .36, 1) infinite alternate;
+}
+html.transp-off body::before { opacity: 0.35; }
+@keyframes deriva { to { transform: translate(3%, 2%) scale(1.06); } }
+
+html.mov-off *, html.mov-off *::before, html.mov-off *::after { animation: none !important; transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
