@@ -1,6 +1,6 @@
 {
   "name": "estoque",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,7 +21,8 @@
     "test": "npm run test:unit && npm run test:int",
     "test:unit": "tsx --test tests/unit/*.test.ts",
     "test:int": "tsx --test --test-force-exit --test-concurrency=1 tests/*.int.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "seed:apresentacao": "tsx src/scripts/seed-apresentacao.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",

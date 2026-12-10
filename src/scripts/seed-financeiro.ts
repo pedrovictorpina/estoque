@@ -12,7 +12,7 @@ export const clienteFinanceiro = { email: 'financeiro@estoque.test', slug: 'cafe
 const mesesAntes = 6
 const mesesDepois = 18
 
-type Conta = { tipo: 'receber' | 'pagar'; descricao: string; dia: number; base: number; variacao?: number }
+export type Conta = { tipo: 'receber' | 'pagar'; descricao: string; dia: number; base: number; variacao?: number }
 
 const contasDoMes: Conta[] = [
   { tipo: 'receber', descricao: 'Vendas no balcão (1ª quinzena)', dia: 15, base: 1_840_000, variacao: 0.12 },
@@ -37,13 +37,13 @@ function data(ano: number, mes: number, dia: number) {
   return new Date(Date.UTC(ano, mes, dia, 12)).toISOString()
 }
 
-export function lancamentosDoCliente(hoje = hojeEmBrasilia()) {
+export function lancamentosDoCliente(hoje = hojeEmBrasilia(), contas: Conta[] = contasDoMes) {
   const [anoAtual, mesAtual] = hoje.split('-').map(Number)
   const hojeIso = `${hoje}T12:00:00.000Z`
   return Array.from({ length: mesesAntes + mesesDepois + 1 }, (_, i) => i - mesesAntes).flatMap((deslocamento) => {
     const ano = anoAtual + Math.floor((mesAtual - 1 + deslocamento) / 12)
     const mes = (((mesAtual - 1 + deslocamento) % 12) + 12) % 12
-    return contasDoMes.map((conta, indice) => {
+    return contas.map((conta, indice) => {
       const vencimento = data(ano, mes, conta.dia)
       // Duas contas do mês passado ficam em atraso para o painel mostrar pendências reais.
       const emAtraso = deslocamento === -1 && (indice === 2 || indice === 6)

@@ -11,6 +11,7 @@ Node `^24.22.3` (ver `.nvmrc`). Banco local via Compose em `127.0.0.1:55487` (`d
 ```powershell
 npm run seed:demo                                  # cria lojas/usuários de demonstração (idempotente)
 npm run seed:financeiro                            # cliente só do financeiro financeiro@estoque.test (Café Ponto) com 6 meses passados e 18 futuros de lançamentos; recria os lançamentos
+npm run seed:apresentacao -- --producao             # clientes para mostrar o sistema: Loja Modelo (apresentacao@estoque.test, loja e financeiro) e Café Ponto (financeiro@estoque.test, só financeiro); refaz os dados e gera senha nova para as duas (ou APRESENTACAO_SENHA). Sem --producao, usa o banco do .env
 npm run dev -- --hostname 127.0.0.1 --port 3018    # porta esperada por NEXT_PUBLIC_SERVER_URL
 npm run dev:prod                                   # o mesmo, mas contra o banco e o bucket de PRODUÇÃO (.env.neon); push desligado
 npm run typecheck
