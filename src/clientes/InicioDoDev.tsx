@@ -51,7 +51,7 @@ export default async function InicioDoDev({ payload, user }: { payload: Payload;
   if (!isDev(user)) return null
 
   const agora = new Date()
-  const { resumo, pendencias, atividade, receita } = await dadosDoInicio(payload, user, agora)
+  const { resumo, pendencias, atividade, receita, aguardando } = await dadosDoInicio(payload, user, agora)
   const indicadores = [
     { rotulo: 'Clientes', valor: numero.format(resumo.clientes), detalhe: `${numero.format(resumo.comEstoque)} no estoque · ${numero.format(resumo.comFinanceiro)} no financeiro` },
     { rotulo: 'Receita mensal', valor: formatarPreco(resumo.receita), detalhe: contar(resumo.pagantes, 'cliente pagante', 'clientes pagantes') },
@@ -81,6 +81,27 @@ export default async function InicioDoDev({ payload, user }: { payload: Payload;
           </Link>
         </div>
       </header>
+
+      {aguardando.length > 0 && (
+        <aside className={`${styles.aprovacoes} vidro`} aria-labelledby="aprovacoes-titulo">
+          <span className={styles.sino} aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15z M10 20.5a2.2 2.2 0 0 0 4 0" /></svg>
+          </span>
+          <div className={styles.textoDasAprovacoes}>
+            <h2 id="aprovacoes-titulo">{contar(aguardando.length, 'cadastro aguardando', 'cadastros aguardando')} aprovação</h2>
+            <p>Criaram o login pelo convite e ainda não acessam nada. Escolha a empresa e os módulos para liberar.</p>
+          </div>
+          <ul className={styles.listaDeAprovacoes} role="list">
+            {aguardando.slice(0, 3).map(({ id, email }) => (
+              <li key={id}>
+                <span>{email}</span>
+                <Link href={`/admin/clientes/novo?conta=${id}`} aria-label={`Aprovar ${email}`}>Aprovar</Link>
+              </li>
+            ))}
+            {aguardando.length > 3 && <li className={styles.maisAprovacoes}>Mais {numero.format(aguardando.length - 3)} em Precisam de atenção</li>}
+          </ul>
+        </aside>
+      )}
 
       <dl className={styles.resumo}>
         {indicadores.map(({ rotulo, valor, detalhe, alerta }, i) => (

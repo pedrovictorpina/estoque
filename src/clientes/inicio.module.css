@@ -19,6 +19,54 @@
   animation-delay: calc(var(--ordem, 0) * 60ms);
 }
 
+/* Cadastros do convite aguardando aprovação: aviso logo abaixo da saudação, só quando há algum. */
+.aprovacoes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: var(--vidro-raio);
+  animation: surgir .7s var(--suave) backwards 60ms;
+}
+.sino {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #e5484d 14%, transparent);
+  color: #e5484d;
+}
+.sino svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 15%; animation: balancar 1.2s var(--suave) .5s 2; }
+@keyframes balancar { 15% { transform: rotate(14deg); } 35% { transform: rotate(-12deg); } 55% { transform: rotate(7deg); } 75% { transform: rotate(-4deg); } }
+.textoDasAprovacoes h2 { font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; }
+.textoDasAprovacoes p { color: var(--theme-elevation-650); font-size: .9375rem; }
+.listaDeAprovacoes { grid-column: 1 / -1; display: grid; gap: 6px; padding: 0; list-style: none; }
+.listaDeAprovacoes li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 4px 4px 4px 14px; border-radius: 14px; background: var(--vidro-cor); }
+.listaDeAprovacoes li > span { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.listaDeAprovacoes a {
+  display: inline-flex;
+  flex: none;
+  min-height: 36px;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--painel-acao);
+  color: var(--painel-texto-na-acao);
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform .4s var(--mola);
+}
+.listaDeAprovacoes a:active { transform: scale(.96); }
+.listaDeAprovacoes a:focus-visible { outline: 2px solid var(--theme-text); outline-offset: 2px; }
+.listaDeAprovacoes .maisAprovacoes { padding-inline-start: 14px; background: none; color: var(--theme-elevation-650); font-size: .875rem; }
+@media (min-width: 900px) {
+  .aprovacoes { grid-template-columns: auto minmax(0, 1fr) minmax(0, 24rem); }
+  .listaDeAprovacoes { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .sino svg { animation: none; } }
+
 /* Topo: saudação à esquerda, ações rápidas à direita. */
 .topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
 .saudacao p { color: var(--theme-elevation-650); font-size: .9375rem; font-weight: 600; }

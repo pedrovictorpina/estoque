@@ -40,19 +40,28 @@ const conta: Item[] = [
 
 const Icone = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
 
-function Links({ itens, caminho, recolhido = false }: { itens: Item[]; caminho: string; recolhido?: boolean }) {
-  return itens.map(({ href, rotulo, icone, ativo }) => (
-    <li key={href}>
-      <Link href={href} className={styles.item} aria-current={ativo(caminho) ? 'page' : undefined} title={recolhido ? rotulo : undefined}
-        onClick={href === '/admin/logout' ? () => delete document.documentElement.dataset.menuDev : undefined}>
-        <Icone d={icone} /><span>{rotulo}</span>
-      </Link>
-    </li>
-  ))
+const avisoDeAprovacao = (n: number) => `${n} ${n === 1 ? 'cadastro aguardando' : 'cadastros aguardando'} aprovação`
+
+function Links({ itens, caminho, recolhido = false, aprovacoes = 0 }: { itens: Item[]; caminho: string; recolhido?: boolean; aprovacoes?: number }) {
+  return itens.map(({ href, rotulo, icone, ativo }) => {
+    // Cadastros do convite aguardando aprovação: número no Início, que lista cada um em "Precisam de atenção".
+    const selo = href === '/admin' ? aprovacoes : 0
+    return (
+      <li key={href}>
+        <Link href={href} className={styles.item} aria-current={ativo(caminho) ? 'page' : undefined}
+          aria-label={selo ? `${rotulo}, ${avisoDeAprovacao(selo)}` : undefined}
+          title={recolhido ? (selo ? `${rotulo} · ${avisoDeAprovacao(selo)}` : rotulo) : undefined}
+          onClick={href === '/admin/logout' ? () => delete document.documentElement.dataset.menuDev : undefined}>
+          <Icone d={icone} /><span>{rotulo}</span>
+          {selo > 0 && <b className={styles.selo} aria-hidden="true">{selo > 9 ? '9+' : selo}</b>}
+        </Link>
+      </li>
+    )
+  })
 }
 
 /** Menu lateral de vidro no computador; no celular vira a barra de abas do rodapé, com o restante em "Mais". */
-export default function MenuDoPainel({ busca, recolhidoInicial = false }: { busca: ItemDaBusca[]; recolhidoInicial?: boolean }) {
+export default function MenuDoPainel({ busca, recolhidoInicial = false, aprovacoes = 0 }: { busca: ItemDaBusca[]; recolhidoInicial?: boolean; aprovacoes?: number }) {
   const caminho = usePathname()
   const [recolhido, setRecolhido] = useState(recolhidoInicial)
   // Marca o html para o skeleton de carregamento (loading.tsx) desenhar o menu, aberto ou recolhido, enquanto a próxima página chega.
@@ -77,7 +86,7 @@ export default function MenuDoPainel({ busca, recolhidoInicial = false }: { busc
         </button>
       </div>
       <ul className={styles.lista} role="list">
-        <Links itens={principais.slice(0, 1)} caminho={caminho} recolhido={recolhido} />
+        <Links itens={principais.slice(0, 1)} caminho={caminho} recolhido={recolhido} aprovacoes={aprovacoes} />
         <li className={styles.busca}><BuscaRapida itens={busca} classeDoGatilho={styles.item} /></li>
         <Links itens={principais.slice(1)} caminho={caminho} recolhido={recolhido} />
         <li className={styles.maisNoCelular}>

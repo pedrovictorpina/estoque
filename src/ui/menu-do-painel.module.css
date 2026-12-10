@@ -50,6 +50,7 @@
   .menu[data-recolhido] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .menu[data-recolhido] .item { justify-content: center; padding: 0; }
   .menu[data-recolhido] .item kbd { display: none; }
+  .menu[data-recolhido] .selo { position: absolute; inset-block-start: 4px; inset-inline-end: 6px; min-width: 16px; height: 16px; padding: 0 4px; font-size: .625rem; }
   .menu[data-recolhido] .secao { padding-top: 12px; border-top: 1px solid var(--vidro-contorno); }
 }
 .lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
@@ -73,6 +74,28 @@
   cursor: pointer;
   transition: background-color .2s var(--suave), color .2s var(--suave), transform .4s var(--mola);
 }
+.item { position: relative; }
+/* Número de cadastros aguardando aprovação: à direita no menu aberto, sobre o ícone no recolhido e no celular. */
+.selo {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: .6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--vidro-cor-forte);
+  animation: chegar .5s var(--mola);
+}
+@keyframes chegar { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .selo { animation: none; } }
 .item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .item kbd { margin-inline-start: auto; }
 .item:active { transform: scale(.96); }
@@ -121,6 +144,7 @@
   }
   .item svg { width: 22px; height: 22px; }
   .item kbd { display: none; }
+  .selo { position: absolute; inset-block-start: 2px; inset-inline-start: calc(50% + 4px); min-width: 17px; height: 17px; margin: 0; padding: 0 4px; font-size: .625rem; }
 
   /* "Mais": folha que sobe acima da barra. */
   .folha:popover-open {

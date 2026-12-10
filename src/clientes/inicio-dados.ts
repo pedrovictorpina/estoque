@@ -130,7 +130,7 @@ export async function dadosDoInicio(payload: Payload, user: PayloadRequest['user
     ...(financeiro?.ativo ? [{ centavos: mensalFinanceiro, desde: financeiro.ativadoEm ? hojeEmBrasilia(new Date(financeiro.ativadoEm)) : null, ate: financeiro.ate }] : []),
   ]), hoje)
 
-  return { resumo, pendencias, atividade, receita }
+  return { resumo, pendencias, atividade, receita, aguardando }
 }
 
 type Clientes = Awaited<ReturnType<typeof lojasComContas>>
