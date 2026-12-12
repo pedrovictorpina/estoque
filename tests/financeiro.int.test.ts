@@ -93,3 +93,108 @@ test('assistente: corpo acima do teto responde 413 sem ler o resto', async (t) =
   assert.equal(resposta.status, 413)
   assert.ok(enviados <= 36, 'para de ler logo depois do teto de 34 MiB')
 })
+
+/** Loja de casal com o financeiro liberado e as contas pedidas, já vinculadas; tudo some no fim do teste. */
+async function prepararCasal(t: { after: (fn: () => Promise<void>) => void }, nomes: string[], privacidade: Record<string, 'tudo' | 'valor'> = {}) {
+  const { payload } = ambiente
+  const id = randomUUID().slice(0, 8)
+  const loja = await payload.create({
+    collection: 'tenants',
+    data: { nome: `Casa ${id}`, slug: `casa-${id}`, cor: '#155e53', tema: 'claro', usaLoja: false, financeiro: { ativo: true, tipoDeValor: 'cortesia', perfil: 'casal' } },
+  })
+  const contas = []
+  for (const nome of nomes) {
+    contas.push(await payload.create({
+      collection: 'users',
+      data: { email: `${nome}-${id}@estoque.test`, password: ambiente.password, role: 'admin', nome, privacidadeFinanceiro: privacidade[nome] ?? 'tudo', tenants: [{ tenant: loja.id }] },
+    }))
+  }
+  t.after(async () => {
+    await payload.delete({ collection: 'lancamentos-financeiros', where: { tenant: { equals: loja.id } } })
+    await payload.delete({ collection: 'convites', where: { loja: { equals: loja.id } } })
+    await payload.delete({ collection: 'users', where: { 'tenants.tenant': { equals: loja.id } } })
+    await payload.delete({ collection: 'tenants', id: loja.id })
+  })
+  return { loja: loja.id, id, emails: contas.map(({ email }) => email) }
+}
+
+test('casal: dono, quem lançou e quem pagou, e "só o valor" vale no servidor', async (t) => {
+  const { payload } = ambiente
+  const { loja, emails: [emailPedro, emailJuliane] } = await prepararCasal(t, ['Pedro', 'Juliane'], { Juliane: 'valor' })
+  const pedro = await login(emailPedro)
+  const juliane = await login(emailJuliane)
+  const dev = await login(demoEmails.dev)
+  const norte = await login(demoEmails.norte)
+  const base = { tipo: 'pagar' as const, valorCentavos: 45000, vencimento: '2026-12-20T15:00:00.000Z', tenant: loja }
+
+  const presente = await payload.create({ collection: 'lancamentos-financeiros', depth: 0, overrideAccess: false, user: juliane,
+    data: { ...base, descricao: 'Presente de Natal', observacao: 'Relógio', dono: juliane.id } })
+  assert.equal(presente.lancadoPor, juliane.id)
+
+  // O Pedro vê o valor, sem nome nem observação, mesmo pedindo só a descrição.
+  const visto = await payload.findByID({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: pedro })
+  assert.equal(visto.descricao, 'Gasto pessoal de Juliane')
+  assert.equal(visto.observacao, null)
+  assert.equal(visto.valorCentavos, 45000)
+  const { docs: [soDescricao] } = await payload.find({ collection: 'lancamentos-financeiros', depth: 0, overrideAccess: false, user: pedro, select: { descricao: true }, where: { id: { equals: presente.id } } })
+  assert.equal(soDescricao.descricao, 'Gasto pessoal de Juliane')
+  assert.equal((await payload.findByID({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: juliane })).descricao, 'Presente de Natal')
+  assert.equal((await payload.findByID({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: dev })).descricao, 'Presente de Natal')
+
+  // Pela REST, o mesmo.
+  const { GET } = await import('../src/app/(payload)/api/[...slug]/route')
+  const jwt = await token(emailPedro)
+  const pedido = new Request(`${pedidoJson('/', undefined).url.replace(/\/$/, '')}/api/lancamentos-financeiros/${presente.id}`, { headers: { Authorization: `JWT ${jwt}` } })
+  const rest = await (await GET(pedido, parametros({ slug: ['lancamentos-financeiros', String(presente.id)] }))).json() as { descricao: string; observacao: string | null }
+  assert.equal(rest.descricao, 'Gasto pessoal de Juliane')
+  assert.equal(rest.observacao ?? null, null)
+
+  // O Pedro não altera nem exclui o pessoal da Juliane (gravaria a descrição trocada).
+  await assert.rejects(payload.update({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: pedro, data: { pagoEm: '2026-12-11T15:00:00.000Z' } }), { status: 403 })
+  await assert.rejects(payload.delete({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: pedro }), { status: 403 })
+
+  // Conta nossa paga pelo Pedro: o servidor grava quem lançou e quem pagou; reabrir limpa o pagador.
+  const mercado = await payload.create({ collection: 'lancamentos-financeiros', depth: 0, overrideAccess: false, user: pedro,
+    data: { ...base, descricao: 'Mercado', pagoEm: '2026-12-08T15:00:00.000Z', lancadoPor: juliane.id } })
+  assert.equal(mercado.dono ?? null, null)
+  assert.equal(mercado.lancadoPor, pedro.id)
+  assert.equal(mercado.pagoPor, pedro.id)
+  const pagaPelaJuliane = await payload.update({ collection: 'lancamentos-financeiros', id: mercado.id, depth: 0, overrideAccess: false, user: juliane, data: { pagoPor: juliane.id } })
+  assert.equal(pagaPelaJuliane.pagoPor, juliane.id)
+  assert.equal(pagaPelaJuliane.lancadoPor, pedro.id)
+  assert.equal((await payload.update({ collection: 'lancamentos-financeiros', id: mercado.id, depth: 0, overrideAccess: false, user: pedro, data: { pagoEm: null } })).pagoPor ?? null, null)
+
+  // Dono e pagador só podem ser pessoas deste financeiro.
+  await assert.rejects(payload.create({ collection: 'lancamentos-financeiros', depth: 0, overrideAccess: false, user: pedro, data: { ...base, descricao: 'De fora', dono: norte.id } }), { status: 400 })
+
+  // Com "Tudo", o Pedro volta a ver o nome.
+  await payload.update({ collection: 'users', id: juliane.id, data: { privacidadeFinanceiro: 'tudo' } })
+  assert.equal((await payload.findByID({ collection: 'lancamentos-financeiros', id: presente.id, depth: 0, overrideAccess: false, user: pedro })).descricao, 'Presente de Natal')
+})
+
+test('casal: o cliente convida o par, que entra já na loja; no máximo dois', async (t) => {
+  const { payload } = ambiente
+  const { InviteError, issueInvite, redeemInvite, revokeInvite } = await import('../src/convites/server')
+  const { loja, id, emails: [emailPedro] } = await prepararCasal(t, ['Pedro'])
+  const pedro = await login(emailPedro)
+  const norte = await login(demoEmails.norte)
+  const tokenDe = (url: string) => new URLSearchParams(new URL(url).hash.slice(1)).get('token') ?? ''
+
+  await assert.rejects(issueInvite(payload, norte, loja), { status: 403 })
+  const primeiro = await issueInvite(payload, pedro, loja)
+  assert.equal(new URL(primeiro.url).searchParams.get('casal'), '1')
+  // Gerar outro cancela o anterior.
+  const segundo = await issueInvite(payload, pedro, loja)
+  const cadastro = (token: string) => ({ token, email: `juliane-${id}@estoque.test`, password: ambiente.password, passwordConfirmation: ambiente.password })
+  await assert.rejects(redeemInvite(payload, cadastro(tokenDe(primeiro.url))), { status: 410 })
+  await assert.rejects(revokeInvite(payload, norte, segundo.id), { status: 403 })
+
+  assert.deepEqual(await redeemInvite(payload, cadastro(tokenDe(segundo.url))), { loja })
+  const juliane = await login(`juliane-${id}@estoque.test`)
+  assert.equal(lojaDe(juliane), loja)
+  assert.equal((await payload.find({ collection: 'lancamentos-financeiros', depth: 0, overrideAccess: false, user: juliane, where: { tenant: { equals: loja } } })).totalDocs, 0)
+
+  const lotado = await issueInvite(payload, pedro, loja).catch((erro: unknown) => erro)
+  assert.ok(lotado instanceof InviteError)
+  assert.equal(lotado.status, 409)
+})

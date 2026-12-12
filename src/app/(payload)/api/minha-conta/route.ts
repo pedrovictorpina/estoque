@@ -55,6 +55,23 @@ export async function POST(request: Request) {
       return resposta({ emailSolicitado: email })
     }
 
+    if (dados.acao === 'casal') {
+      // Financeiro do casal: o nome que o par vê e o que ele vê dos meus lançamentos pessoais.
+      const mudanca: { nome?: string; privacidadeFinanceiro?: 'tudo' | 'valor' } = {}
+      if (dados.nome !== undefined) {
+        const nome = typeof dados.nome === 'string' ? dados.nome.trim() : ''
+        if (!nome || nome.length > 60) throw new ErroHttp(400, 'Informe um nome com até 60 caracteres.')
+        mudanca.nome = nome
+      }
+      if (dados.privacidade !== undefined) {
+        if (dados.privacidade !== 'tudo' && dados.privacidade !== 'valor') throw new ErroHttp(400, 'Escolha Tudo ou Só o valor.')
+        mudanca.privacidadeFinanceiro = dados.privacidade
+      }
+      if (!Object.keys(mudanca).length) throw new ErroHttp(400, 'Nada para alterar.')
+      await payload.update({ collection: 'users', id: user.id, data: mudanca, overrideAccess: true, req })
+      return resposta({ ok: true })
+    }
+
     throw new ErroHttp(400, 'Ação desconhecida.')
   } catch (erro) {
     // `{ error }` e não `{ message }`: é o que Ajustes e o primeiro acesso leem.

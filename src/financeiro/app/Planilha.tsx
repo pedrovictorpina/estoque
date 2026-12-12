@@ -3,6 +3,8 @@ import type { PayloadRequest } from 'payload'
 
 import { hojeEmBrasilia } from '../../acessos/datas'
 import { formatarPreco } from '../../lojas/moeda'
+import type { Casal } from '../casal-comum'
+import { DonoDoLancamento } from './Casal'
 import { curtoDoMes, dataCurta, enderecoDoApp, meioDoMes, NavegacaoDoMes, nomeDoMes, Topo } from './Comuns'
 import { dadosDoPeriodo, situacaoDoLancamento, somarMeses } from './dados'
 import styles from './planilha.module.css'
@@ -13,13 +15,14 @@ const rotuloDaSituacao = { pago: 'Pago', aberto: 'Em aberto', atrasado: 'Atrasad
 const moeda = (centavos: number) => `${centavos < 0 ? '−' : ''}${formatarPreco(Math.abs(centavos))}`
 
 /** Aba Planilha: totais por mês e todos os lançamentos de um período maior, em tabela. */
-export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
+export async function Planilha({ req, loja, empresa, mes, periodo, base, casal }: {
   req: PayloadRequest
   loja: number
   empresa: string
   mes: string
   periodo: number
   base: string
+  casal: Casal | null
 }) {
   const hoje = hojeEmBrasilia()
   const meses = await dadosDoPeriodo(req, loja, mes, periodo)
@@ -102,7 +105,7 @@ export async function Planilha({ req, loja, empresa, mes, periodo, base }: {
                     return (
                       <tr key={lancamento.id}>
                         <td data-campo="vencimento">{dataCurta.format(new Date(lancamento.vencimento))}</td>
-                        <th scope="row">{lancamento.descricao}</th>
+                        <th scope="row">{lancamento.descricao}{casal && <> <DonoDoLancamento casal={casal} lancamento={lancamento} /></>}</th>
                         <td data-campo="tipo">{lancamento.tipo === 'receber' ? 'Entrada' : 'Saída'}</td>
                         <td data-campo="valor" data-tipo={lancamento.tipo}>{lancamento.tipo === 'receber' ? '+' : '−'} {formatarPreco(lancamento.valorCentavos)}</td>
                         <td data-campo="situacao"><span className={styles.situacao} data-situacao={situacao}>{rotuloDaSituacao[situacao]}</span></td>

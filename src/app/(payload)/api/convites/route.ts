@@ -19,7 +19,11 @@ function inteiroPositivo(valor: string) {
 export async function POST(request: Request) {
   try {
     const { payload, user } = await autenticar(request)
-    return resposta(await issueInvite(payload, user), 201)
+    // Sem corpo: convite do Dev. Com { loja }: o cliente do casal convidando o par.
+    const corpo: unknown = await request.json().catch(() => null)
+    const pedida = corpo && typeof corpo === 'object' ? (corpo as { loja?: unknown }).loja : undefined
+    const loja = pedida === undefined ? null : inteiroPositivo(String(pedida))
+    return resposta(await issueInvite(payload, user, loja), 201)
   } catch (error) {
     return falha(error)
   }

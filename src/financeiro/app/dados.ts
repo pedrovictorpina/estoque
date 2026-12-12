@@ -11,6 +11,10 @@ export type Lancamento = {
   vencimento: string
   pagoEm?: string | null
   observacao?: string | null
+  /** Modo casal: vazio é "Nosso". */
+  dono?: number | null
+  pagoPor?: number | null
+  lancadoPor?: number | null
 }
 export type Situacao = 'pago' | 'aberto' | 'atrasado'
 
@@ -29,6 +33,8 @@ export function situacaoDoLancamento(lancamento: Pick<Lancamento, 'pagoEm' | 've
   return lancamento.vencimento < inicioDoDia(hoje) ? 'atrasado' : 'aberto'
 }
 
+const camposDoLancamento = { tipo: true, descricao: true, valorCentavos: true, vencimento: true, pagoEm: true, observacao: true, dono: true, pagoPor: true, lancadoPor: true } as const
+
 function somar(lancamentos: Lancamento[], filtro: (lancamento: Lancamento) => boolean) {
   return lancamentos.filter(filtro).reduce((soma, { valorCentavos }) => soma + valorCentavos, 0)
 }
@@ -38,7 +44,7 @@ export async function dadosDoFinanceiro(req: PayloadRequest, loja: number, mes: 
   const hoje = hojeEmBrasilia()
   const buscar = async (where: Where, sort = 'vencimento') => (await req.payload.find({
     collection: 'lancamentos-financeiros', depth: 0, pagination: false, sort, overrideAccess: false, user: req.user, req,
-    select: { tipo: true, descricao: true, valorCentavos: true, vencimento: true, pagoEm: true, observacao: true },
+    select: camposDoLancamento,
     where: { and: [{ tenant: { equals: loja } }, where] },
   })).docs as Lancamento[]
 
@@ -71,7 +77,7 @@ export async function dadosDoPeriodo(req: PayloadRequest, loja: number, inicio: 
   const fim = somarMeses(inicio, quantidade)
   const lancamentos = (await req.payload.find({
     collection: 'lancamentos-financeiros', depth: 0, pagination: false, sort: 'vencimento', overrideAccess: false, user: req.user, req,
-    select: { tipo: true, descricao: true, valorCentavos: true, vencimento: true, pagoEm: true, observacao: true },
+    select: camposDoLancamento,
     where: { and: [{ tenant: { equals: loja } }, { vencimento: { greater_than_equal: inicioDoDia(`${inicio}-01`), less_than: inicioDoDia(`${fim}-01`) } }] },
   })).docs as Lancamento[]
   return Array.from({ length: quantidade }, (_, i) => somarMeses(inicio, i)).map((mes) => {
@@ -98,4 +104,21 @@ export function gastosPorDescricao(lancamentos: Lancamento[], limite = 5) {
   const ordenados = [...porNome].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor)
   const resto = ordenados.slice(limite).reduce((soma, { valor }) => soma + valor, 0)
   return resto ? [...ordenados.slice(0, limite), { nome: 'Outros', valor: resto }] : ordenados
+}
+
+export type Atividade = { id: string; pessoa: number; acao: 'lançou' | 'pagou' | 'recebeu'; descricao: string; quando: string; dono: number | null; tipo: 'pagar' | 'receber' }
+
+/** O que o par fez por último: lançamentos que criou e baixas que deu (sem collection própria, pelos campos do lançamento). */
+export async function atividadeDoCasal(req: PayloadRequest, loja: number, eu: number | null, limite = 3): Promise<Atividade[]> {
+  const buscar = (campo: 'lancadoPor' | 'pagoPor', sort: string) => req.payload.find({
+    collection: 'lancamentos-financeiros', depth: 0, limit: limite, pagination: false, sort, overrideAccess: false, user: req.user, req,
+    select: { tipo: true, descricao: true, dono: true, lancadoPor: true, pagoPor: true, createdAt: true, updatedAt: true },
+    where: { and: [{ tenant: { equals: loja } }, { [campo]: { exists: true } }, ...(eu === null ? [] : [{ [campo]: { not_equals: eu } }])] },
+  })
+  const [lancados, pagos] = await Promise.all([buscar('lancadoPor', '-createdAt'), buscar('pagoPor', '-updatedAt')])
+  const comum = (l: (typeof lancados.docs)[number]) => ({ descricao: l.descricao, dono: (l.dono as number | null) ?? null, tipo: l.tipo })
+  return [
+    ...lancados.docs.map((l) => ({ ...comum(l), id: `l${l.id}`, pessoa: l.lancadoPor as number, acao: 'lançou' as const, quando: l.createdAt })),
+    ...pagos.docs.map((l) => ({ ...comum(l), id: `p${l.id}`, pessoa: l.pagoPor as number, acao: l.tipo === 'receber' ? 'recebeu' as const : 'pagou' as const, quando: l.updatedAt })),
+  ].sort((a, b) => b.quando.localeCompare(a.quando)).slice(0, limite)
 }

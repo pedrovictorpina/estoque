@@ -5,6 +5,7 @@ import { useId, useState, type FormEvent } from 'react'
 
 import { centavosDoPrecoColado, centavosDosDigitos, formatarPreco } from '../../lojas/moeda'
 import { meioDia } from '../datas'
+import { useCasal } from './ContextoDoCasal'
 import styles from './aplicativo.module.css'
 
 export type DadosDoLancamento = {
@@ -15,6 +16,8 @@ export type DadosDoLancamento = {
   vencimento: string
   pagoEm: string
   observacao: string
+  /** Modo casal: null é Nosso. */
+  dono?: number | null
 }
 
 export async function salvarLancamento(id: number | undefined, corpo: Record<string, unknown>, metodo: 'POST' | 'PATCH' | 'DELETE' = id ? 'PATCH' : 'POST') {
@@ -38,6 +41,7 @@ export default function FormularioLancamento({ loja, inicial, aoConcluir }: {
 }) {
   const router = useRouter()
   const prefixo = useId()
+  const casal = useCasal()
   const [dados, setDados] = useState(inicial)
   const [erro, setErro] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -56,6 +60,7 @@ export default function FormularioLancamento({ loja, inicial, aoConcluir }: {
         vencimento: meioDia(dados.vencimento),
         pagoEm: meioDia(dados.pagoEm),
         observacao: dados.observacao.trim() || null,
+        ...(casal && { dono: dados.dono ?? null }),
         ...(!dados.id && { tenant: loja }),
       })
       aoConcluir()
@@ -78,6 +83,17 @@ export default function FormularioLancamento({ loja, inicial, aoConcluir }: {
           </label>
         ))}
       </fieldset>
+      {casal && (
+        <fieldset className={styles.tipos} data-colunas={Math.min(casal.pessoas.length + 1, 3)}>
+          <legend>De quem é</legend>
+          {[null, ...[...casal.pessoas].sort((a, b) => Number(b.id === casal.eu) - Number(a.id === casal.eu)).map(({ id }) => id)].map((id) => (
+            <label key={id ?? 'nosso'}>
+              <input type="radio" name={`${prefixo}-dono`} checked={(dados.dono ?? null) === id} onChange={() => campo('dono', id)} />
+              {id === null ? 'Nosso' : id === casal.eu ? 'Meu' : casal.pessoas.find((pessoa) => pessoa.id === id)?.nome}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <label className={styles.largo}>Descrição
         <input required maxLength={160} value={dados.descricao} onChange={(e) => campo('descricao', e.target.value)} placeholder="Ex.: Aluguel do ponto" />
       </label>

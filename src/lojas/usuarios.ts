@@ -117,6 +117,18 @@ export const Users: CollectionConfig = {
       admin: { condition: () => false },
     },
     {
+      // Como aparece para o par no financeiro do casal; o cliente troca em Ajustes (api/minha-conta).
+      name: 'nome', label: 'Nome', type: 'text', maxLength: 60,
+      access: { create: devOnly, update: devOnly },
+    },
+    {
+      // Casal: "valor" faz o par ver os lançamentos pessoais desta conta sem nome nem observação (ver financeiro/casal.ts).
+      name: 'privacidadeFinanceiro', label: 'O par vê dos meus lançamentos pessoais', type: 'select', defaultValue: 'tudo',
+      options: [{ label: 'Tudo', value: 'tudo' }, { label: 'Só o valor', value: 'valor' }],
+      access: { create: devOnly, update: devOnly },
+      admin: { condition: () => false },
+    },
+    {
       name: 'role',
       label: 'Papel',
       type: 'select',

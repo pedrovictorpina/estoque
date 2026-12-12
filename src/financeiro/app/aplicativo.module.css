@@ -696,3 +696,59 @@ button:is(.faixaFatura, .faixaContas, .faixaSaldo) { cursor: pointer; }
 /* Enquanto a aba tocada carrega, a anterior perde o destaque. */
 .app .menu:has([data-indo]) a[aria-current='page']:not([data-indo]) { background: transparent; color: var(--theme-elevation-600); }
 .app[data-visual='meu-mes'] .menu:has([data-indo]) a[aria-current='page']:not([data-indo]) { color: #eeedf3; }
+
+/* Modo casal: dono do lançamento e resumo de quem gasta, acerto e atividade. */
+.app { --casal-meu: #2f6fc4; --casal-par: #7a4fc9; }
+html[data-theme='dark'] .app { --casal-meu: #7cb4ff; --casal-par: #c9a7ff; }
+.app [data-dono='nosso'] { --cor-do-dono: var(--painel-acao); }
+.app [data-dono='meu'] { --cor-do-dono: var(--casal-meu); }
+.app [data-dono='par'] { --cor-do-dono: var(--casal-par); }
+.dono {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-do-dono) 16%, transparent);
+  color: color-mix(in srgb, var(--cor-do-dono) 70%, var(--theme-text));
+  font-size: .75rem;
+  font-weight: 650;
+}
+.dono svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+.casal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.cartaoDoCasal {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--app-borda);
+  border-radius: var(--app-raio);
+  background: var(--app-cartao);
+  backdrop-filter: var(--app-desfoque);
+}
+.cartaoDoCasal h2 { font-size: 1rem; letter-spacing: -.01em; }
+.cartaoDoCasal ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cartaoDoCasal li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cartaoDoCasal li > span:not([aria-hidden]) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cartaoDoCasal li strong, .cartaoDoCasal li small { margin-left: auto; font-variant-numeric: tabular-nums; }
+.cartaoDoCasal li small { color: var(--theme-elevation-650); white-space: nowrap; }
+.barraDoCasal { display: flex; gap: 3px; height: 10px; }
+.barraDoCasal span { min-width: 6px; border-radius: 5px; background: var(--cor-do-dono); }
+.ponto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor-do-dono); }
+.inicial {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cor-do-dono);
+  color: var(--theme-bg);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+.frase { font-size: 1.0625rem; line-height: 1.4; }
+.detalhe { color: var(--theme-elevation-650); font-size: .875rem; line-height: 1.5; }
+.tipos[data-colunas='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -35,8 +35,10 @@ export async function POST(request: Request) {
   try {
     const input = await readRegistration(request)
     const payload = await getPayload({ config })
-    await redeemInvite(payload, input)
-    return resposta({ message: 'Sua conta foi criada. O acesso será liberado por quem convidou você.' }, 201)
+    const { loja } = await redeemInvite(payload, input)
+    return resposta(loja === null
+      ? { message: 'Sua conta foi criada. O acesso será liberado por quem convidou você.' }
+      : { message: 'Sua conta foi criada. Entre com seu e-mail e senha.' }, 201)
   } catch (error) {
     return responderFalha(error, 'api/convites/resgatar')
   }

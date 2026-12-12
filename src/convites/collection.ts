@@ -15,5 +15,7 @@ export const Convites: CollectionConfig = {
     { name: 'expiresAt', type: 'date', required: true },
     { name: 'redeemedAt', type: 'date' },
     { name: 'revokedAt', type: 'date' },
+    // Convite do próprio cliente (casal): quem resgata já entra nesta loja. Vazio: convite do Dev, conta sem loja.
+    { name: 'loja', type: 'relationship', relationTo: 'tenants' },
   ],
 }

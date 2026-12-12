@@ -156,6 +156,8 @@ export interface User {
   acessoSuspenso?: boolean | null;
   trocarSenha?: boolean | null;
   emailSolicitado?: string | null;
+  nome?: string | null;
+  privacidadeFinanceiro?: ('tudo' | 'valor') | null;
   role: 'admin' | 'dev';
   tenants?:
     | {
@@ -235,6 +237,10 @@ export interface Tenant {
      * Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.
      */
     ate?: string | null;
+    /**
+     * No casal, cada lançamento tem dono (Nosso ou uma das contas) e quem já usa pode convidar o par pelo app.
+     */
+    perfil?: ('empresa' | 'casal') | null;
     planoContratado?: (number | null) | Plano;
     /**
      * Sem tipo escolhido, vale o valor digitado e, sem ele, o preço do plano.
@@ -350,6 +356,7 @@ export interface Convite {
   expiresAt: string;
   redeemedAt?: string | null;
   revokedAt?: string | null;
+  loja?: (number | null) | Tenant;
   updatedAt: string;
   createdAt: string;
 }
@@ -421,6 +428,12 @@ export interface LancamentosFinanceiro {
    */
   pagoEm?: string | null;
   observacao?: string | null;
+  /**
+   * Vazio: Nosso (do casal).
+   */
+  dono?: (number | null) | User;
+  pagoPor?: (number | null) | User;
+  lancadoPor?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -547,6 +560,8 @@ export interface UsersSelect<T extends boolean = true> {
   acessoSuspenso?: T;
   trocarSenha?: T;
   emailSolicitado?: T;
+  nome?: T;
+  privacidadeFinanceiro?: T;
   role?: T;
   tenants?:
     | T
@@ -604,6 +619,7 @@ export interface TenantsSelect<T extends boolean = true> {
     | {
         ativo?: T;
         ate?: T;
+        perfil?: T;
         planoContratado?: T;
         tipoDeValor?: T;
         descontoPercentual?: T;
@@ -684,6 +700,7 @@ export interface ConvitesSelect<T extends boolean = true> {
   expiresAt?: T;
   redeemedAt?: T;
   revokedAt?: T;
+  loja?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -731,6 +748,9 @@ export interface LancamentosFinanceirosSelect<T extends boolean = true> {
   vencimento?: T;
   pagoEm?: T;
   observacao?: T;
+  dono?: T;
+  pagoPor?: T;
+  lancadoPor?: T;
   updatedAt?: T;
   createdAt?: T;
 }

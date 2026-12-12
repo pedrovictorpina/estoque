@@ -4,6 +4,8 @@ import { useTheme, type Theme } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import { useState, type FormEvent, type ReactNode } from 'react'
 
+import type { Casal } from '../casal-comum'
+import AjustesDoCasal from './AjustesDoCasal'
 import { acentos, blocosDoInicio, cookieDasPreferencias, type Preferencias } from './preferencias'
 import comuns from './aplicativo.module.css'
 import styles from './ajustes.module.css'
@@ -168,7 +170,11 @@ function PedirEmail({ pedido }: { pedido?: string | null }) {
 }
 
 /** Aba Ajustes: aparência, blocos do Início e a própria conta. */
-export default function Ajustes({ inicial, conta }: { inicial: Preferencias; conta: { email: string; emailSolicitado?: string | null } | null }) {
+export default function Ajustes({ inicial, conta, casal }: {
+  inicial: Preferencias
+  conta: { email: string; emailSolicitado?: string | null } | null
+  casal: { loja: number; casal: Casal; convite: { id: number; expiresAt: string } | null } | null
+}) {
   const router = useRouter()
   const [preferencias, setPreferencias] = useState(inicial)
   function salvar(mudanca: Partial<Preferencias>) {
@@ -179,6 +185,7 @@ export default function Ajustes({ inicial, conta }: { inicial: Preferencias; con
   }
   return (
     <div className={styles.ajustes}>
+      {casal && <AjustesDoCasal {...casal} />}
       <Aparencia preferencias={preferencias} salvar={salvar} />
       <BlocosDoInicio preferencias={preferencias} salvar={salvar} />
       <section className={styles.grupo} aria-labelledby="ajustes-conta">

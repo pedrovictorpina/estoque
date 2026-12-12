@@ -2,8 +2,10 @@ import Link from 'next/link'
 import type { PayloadRequest } from 'payload'
 
 import { formatarPreco } from '../../lojas/moeda'
+import type { Casal } from '../casal-comum'
+import { DonoDoLancamento, ResumoDoCasal, textoDoPagador } from './Casal'
 import { curtoDoMes, dataCurta, enderecoDoApp, meioDoMes, NavegacaoDoMes, nomeDoMes, Topo } from './Comuns'
-import { dadosDoFinanceiro, dadosDoPeriodo, gastosPorDescricao, situacaoDoLancamento, somarMeses, type Lancamento, type Situacao } from './dados'
+import { atividadeDoCasal, dadosDoFinanceiro, dadosDoPeriodo, gastosPorDescricao, situacaoDoLancamento, somarMeses, type Lancamento, type Situacao } from './dados'
 import { GraficoFluxo, GraficoGastos, GraficoSaldo } from './Graficos'
 import { AlternarPagamento, MenuDoLancamento, NovoLancamento } from './Interacoes'
 import { AtalhoDoMes, CartoesDoMes, EstadoMeuMes } from './MeuMes'
@@ -15,7 +17,7 @@ const rotuloDaSituacao: Record<Situacao, string> = { pago: 'Pago', aberto: 'Em a
 const filtros = [{ valor: '', rotulo: 'Todas' }, { valor: 'receber', rotulo: 'A receber' }, { valor: 'pagar', rotulo: 'A pagar' }]
 const comSinal = (centavos: number) => `${centavos < 0 ? '−' : ''}${formatarPreco(Math.abs(centavos))}`
 
-function Conta({ loja, lancamento, hoje }: { loja: number; lancamento: Lancamento; hoje: string }) {
+function Conta({ loja, lancamento, hoje, casal }: { loja: number; lancamento: Lancamento; hoje: string; casal: Casal | null }) {
   const situacao = situacaoDoLancamento(lancamento, hoje)
   const entrada = lancamento.tipo === 'receber'
   return (
@@ -23,9 +25,10 @@ function Conta({ loja, lancamento, hoje }: { loja: number; lancamento: Lancament
       <AlternarPagamento lancamento={lancamento} situacao={situacao} hoje={hoje} />
       <div className={styles.texto}>
         <strong>{lancamento.descricao}</strong>
+        {casal && <DonoDoLancamento casal={casal} lancamento={lancamento} />}
         <span>
           {entrada ? 'A receber' : 'A pagar'} · {situacao === 'pago' && lancamento.pagoEm
-            ? `${entrada ? 'recebido' : 'pago'} em ${dataCurta.format(new Date(lancamento.pagoEm))}`
+            ? `${entrada ? 'recebido' : 'pago'}${casal ? textoDoPagador(casal, lancamento) : ''} em ${dataCurta.format(new Date(lancamento.pagoEm))}`
             : `vence ${dataCurta.format(new Date(lancamento.vencimento))}`}
         </span>
         {lancamento.observacao && <span>{lancamento.observacao}</span>}
@@ -40,7 +43,7 @@ function Conta({ loja, lancamento, hoje }: { loja: number; lancamento: Lancament
 }
 
 /** Aba Início: resumo, gráficos e contas do mês, na ordem e com os blocos que o cliente escolheu. */
-export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias }: {
+export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias, casal }: {
   req: PayloadRequest
   loja: number
   empresa: string
@@ -48,10 +51,13 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
   tipo: string
   base: string
   preferencias: Preferencias
+  casal: Casal | null
 }) {
   const mostrar = (bloco: Preferencias['ocultos'][number]) => !preferencias.ocultos.includes(bloco)
   const inicioDoGrafico = somarMeses(mes, -2)
-  const [dados, periodo] = await Promise.all([dadosDoFinanceiro(req, loja, mes), dadosDoPeriodo(req, loja, inicioDoGrafico, 6)])
+  const [dados, periodo, atividade] = await Promise.all([
+    dadosDoFinanceiro(req, loja, mes), dadosDoPeriodo(req, loja, inicioDoGrafico, 6), casal ? atividadeDoCasal(req, loja, casal.eu) : [],
+  ])
   const { hoje } = dados
   const filtro = filtros.some(({ valor }) => valor === tipo) ? tipo : ''
   const visiveis = dados.lancamentos.filter((l) => !filtro || l.tipo === filtro)
@@ -97,7 +103,7 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
               <a href={`${link(mes, '')}#contas-do-mes`} className={styles.ajustesAtalho}>Ver todas</a>
             </div>
             {proximas.length ? <ul className={styles.contas} role="list">
-              {proximas.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
+              {proximas.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} casal={casal} />)}
             </ul> : <p className={styles.vazio}>Não há contas a vencer no mês selecionado.</p>}
           </section>}
         </div>
@@ -120,11 +126,13 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
 
       {!novoVisual && mostrar('planejamento') && <Planejamento key={loja} hoje={hoje} mes={mes} lancamentos={[...dados.lancamentos, ...dados.atrasados]} />}
 
+      {casal && <ResumoDoCasal casal={casal} lancamentos={dados.lancamentos} nomeDoMes={nomeDoMes.format(meioDoMes(mes)).split(' ')[0]} atividade={atividade} />}
+
       {dados.atrasados.length > 0 && (
         <section className={styles.secao} aria-labelledby="contas-atrasadas">
           <h2 id="contas-atrasadas">Contas em atraso</h2>
           <ul className={styles.contas} role="list">
-            {dados.atrasados.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
+            {dados.atrasados.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} casal={casal} />)}
           </ul>
         </section>
       )}
@@ -149,7 +157,7 @@ export async function Inicio({ req, loja, empresa, mes, tipo, base, preferencias
           </div>
           {!visiveis.length ? <p className={styles.vazio}>Nenhuma conta neste mês. Use {novoVisual ? 'Receita ou Despesa' : 'Novo lançamento'} para registrar uma.</p> : (
             <ul className={styles.contas} role="list">
-              {visiveis.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} />)}
+              {visiveis.map((l) => <Conta key={l.id} loja={loja} lancamento={l} hoje={hoje} casal={casal} />)}
             </ul>
           )}
         </section>

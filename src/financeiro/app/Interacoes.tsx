@@ -3,7 +3,9 @@
 import { useRouter } from 'next/navigation'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
+import { privadoPraMim } from '../casal-comum'
 import { meioDia } from '../datas'
+import { useCasal } from './ContextoDoCasal'
 import type { Lancamento, Situacao } from './dados'
 import FormularioLancamento, { salvarLancamento } from './FormularioLancamento'
 import styles from './aplicativo.module.css'
@@ -76,11 +78,13 @@ function useExecutar() {
 /** Círculo de baixa, como numa lista de lembretes: toque para marcar pago/recebido ou reabrir. */
 export function AlternarPagamento({ lancamento, situacao, hoje }: { lancamento: Lancamento; situacao: Situacao; hoje: string }) {
   const { ocupado, erro, executar } = useExecutar()
+  // Lançamento pessoal do par com "só o valor": o servidor recusa a baixa, então o círculo só mostra a situação.
+  const bloqueado = privadoPraMim(useCasal(), lancamento.dono)
   const pago = situacao === 'pago'
   const verbo = lancamento.tipo === 'receber' ? 'recebido' : 'pago'
   return (
     <span className={styles.baixa}>
-      <button type="button" className={styles.circulo} data-marcado={pago || undefined} aria-pressed={pago} disabled={ocupado}
+      <button type="button" className={styles.circulo} data-marcado={pago || undefined} aria-pressed={pago} disabled={ocupado || bloqueado}
         aria-label={pago ? `Reabrir ${lancamento.descricao}` : `Marcar ${lancamento.descricao} como ${verbo}`}
         title={pago ? 'Reabrir' : `Marcar ${verbo}`}
         onClick={() => executar(() => salvarLancamento(lancamento.id, { pagoEm: pago ? null : meioDia(hoje) }))}>
@@ -96,6 +100,7 @@ export function MenuDoLancamento({ loja, lancamento }: { loja: number; lancament
   const { ocupado, erro, executar } = useExecutar()
   const [editando, setEditando] = useState(false)
   const menu = useRef<HTMLDetailsElement>(null)
+  if (privadoPraMim(useCasal(), lancamento.dono)) return null
   return (
     <span className={styles.baixa}>
       <details ref={menu} className={styles.mais}>
@@ -112,7 +117,7 @@ export function MenuDoLancamento({ loja, lancamento }: { loja: number; lancament
       <Folha titulo="Editar lançamento" aberta={editando} aoFechar={() => setEditando(false)}>
         <FormularioLancamento loja={loja} aoConcluir={() => setEditando(false)} inicial={{
           id: lancamento.id, tipo: lancamento.tipo, descricao: lancamento.descricao, valorCentavos: lancamento.valorCentavos,
-          vencimento: lancamento.vencimento.slice(0, 10), pagoEm: lancamento.pagoEm?.slice(0, 10) ?? '', observacao: lancamento.observacao ?? '',
+          vencimento: lancamento.vencimento.slice(0, 10), pagoEm: lancamento.pagoEm?.slice(0, 10) ?? '', observacao: lancamento.observacao ?? '', dono: lancamento.dono ?? null,
         }} />
       </Folha>
     </span>

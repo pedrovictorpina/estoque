@@ -12,6 +12,10 @@ function acompanharConvite(callback: () => void) {
   return () => window.removeEventListener('hashchange', callback)
 }
 
+function lerCasal() {
+  return new URLSearchParams(window.location.search).has('casal')
+}
+
 function lerConvite() {
   return new URLSearchParams(window.location.hash.slice(1)).get('token') ?? ''
 }
@@ -64,9 +68,14 @@ const passos = [
   { titulo: 'Aguarde a liberação', texto: 'Quem convidou você escolhe o que vai usar: loja e estoque, financeiro ou os dois.' },
   { titulo: 'Entre no painel', texto: 'Com o mesmo e-mail e a mesma senha.' },
 ]
+const passosDoCasal = [
+  { titulo: 'Crie seu login', texto: 'Seu e-mail e uma senha só sua.' },
+  { titulo: 'Entre no financeiro', texto: 'No seu celular ou no computador: vocês veem as mesmas contas.' },
+]
 
 export default function CadastroPorConvite() {
   const token = useSyncExternalStore(acompanharConvite, lerConvite, () => null)
+  const casal = useSyncExternalStore(acompanharConvite, lerCasal, () => false)
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const [criada, setCriada] = useState('')
@@ -104,7 +113,7 @@ export default function CadastroPorConvite() {
       }
 
       setCriada(email)
-      window.history.replaceState(window.history.state, '', window.location.pathname)
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
     } catch {
       setErro('Não foi possível conectar. Verifique sua conexão e tente novamente.')
     } finally {
@@ -113,6 +122,7 @@ export default function CadastroPorConvite() {
   }
 
   const atual = criada ? 1 : 0
+  const etapas = casal ? passosDoCasal : passos
 
   return (
     <div className={styles.grade}>
@@ -125,9 +135,11 @@ export default function CadastroPorConvite() {
         </span>
         <h1 id="titulo-cadastro">{criada ? 'Conta criada' : 'Crie seu acesso'}</h1>
         <p className={styles.lide}>
-          {criada
-            ? 'Agora é só aguardar: quem convidou você vai liberar as ferramentas da sua empresa.'
-            : 'Você foi convidado para o painel de gestão. Crie seu login agora; o acesso às ferramentas é liberado em seguida por quem convidou você.'}
+          {casal
+            ? criada ? 'Pronto: você já faz parte do financeiro.' : 'Você foi convidado para dividir o financeiro. Crie seu login: cada um entra pelo próprio celular e vocês veem as mesmas contas.'
+            : criada
+              ? 'Agora é só aguardar: quem convidou você vai liberar as ferramentas da sua empresa.'
+              : 'Você foi convidado para o painel de gestão. Crie seu login agora; o acesso às ferramentas é liberado em seguida por quem convidou você.'}
         </p>
       </section>
 
@@ -139,8 +151,8 @@ export default function CadastroPorConvite() {
               <path d="m20 33 8.5 8.5L45 24" />
             </svg>
             <h2>Tudo certo</h2>
-            <p>Quando o acesso for liberado, entre com <strong>{criada}</strong> e a senha que você acabou de criar.</p>
-            <a className={styles.primario} href="/admin/login">Ir para o login</a>
+            <p>{casal ? 'Entre' : 'Quando o acesso for liberado, entre'} com <strong>{criada}</strong> e a senha que você acabou de criar.</p>
+            <a className={styles.primario} href={casal ? '/admin/login?redirect=%2Fadmin' : '/admin/login'}>{casal ? 'Entrar no financeiro' : 'Ir para o login'}</a>
           </div>
         ) : token === null ? (
           <Esqueleto mensagem="Carregando convite…" />
@@ -166,7 +178,7 @@ export default function CadastroPorConvite() {
       </section>
 
       <ol className={styles.passos} aria-label="Como funciona">
-        {passos.map(({ titulo, texto }, indice) => (
+        {etapas.map(({ titulo, texto }, indice) => (
           <li key={titulo} data-estado={indice < atual ? 'feito' : indice === atual ? 'atual' : 'depois'} aria-current={indice === atual ? 'step' : undefined}>
             <span className={styles.marcador} aria-hidden="true">
               {indice < atual

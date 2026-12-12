@@ -8,6 +8,7 @@ export type Financeiro = Cobranca & {
   ativo?: boolean | null
   ate?: string | null
   ativadoEm?: string | null
+  perfil?: 'empresa' | 'casal' | null
 }
 
 export type SituacaoFinanceiro = 'inativo' | 'ativo' | 'vencendo' | 'expirado'
@@ -37,6 +38,11 @@ export const campoFinanceiro: Field = {
       name: 'ate', label: 'Liberado até', type: 'text',
       admin: { description: 'Data no formato AAAA-MM-DD, no horário de Brasília. Deixe vazio para não ter prazo.', placeholder: 'AAAA-MM-DD' },
       validate: (value: unknown) => value == null || value === '' || dataCivilValida(value) || 'Informe uma data válida no formato AAAA-MM-DD.',
+    },
+    {
+      name: 'perfil', label: 'Tipo de cliente', type: 'select', defaultValue: 'empresa',
+      options: [{ label: 'Empresa', value: 'empresa' }, { label: 'Casal (duas pessoas, cada uma no seu celular)', value: 'casal' }],
+      admin: { description: 'No casal, cada lançamento tem dono (Nosso ou uma das contas) e quem já usa pode convidar o par pelo app.' },
     },
     ...camposDeCobranca('financeiro'),
     {
