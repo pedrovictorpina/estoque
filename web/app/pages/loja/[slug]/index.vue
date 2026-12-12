@@ -16,6 +16,7 @@ if (error.value?.statusCode === 404) throw createError({ statusCode: 404, status
 
 const loja = computed(() => data.value?.loja)
 useHead(() => ({ title: loja.value?.nome ?? 'Loja', meta: [{ name: 'description', content: loja.value?.descricao ?? '' }] }))
+useAppDaLoja(slug, () => loja.value?.nome)
 
 // O formulário edita uma cópia; a URL só muda ao aplicar.
 const filtros = reactive({ busca: '', categoria: 'todas', ordem: 'nome', itens: '10' })

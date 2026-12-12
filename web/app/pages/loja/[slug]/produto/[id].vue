@@ -9,6 +9,7 @@ useHead(() => ({
   title: data.value ? `${data.value.produto.nome} | ${data.value.loja.nome}` : 'Produto',
   meta: [{ name: 'description', content: data.value?.produto.descricao ?? '' }],
 }))
+useAppDaLoja(slug, () => data.value?.loja.nome)
 // Volta para a mesma página e filtros do catálogo.
 const retorno = computed(() => ({
   path: `/loja/${encodeURIComponent(slug)}`, hash: '#catalogo',
